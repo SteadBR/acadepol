@@ -719,6 +719,7 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="space-y-6">
         <!-- Formulário Nova Matéria Reutilizável -->
         <form id="form-new-course" class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-4">
           <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -750,10 +751,59 @@
             <label class="block text-xs text-slate-400 mb-1">Conteúdo da Aula Inicial</label>
             <textarea id="new-course-lesson" rows="3" required placeholder="Texto instrucional da primeira aula..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Anexar PDF / Imagem (Opcional, até 700 KB)</label>
+              <input id="new-course-file" type="file" accept="application/pdf,image/*" class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-amber-300 file:font-semibold hover:file:bg-slate-700" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Ou Link Externo (Drive / YouTube / PDF)</label>
+              <input id="new-course-url" type="url" placeholder="https://drive.google.com/..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
           <button type="submit" class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors">
-            Publicar Curso na Plataforma
+            Publicar Matéria na Plataforma
           </button>
         </form>
+
+        <!-- Formulário Adicionar Material (PDF, Imagem, Link) em Matéria Existente -->
+        <form id="form-add-course-material" class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3.5">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-file-circle-plus text-emerald-400"></i> Adicionar Material / Aula (PDF, Imagem ou Link)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-slate-400 mb-1">Matéria de Destino</label>
+              <select id="mat-course-id" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Tipo / Duração</label>
+              <input id="mat-duration" type="text" value="Material" placeholder="Ex: PDF / 15 min" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Título da Aula / Material</label>
+            <input id="mat-title" type="text" required placeholder="Ex: Apostila de Balística Forense (PDF)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Orientações / Texto da Aula</label>
+            <textarea id="mat-content" rows="2" placeholder="Resumo ou instruções de estudo para o aluno..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Upload de PDF ou Imagem (até 700 KB)</label>
+              <input id="mat-file" type="file" accept="application/pdf,image/*" class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-emerald-300 file:font-semibold hover:file:bg-slate-700" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Ou Link Externo (Drive / YouTube / URL)</label>
+              <input id="mat-url" type="url" placeholder="https://..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-paperclip"></i> Anexar Material à Matéria
+          </button>
+        </form>
+        </div>
 
         <!-- Formulário Nova Questão + Controle Rápido de Habilitações -->
         <div class="space-y-6">
@@ -852,6 +902,12 @@
         <div class="space-y-2.5">
           <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Cursos, Módulos e Matérias Atuais</h4>
           <div id="instructor-programs-list" class="space-y-3"></div>
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-slate-800">
+          <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Gerenciar Matérias Cadastradas (Visão Geral &amp; Módulos)</h4>
+          <p class="text-[11px] text-slate-400">As matérias listadas abaixo aparecem na Visão Geral e podem ser vinculadas aos módulos. Apagar uma matéria remove-a de todos os módulos e da Visão Geral.</p>
+          <div id="instructor-subjects-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
       </div>
 
@@ -1338,6 +1394,22 @@
             <select id="edit-u-program" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
               <option value="">Nenhum / Livre</option>
             </select>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 space-y-2">
+          <label class="block text-xs font-bold text-amber-400 uppercase tracking-wider">Cargos / Funções no Perfil (Pode marcar mais de um)</label>
+          <p class="text-[11px] text-slate-400">O acesso de Administrador nunca aparece no perfil público — fica visível apenas aqui no Painel Administrativo.</p>
+          <div id="edit-u-cargos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <label class="flex items-center gap-1.5 p-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer"><input type="checkbox" value="Diretor de Ensino" class="edit-u-cargo-check accent-amber-500" /> Diretor de Ensino</label>
+            <label class="flex items-center gap-1.5 p-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer"><input type="checkbox" value="Vice-Diretor de Ensino" class="edit-u-cargo-check accent-amber-500" /> Vice-Diretor de Ensino</label>
+            <label class="flex items-center gap-1.5 p-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer"><input type="checkbox" value="Coordenador de Ensino" class="edit-u-cargo-check accent-amber-500" /> Coordenador de Ensino</label>
+            <label class="flex items-center gap-1.5 p-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer"><input type="checkbox" value="Instrutor" class="edit-u-cargo-check accent-amber-500" /> Instrutor</label>
+            <label class="flex items-center gap-1.5 p-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer"><input type="checkbox" value="Delegado" class="edit-u-cargo-check accent-amber-500" /> Delegado</label>
+            <label class="flex items-center gap-1.5 p-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer"><input type="checkbox" value="Investigador-Chefe" class="edit-u-cargo-check accent-amber-500" /> Investigador-Chefe</label>
+            <label class="flex items-center gap-1.5 p-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer"><input type="checkbox" value="Investigador" class="edit-u-cargo-check accent-amber-500" /> Investigador</label>
+            <label class="flex items-center gap-1.5 p-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer"><input type="checkbox" value="Escrivão" class="edit-u-cargo-check accent-amber-500" /> Escrivão</label>
+            <label class="flex items-center gap-1.5 p-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer"><input type="checkbox" value="Agente Policial" class="edit-u-cargo-check accent-amber-500" /> Agente Policial</label>
           </div>
         </div>
 
@@ -1925,16 +1997,28 @@
         return map[r] || "Aluno";
       }
 
-      function getCombinedCargoLabel(role, badge) {
-        const roleLabel = getRoleLabel(role);
+      function getCombinedCargoLabel(role, badge, cargos) {
+        const parts = [];
+        const addPart = (val) => {
+          const v = (val || "").trim();
+          if (!v) return;
+          if (v.toLowerCase() === "administrador master" || v.toLowerCase() === "admin") return;
+          if (!parts.some((p) => p.toLowerCase() === v.toLowerCase())) parts.push(v);
+        };
+        if (Array.isArray(cargos)) {
+          cargos.forEach(addPart);
+        }
+        if (role && role !== "aluno" && role !== "admin") {
+          addPart(getRoleLabel(role));
+        }
         const badgeStr = (badge || "").trim();
-        if (!role || role === "aluno") {
-          return badgeStr || "Aluno";
+        if (badgeStr && !(parts.length > 0 && badgeStr.toLowerCase() === "coordenação")) {
+          addPart(badgeStr);
         }
-        if (badgeStr && badgeStr.toLowerCase() !== roleLabel.toLowerCase()) {
-          return `${roleLabel} • ${badgeStr}`;
+        if (parts.length === 0) {
+          return role === "admin" ? "Diretoria ACADEPOL" : "Aluno";
         }
-        return roleLabel;
+        return parts.join(" • ");
       }
 
       function isModulesUnlocked() {
@@ -2013,7 +2097,7 @@
 
       function renderHeader() {
         document.getElementById("header-officer-name").textContent = state.officer.name;
-        document.getElementById("header-officer-badge").textContent = getCombinedCargoLabel(state.accountRole, state.officer.badge);
+        document.getElementById("header-officer-badge").textContent = getCombinedCargoLabel(state.accountRole, state.officer.badge, state.officer.cargos);
       }
 
       function getProgramProgress(program) {
@@ -2043,6 +2127,9 @@
       function renderOverview() {
         const enrolledProg = (state.programs || []).find((p) => p.id === state.assignedCourseId) || (state.programs || [])[0];
         const progCard = document.getElementById("enrolled-course-progress-card");
+        if (progCard) {
+          progCard.classList.toggle("hidden", !enrolledProg);
+        }
         if (progCard && enrolledProg) {
           const stats = getProgramProgress(enrolledProg);
           const isExplicit = enrolledProg.id === state.assignedCourseId;
@@ -2078,12 +2165,14 @@
           document.getElementById("kpi-avg-sub").textContent = "Nenhum simulado realizado";
         }
 
-        const armChain = ["op1", "op2", "op3", "tat1", "tat2"];
-        const nextArm = armChain.find((id) => !state.passedCourses[id]);
-        if (nextArm) {
-          const c = state.courses.find((x) => x.id === nextArm);
-          document.getElementById("kpi-next").textContent = c ? c.code : "OP I";
-          document.getElementById("kpi-next-sub").textContent = c ? c.title : "Capacitação";
+        const overviewCourses = state.courses || [];
+        const nextCourse = overviewCourses.find((c) => !state.passedCourses[c.id]);
+        if (overviewCourses.length === 0) {
+          document.getElementById("kpi-next").textContent = "--";
+          document.getElementById("kpi-next-sub").textContent = "Nenhum curso cadastrado";
+        } else if (nextCourse) {
+          document.getElementById("kpi-next").textContent = nextCourse.code;
+          document.getElementById("kpi-next-sub").textContent = nextCourse.title;
         } else {
           document.getElementById("kpi-next").textContent = "Completo";
           document.getElementById("kpi-next-sub").textContent = "Todas as habilitações obtidas";
@@ -2091,9 +2180,11 @@
 
         const chainEl = document.getElementById("armament-chain-container");
         chainEl.innerHTML = "";
-        armChain.forEach((cid) => {
-          const course = state.courses.find((c) => c.id === cid);
-          if (!course) return;
+        if (overviewCourses.length === 0) {
+          chainEl.innerHTML = `<p class="col-span-full text-xs text-slate-500">Nenhuma matéria ou capacitação cadastrada no momento.</p>`;
+        }
+        overviewCourses.forEach((course) => {
+          const cid = course.id;
           const passed = Boolean(state.passedCourses[cid]);
           const unlocked = isCourseUnlocked(course);
 
@@ -2306,22 +2397,108 @@
         const listEl = document.getElementById("modal-lessons-list");
         listEl.innerHTML = "";
 
+        const canEditCourse = isDiretoriaRole(state.accountRole) || isAdminUser();
         course.lessons.forEach((lesson) => {
           const isDone = state.completedLessons.includes(lesson.id);
+          const atts = Array.isArray(lesson.attachments) ? lesson.attachments : [];
           const item = document.createElement("div");
-          item.className = `rounded-xl border p-4 space-y-2 ${isDone ? "bg-emerald-950/15 border-emerald-500/40" : "bg-slate-950 border-slate-800"}`;
+          item.className = `rounded-xl border p-4 space-y-2.5 ${isDone ? "bg-emerald-950/15 border-emerald-500/40" : "bg-slate-950 border-slate-800"}`;
+          const attHtml = atts.length === 0 ? "" : `
+            <div class="pt-2 border-t border-slate-800/80 space-y-2">
+              <p class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-semibold"><i class="fa-solid fa-paperclip mr-1"></i>Materiais Complementares (${atts.length})</p>
+              <div class="lesson-attachments-box flex flex-wrap gap-2"></div>
+            </div>
+          `;
           item.innerHTML = `
             <div class="flex items-center justify-between gap-2">
               <h4 class="text-sm font-bold text-white">${escapeHtml(lesson.title)}</h4>
-              <span class="text-[11px] font-mono text-slate-400 shrink-0"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(lesson.duration)}</span>
+              <span class="text-[11px] font-mono text-slate-400 shrink-0"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(lesson.duration || "Material")}</span>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(lesson.content)}</p>
-            <div class="pt-2 flex justify-end">
+            ${lesson.content ? `<p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(lesson.content)}</p>` : ""}
+            ${attHtml}
+            <div class="pt-2 flex items-center justify-between gap-2">
+              ${canEditCourse ? `<button type="button" class="btn-del-lesson px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/50"><i class="fa-solid fa-trash mr-1"></i>Remover Aula</button>` : `<span></span>`}
               <button type="button" class="btn-toggle-lesson px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isDone ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"}">
                 <i class="fa-solid ${isDone ? "fa-check-double" : "fa-check"} mr-1"></i>${isDone ? "Aula Concluída" : "Marcar como Concluída"}
               </button>
             </div>
           `;
+          const attBox = item.querySelector(".lesson-attachments-box");
+          if (attBox) {
+            atts.forEach((att) => {
+              if (att.isExternalUrl && att.url) {
+                const a = document.createElement("a");
+                a.href = att.url;
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+                a.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-xs font-semibold";
+                a.innerHTML = `<i class="fa-solid fa-arrow-up-right-from-square"></i><span>${escapeHtml(att.name || "Abrir Link / Material")}</span>`;
+                attBox.appendChild(a);
+              } else {
+                const isPdf = (att.mimeType || "").includes("pdf");
+                const isImg = (att.mimeType || "").startsWith("image/");
+                const wrap = document.createElement("div");
+                wrap.className = "flex flex-col gap-1.5 p-2 rounded-lg bg-slate-900 border border-slate-800";
+                wrap.innerHTML = `
+                  <div class="flex items-center gap-2">
+                    <i class="fa-solid ${isPdf ? "fa-file-pdf text-rose-400" : isImg ? "fa-image text-emerald-400" : "fa-file text-amber-400"}"></i>
+                    <span class="text-xs text-slate-200 font-medium">${escapeHtml(att.name || "Arquivo")}</span>
+                    <button type="button" class="btn-open-att px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold">
+                      ${isPdf ? "Abrir PDF" : isImg ? "Ver Imagem" : "Baixar"}
+                    </button>
+                  </div>
+                `;
+                wrap.querySelector(".btn-open-att").addEventListener("click", async (ev) => {
+                  const btn = ev.currentTarget;
+                  btn.disabled = true;
+                  btn.textContent = "Carregando...";
+                  try {
+                    const dataUrl = await fetchMaterialDataUrl(att);
+                    if (!dataUrl) {
+                      showToast("Arquivo não encontrado no servidor.", "error");
+                      btn.disabled = false;
+                      btn.textContent = isPdf ? "Abrir PDF" : isImg ? "Ver Imagem" : "Baixar";
+                      return;
+                    }
+                    if (isImg) {
+                      const existingImg = wrap.querySelector("img.att-preview-img");
+                      if (!existingImg) {
+                        const img = document.createElement("img");
+                        img.src = dataUrl;
+                        img.alt = att.name || "Imagem da aula";
+                        img.className = "att-preview-img max-h-72 rounded-lg border border-slate-700 object-contain bg-slate-950 mt-1";
+                        wrap.appendChild(img);
+                      }
+                      const dl = document.createElement("a");
+                      dl.href = dataUrl;
+                      dl.download = att.name || "imagem.jpg";
+                      dl.click();
+                    } else {
+                      const resBlob = await (await fetch(dataUrl)).blob();
+                      const blobUrl = URL.createObjectURL(resBlob);
+                      window.open(blobUrl, "_blank", "noopener,noreferrer");
+                    }
+                  } catch (err) {
+                    showToast("Erro ao carregar material.", "error");
+                  }
+                  btn.disabled = false;
+                  btn.textContent = isPdf ? "Abrir PDF" : isImg ? "Ver Imagem" : "Baixar";
+                });
+                attBox.appendChild(wrap);
+              }
+            });
+          }
+          const delLessonBtn = item.querySelector(".btn-del-lesson");
+          if (delLessonBtn) {
+            delLessonBtn.addEventListener("click", () => {
+              course.lessons = course.lessons.filter((l) => l.id !== lesson.id);
+              saveState();
+              syncCurriculumToFirestore();
+              openCourseModal(courseId);
+              renderAll();
+              showToast("Aula/material removido.", "warn");
+            });
+          }
           item.querySelector(".btn-toggle-lesson").addEventListener("click", () => {
             if (state.completedLessons.includes(lesson.id)) {
               state.completedLessons = state.completedLessons.filter((id) => id !== lesson.id);
@@ -3107,12 +3284,76 @@
             showToast("Curso de formação removido.", "warn");
           });
         });
+
+        const subjListEl = document.getElementById("instructor-subjects-list");
+        if (subjListEl) {
+          subjListEl.innerHTML = "";
+          if ((state.courses || []).length === 0) {
+            subjListEl.innerHTML = `<p class="col-span-full text-xs text-slate-500">Nenhuma matéria cadastrada.</p>`;
+          } else {
+            state.courses.forEach((subj) => {
+              const sRow = document.createElement("div");
+              sRow.className = "p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs";
+              sRow.innerHTML = `
+                <div class="min-w-0">
+                  <span class="font-mono font-bold text-amber-400 mr-1.5">${escapeHtml(subj.code)}</span>
+                  <span class="text-white font-medium truncate">${escapeHtml(subj.title)}</span>
+                  <span class="block text-[10px] font-mono text-slate-500">${(subj.lessons || []).length} aula(s) • ${(state.quizzes[subj.id] || []).length} questão(ões)</span>
+                </div>
+                <button type="button" class="btn-del-subject px-2 py-1 rounded bg-rose-900/70 hover:bg-rose-700 text-rose-200 text-[11px] font-semibold shrink-0" title="Apagar matéria">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              `;
+              const delSubjBtn = sRow.querySelector(".btn-del-subject");
+              delSubjBtn.addEventListener("click", async () => {
+                if (delSubjBtn.dataset.confirming !== "1") {
+                  delSubjBtn.dataset.confirming = "1";
+                  delSubjBtn.textContent = "Confirmar?";
+                  setTimeout(() => {
+                    if (delSubjBtn && delSubjBtn.isConnected) {
+                      delSubjBtn.dataset.confirming = "0";
+                      delSubjBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    }
+                  }, 4000);
+                  return;
+                }
+                state.catalogCleared = true;
+                state.courses = (state.courses || []).filter((c) => c.id !== subj.id);
+                (state.programs || []).forEach((p) => {
+                  (p.modules || []).forEach((m) => {
+                    m.subjectIds = (m.subjectIds || []).filter((id) => id !== subj.id);
+                  });
+                });
+                if (state.quizzes && state.quizzes[subj.id]) delete state.quizzes[subj.id];
+                saveState();
+                syncCurriculumToFirestore();
+                if (db && (isDiretoriaRole(state.accountRole) || isAdminUser())) {
+                  try {
+                    const secRef = db.collection("acadepol_secure").doc("quizzes_gabarito");
+                    const secSnap = await secRef.get();
+                    if (secSnap.exists && secSnap.data().gabarito) {
+                      const gab = Object.assign({}, secSnap.data().gabarito);
+                      delete gab[subj.id];
+                      await secRef.set({ gabarito: gab }, { merge: true });
+                    }
+                  } catch (e) {}
+                }
+                renderAll();
+                showToast(`Matéria ${subj.code} apagada.`, "warn");
+              });
+              subjListEl.appendChild(sRow);
+            });
+          }
+        }
       }
 
       function renderInstructorPanel() {
         renderInstructorPrograms();
+        const optionsHtml = state.courses.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`).join("");
         const select = document.getElementById("new-q-course");
-        select.innerHTML = state.courses.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`).join("");
+        if (select) select.innerHTML = optionsHtml;
+        const matSelect = document.getElementById("mat-course-id");
+        if (matSelect) matSelect.innerHTML = optionsHtml;
 
         const list = document.getElementById("instructor-homologation-list");
         list.innerHTML = "";
@@ -3355,7 +3596,7 @@
 
       function renderFicha() {
         document.getElementById("ficha-name").textContent = state.officer.name || "--";
-        document.getElementById("ficha-badge").textContent = getCombinedCargoLabel(state.accountRole, state.officer.badge) || "--";
+        document.getElementById("ficha-badge").textContent = getCombinedCargoLabel(state.accountRole, state.officer.badge, state.officer.cargos) || "--";
         document.getElementById("ficha-unit").textContent = state.officer.unit || "--";
         document.getElementById("ficha-email").textContent = state.officer.email || (currentUser && currentUser.email) || "--";
 
@@ -3643,15 +3884,108 @@
         showToast(`Módulo "${title}" adicionado a ${prog.code}!`);
       });
 
+      const materialDataCache = {};
+
+      async function prepareMaterialFile(file) {
+        if (!file) return null;
+        if (file.type && file.type.startsWith("image/")) {
+          const rawUrl = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(r.result);
+            r.onerror = reject;
+            r.readAsDataURL(file);
+          });
+          if (rawUrl.length <= 450000) {
+            return { name: file.name, mimeType: file.type, dataUrl: rawUrl };
+          }
+          const img = new Image();
+          await new Promise((res, rej) => {
+            img.onload = res;
+            img.onerror = rej;
+            img.src = rawUrl;
+          });
+          const maxDim = 1400;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL("image/jpeg", 0.78);
+          return { name: file.name, mimeType: "image/jpeg", dataUrl: compressed };
+        }
+        if (file.size > 720 * 1024) {
+          throw new Error("PDF maior que 700 KB. Para arquivos grandes, suba no Google Drive e cole o link no campo ao lado.");
+        }
+        const dataUrl = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+        return { name: file.name, mimeType: file.type || "application/pdf", dataUrl };
+      }
+
+      async function saveMaterialAttachment(courseId, file, externalUrl) {
+        const attachments = [];
+        if (file) {
+          const prepared = await prepareMaterialFile(file);
+          const matId = "mat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          materialDataCache[matId] = prepared.dataUrl;
+          if (db) {
+            await db.collection("acadepol_config").doc(matId).set({
+              courseId,
+              name: prepared.name,
+              mimeType: prepared.mimeType,
+              dataUrl: prepared.dataUrl,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+          attachments.push({ id: matId, name: prepared.name, mimeType: prepared.mimeType, isExternalUrl: false });
+        }
+        if (externalUrl) {
+          attachments.push({ id: "url_" + Date.now(), name: "Material / Link Externo", mimeType: "text/url", isExternalUrl: true, url: externalUrl });
+        }
+        return attachments;
+      }
+
+      async function fetchMaterialDataUrl(att) {
+        if (!att || !att.id) return null;
+        if (materialDataCache[att.id]) return materialDataCache[att.id];
+        if (!db) return null;
+        const snap = await db.collection("acadepol_config").doc(att.id).get();
+        if (snap.exists && snap.data().dataUrl) {
+          materialDataCache[att.id] = snap.data().dataUrl;
+          return snap.data().dataUrl;
+        }
+        return null;
+      }
+
       // Formulários do Instrutor
-      document.getElementById("form-new-course").addEventListener("submit", (e) => {
+      document.getElementById("form-new-course").addEventListener("submit", async (e) => {
         e.preventDefault();
         const code = document.getElementById("new-course-code").value.trim();
         const track = document.getElementById("new-course-track").value;
         const title = document.getElementById("new-course-title").value.trim();
         const desc = document.getElementById("new-course-desc").value.trim();
         const lessonText = document.getElementById("new-course-lesson").value.trim();
+        const fileEl = document.getElementById("new-course-file");
+        const urlEl = document.getElementById("new-course-url");
+        const file = fileEl && fileEl.files && fileEl.files[0];
+        const extUrl = urlEl ? urlEl.value.trim() : "";
         const id = "custom-" + Date.now();
+
+        let attachments = [];
+        try {
+          attachments = await saveMaterialAttachment(id, file, extUrl);
+        } catch (err) {
+          showToast(err.message || "Erro ao anexar arquivo.", "error");
+          return;
+        }
 
         state.courses.push({
           id,
@@ -3660,15 +3994,59 @@
           track,
           requires: [],
           desc,
-          lessons: [{ id: `${id}-l1`, title: "1. Módulo Introdutório", duration: "15 min", content: lessonText }]
+          lessons: [{ id: `${id}-l1`, title: "1. Módulo Introdutório", duration: "15 min", content: lessonText, attachments }]
         });
         state.quizzes[id] = [];
         saveState();
         syncCurriculumToFirestore();
         e.target.reset();
         renderAll();
-        showToast(`Curso ${code} publicado com sucesso!`);
+        showToast(`Matéria ${code} publicada com sucesso!`);
       });
+
+      const formMat = document.getElementById("form-add-course-material");
+      if (formMat) {
+        formMat.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const courseId = document.getElementById("mat-course-id").value;
+          const course = state.courses.find((c) => c.id === courseId);
+          if (!course) {
+            showToast("Selecione uma matéria válida.", "warn");
+            return;
+          }
+          const title = document.getElementById("mat-title").value.trim();
+          const duration = document.getElementById("mat-duration").value.trim() || "Material";
+          const content = document.getElementById("mat-content").value.trim();
+          const fileEl = document.getElementById("mat-file");
+          const urlEl = document.getElementById("mat-url");
+          const file = fileEl && fileEl.files && fileEl.files[0];
+          const extUrl = urlEl ? urlEl.value.trim() : "";
+          if (!content && !file && !extUrl) {
+            showToast("Adicione um texto, arquivo (PDF/imagem) ou link externo.", "warn");
+            return;
+          }
+          let attachments = [];
+          try {
+            attachments = await saveMaterialAttachment(courseId, file, extUrl);
+          } catch (err) {
+            showToast(err.message || "Erro ao processar anexo.", "error");
+            return;
+          }
+          if (!Array.isArray(course.lessons)) course.lessons = [];
+          course.lessons.push({
+            id: `${courseId}-l-${Date.now()}`,
+            title,
+            duration,
+            content,
+            attachments
+          });
+          saveState();
+          syncCurriculumToFirestore();
+          e.target.reset();
+          renderAll();
+          showToast(`Material "${title}" anexado à matéria ${course.code}!`);
+        });
+      }
 
       document.getElementById("form-new-question").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -4352,6 +4730,10 @@
         document.getElementById("edit-u-unit").value = (uData.officer && uData.officer.unit) || "";
         document.getElementById("edit-u-email").value = (uData.officer && uData.officer.email) || uData.email || "";
         document.getElementById("edit-u-role").value = uData.role || "aluno";
+        const savedCargos = (uData.officer && Array.isArray(uData.officer.cargos)) ? uData.officer.cargos : [];
+        document.querySelectorAll(".edit-u-cargo-check").forEach((chk) => {
+          chk.checked = savedCargos.includes(chk.value);
+        });
         document.getElementById("edit-u-status").value = uData.status || "aprovado";
         const progSel = document.getElementById("edit-u-program");
         if (progSel) {
@@ -4399,7 +4781,8 @@
             name: document.getElementById("edit-u-name").value.trim(),
             badge: document.getElementById("edit-u-badge").value.trim(),
             unit: document.getElementById("edit-u-unit").value.trim(),
-            email: document.getElementById("edit-u-email").value.trim()
+            email: document.getElementById("edit-u-email").value.trim(),
+            cargos: Array.from(document.querySelectorAll(".edit-u-cargo-check:checked")).map((c) => c.value)
           },
           role: document.getElementById("edit-u-role").value,
           status: document.getElementById("edit-u-status").value,
@@ -5001,7 +5384,7 @@
             row.innerHTML = `
               <div class="min-w-0">
                 <p class="font-semibold text-white truncate">${escapeHtml(uName)}</p>
-                <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(u.email || "")} • ${escapeHtml(getCombinedCargoLabel(uRole, u.officer && u.officer.badge))} • <span class="${uStatus === "aprovado" ? "text-emerald-400" : uStatus === "bloqueado" ? "text-rose-400" : "text-amber-400"}">${escapeHtml(uStatus)}</span></p>
+                <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(u.email || "")} • ${escapeHtml(getCombinedCargoLabel(uRole, u.officer && u.officer.badge, u.officer && u.officer.cargos))}${(uRole === "admin" || isMaster) ? ' <span class="text-amber-300 font-bold">[ADM]</span>' : ""} • <span class="${uStatus === "aprovado" ? "text-emerald-400" : uStatus === "bloqueado" ? "text-rose-400" : "text-amber-400"}">${escapeHtml(uStatus)}</span></p>
                 ${(u.officer && (u.officer.rg || u.officer.discord)) ? `<p class="text-[10px] font-mono text-slate-500 truncate">${u.officer.rg ? "RG: " + escapeHtml(u.officer.rg) : ""}${u.officer.rg && u.officer.discord ? " • " : ""}${u.officer.discord ? "Discord: " + escapeHtml(u.officer.discord) : ""}</p>` : ""}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
