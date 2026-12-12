@@ -3313,20 +3313,38 @@
       async function sendCredentialsEmail(toEmail, subject, bodyText) {
         const webhook = (state.mailWebhookUrl || "").trim();
         if (webhook) {
-          try {
-            const resp = await fetch(webhook, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ to: toEmail, subject, body: bodyText })
-            });
-            if (resp.ok) {
-              const resJson = await resp.json().catch(() => ({ ok: true }));
-              if (resJson && resJson.ok !== false) {
-                return { sent: true, method: "webhook" };
+          if (webhook.endsWith("/dev")) {
+            showToast("A URL do Apps Script termina em /dev. Use a URL pública /exec gerada em Implantar -> Nova implantação.", "error");
+          } else {
+            const payload = JSON.stringify({ to: toEmail, subject, body: bodyText });
+            try {
+              const resp = await fetch(webhook, {
+                method: "POST",
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: payload
+              });
+              if (resp.ok) {
+                const resJson = await resp.json().catch(() => ({ ok: true }));
+                if (resJson && resJson.ok !== false) {
+                  return { sent: true, method: "webhook" };
+                }
+                showToast("Apps Script retornou erro: " + (resJson.error || "verifique as permissões"), "error");
+              }
+            } catch (err) {
+              // Em alguns navegadores ou file://, o redirecionamento 302 do Apps Script dispara erro de CORS mesmo após executar doPost
+              if (webhook.includes("script.google.com/macros/s/") && webhook.includes("/exec")) {
+                try {
+                  await fetch(webhook, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: payload
+                  });
+                  return { sent: true, method: "webhook-nocors" };
+                } catch (e2) {}
               }
             }
-          } catch (err) {
-            // Fallback abaixo se o webhook falhar
           }
         }
         try {
