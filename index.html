@@ -10,6 +10,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -539,16 +540,52 @@
             <span id="quiz-badge-code" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30"></span>
             <h3 id="quiz-active-title" class="text-lg font-bold text-white mt-1"></h3>
           </div>
-          <button id="btn-cancel-quiz" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 self-start">
-            <i class="fa-solid fa-xmark mr-1"></i> Sair da Prova
-          </button>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+            <span id="quiz-timer-badge" class="hidden px-3 py-1.5 rounded-lg bg-slate-950 border border-amber-500/40 text-xs font-mono font-bold text-amber-300">
+              <i class="fa-solid fa-stopwatch mr-1"></i><span id="quiz-timer-text">--:--</span>
+            </span>
+            <button id="btn-cancel-quiz" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700">
+              <i class="fa-solid fa-xmark mr-1"></i> Sair da Prova
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-anticheat-banner" class="rounded-lg bg-slate-950 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span class="text-slate-300"><i class="fa-solid fa-shield-halved text-amber-400 mr-1.5"></i>Monitoramento ativo: saídas da tela ou trocas de aba são registradas no log da Diretoria.</span>
+          <span id="quiz-anticheat-count" class="font-mono font-bold text-emerald-400">0 saídas registradas</span>
         </div>
 
         <div id="quiz-questions-container" class="space-y-5"></div>
 
+        <!-- Etapa de Confirmação com Código de 6 Dígitos -->
+        <div id="quiz-confirmation-step" class="hidden rounded-xl bg-slate-950 border border-amber-500/50 p-5 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+              <i class="fa-solid fa-key text-lg"></i>
+            </div>
+            <div class="space-y-1">
+              <h4 class="text-sm sm:text-base font-bold text-white">Etapa de Confirmação de Entrega</h4>
+              <p id="quiz-confirm-subtitle" class="text-xs text-slate-300">Confira seu código de segurança aleatório de 6 dígitos e confirme o envio definitivo da avaliação.</p>
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 text-center space-y-1.5">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Código de Confirmação de Segurança</p>
+            <p id="quiz-confirm-code-display" class="text-3xl font-mono font-extrabold tracking-[0.35em] text-amber-400">------</p>
+            <p id="quiz-confirm-summary" class="text-[11px] text-slate-400 pt-1"></p>
+          </div>
+          <div class="flex flex-wrap items-center justify-end gap-2.5">
+            <button id="btn-back-to-quiz" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
+              Voltar às Questões
+            </button>
+            <button id="btn-confirm-quiz-submit" type="button" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition-colors flex items-center gap-2">
+              <i class="fa-solid fa-shield-check"></i> Confirmar Entrega e Corrigir
+            </button>
+          </div>
+        </div>
+
         <div id="quiz-result-banner" class="hidden rounded-lg p-4 border"></div>
 
-        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+        <div id="quiz-submit-footer" class="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
           <button id="btn-submit-quiz" type="button" class="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors flex items-center gap-2">
             <i class="fa-solid fa-paper-plane"></i> Finalizar e Corrigir Avaliação
           </button>
@@ -754,11 +791,26 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Permanência Mínima na Aula (minutos)</label>
+              <input id="new-course-min-time" type="number" min="1" value="15" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Tipo do Material Inicial</label>
+              <select id="new-course-mat-type" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500">
+                <option value="slides_pdf">Slides / Apresentação (no Sistema)</option>
+                <option value="apoio">Material de Apoio (Apostila / PDF / Img)</option>
+                <option value="atividade">Atividade / Exercício</option>
+                <option value="link">Link / Vídeo Externo</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
               <label class="block text-[11px] text-slate-400 mb-1">Anexar PDF / Imagem (Opcional, até 700 KB)</label>
               <input id="new-course-file" type="file" accept="application/pdf,image/*" class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-amber-300 file:font-semibold hover:file:bg-slate-700" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Ou Link Externo (Drive / YouTube / PDF)</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Ou Link Externo (Slides / Drive / YouTube / PDF)</label>
               <input id="new-course-url" type="url" placeholder="https://drive.google.com/..." class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
             </div>
           </div>
@@ -773,13 +825,23 @@
             <i class="fa-solid fa-file-circle-plus text-emerald-400"></i> Adicionar Material / Aula (PDF, Imagem ou Link)
           </h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div class="sm:col-span-2">
+            <div>
               <label class="block text-xs text-slate-400 mb-1">Matéria de Destino</label>
               <select id="mat-course-id" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
             </div>
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Tipo / Duração</label>
-              <input id="mat-duration" type="text" value="Material" placeholder="Ex: PDF / 15 min" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <label class="block text-xs text-slate-400 mb-1">Categoria</label>
+              <select id="mat-category" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <option value="slides_pdf">Slides (PDF no Sistema)</option>
+                <option value="apoio">Material de Apoio</option>
+                <option value="atividade">Atividade / Exercício</option>
+                <option value="link">Link / Vídeo</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Permanência Mín. (min)</label>
+              <input id="mat-min-time" type="number" min="0" value="15" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              <input id="mat-duration" type="hidden" value="15 min" />
             </div>
           </div>
           <div>
@@ -815,6 +877,25 @@
             <div>
               <label class="block text-xs text-slate-400 mb-1">Curso Vinculado</label>
               <select id="new-q-course" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"></select>
+            </div>
+            <div class="rounded-lg bg-slate-950 border border-slate-800 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-amber-400 uppercase tracking-wider"><i class="fa-solid fa-sliders mr-1"></i>Regras da Prova Selecionada</span>
+                <span id="quiz-cfg-pwd-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">Sem senha</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Tempo Máximo (min, 0 = livre)</label>
+                  <input id="quiz-cfg-max-time" type="number" min="0" value="30" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Senha de Acesso (Opcional)</label>
+                  <input id="quiz-cfg-password" type="password" autocomplete="new-password" placeholder="Vazio = sem senha" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+                </div>
+                <button id="btn-save-quiz-cfg" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                  Salvar Config. da Prova
+                </button>
+              </div>
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">Enunciado da Questão</label>
@@ -1232,7 +1313,7 @@
 
   <!-- MODAL: LEITOR DE CURSO / AULAS -->
   <div id="modal-course" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-900">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
@@ -1246,8 +1327,37 @@
         </button>
       </div>
 
+      <!-- Barra de Permanência Mínima em Tempo Real -->
+      <div id="lesson-timer-bar" class="px-5 py-2.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span id="lesson-timer-status-badge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold">Contabilizando tempo...</span>
+          <span id="lesson-timer-text" class="font-mono text-slate-200 font-semibold">00:00 / 15:00</span>
+        </div>
+        <span class="text-[11px] text-slate-400">Se sair da tela, o tempo pausa e continua de onde parou ao retornar.</span>
+      </div>
+
       <div class="flex-1 overflow-y-auto p-5 space-y-4 scrollbar-thin">
         <p id="modal-course-desc" class="text-xs sm:text-sm text-slate-300 bg-slate-950/70 border border-slate-800 rounded-lg p-3"></p>
+
+        <!-- Visualizador Integrado de Slides / PDF / Material no Sistema -->
+        <div id="course-inline-viewer" class="hidden rounded-xl bg-slate-950 border border-amber-500/40 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <i class="fa-solid fa-display text-amber-400"></i>
+              <span id="inline-viewer-title" class="text-xs font-bold text-white truncate">Visualizador de Slides</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div id="pdf-slides-controls" class="hidden flex items-center gap-1.5 mr-2">
+                <button id="btn-pdf-prev" type="button" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700"><i class="fa-solid fa-chevron-left"></i></button>
+                <span id="pdf-page-indicator" class="text-[11px] font-mono text-amber-300 px-1.5">Slide 1 / 1</span>
+                <button id="btn-pdf-next" type="button" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <button id="btn-close-inline-viewer" type="button" class="px-2.5 py-1 rounded bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-[11px] font-semibold border border-rose-800/50">Fechar Visualizador</button>
+            </div>
+          </div>
+          <div id="inline-viewer-body" class="p-3 flex flex-col items-center justify-center bg-slate-950 min-h-[340px] max-h-[58vh] overflow-auto"></div>
+        </div>
+
         <div id="modal-lessons-list" class="space-y-3"></div>
       </div>
 
@@ -1258,6 +1368,22 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL: SENHA DE ACESSO À PROVA -->
+  <div id="modal-exam-password" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-exam-password" class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-lock text-amber-400"></i> Prova Protegida por Senha</h3>
+        <button id="btn-close-exam-pwd" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p id="exam-pwd-course-label" class="text-xs text-slate-300">Informe a senha cadastrada pela Diretoria para iniciar a avaliação.</p>
+      <input id="exam-pwd-input" type="password" required placeholder="Senha de acesso da prova" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-exam-pwd" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Desbloquear e Iniciar</button>
+      </div>
+    </form>
   </div>
 
   <!-- MODAL: CERTIFICADO INSTITUCIONAL (IMPRIMÍVEL) -->
@@ -1944,6 +2070,10 @@
           assignedCourseId: "",
           assignedCourseTitle: "",
           completedLessons: [],
+          lessonTimeSpent: {},
+          quizSettings: {},
+          activeExams: {},
+          examAuditLogs: [],
           passedCourses: {},
           issuedDocs: [],
           activeProgramId: null,
@@ -2004,6 +2134,9 @@
           db.collection("users").doc(currentUser.uid).set({
             officer: state.officer,
             completedLessons: state.completedLessons,
+            lessonTimeSpent: state.lessonTimeSpent || {},
+            activeExams: state.activeExams || {},
+            examAuditLogs: Array.isArray(state.examAuditLogs) ? state.examAuditLogs : [],
             passedCourses: state.passedCourses,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true }).catch(() => {});
@@ -2028,6 +2161,7 @@
             programs: state.programs,
             courses: state.courses,
             quizzes: sanitizePublicQuizzes(state.quizzes),
+            quizSettings: state.quizSettings || {},
             customManuals: Array.isArray(state.customManuals) ? state.customManuals : [],
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true }).catch(() => {});
@@ -2480,11 +2614,195 @@
         });
       }
 
+      let lessonTimerInterval = null;
+      let activeLessonIdForTimer = null;
+      let lessonTimerSyncTick = 0;
+      let pdfDocInstance = null;
+      let pdfCurrentPage = 1;
+
+      function formatMmSs(totalSec) {
+        const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function getLessonRequiredSeconds(course, lesson) {
+        const mins = Number((lesson && lesson.minMinutes != null ? lesson.minMinutes : (course && course.minTimeMinutes != null ? course.minTimeMinutes : 15)));
+        return Math.max(0, Math.round(mins * 60));
+      }
+
+      function getCategoryBadgeHtml(cat) {
+        if (cat === "slides_pdf") return `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono">Slides</span>`;
+        if (cat === "atividade") return `<span class="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[10px] font-mono">Atividade</span>`;
+        if (cat === "apoio") return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono">Material de Apoio</span>`;
+        return `<span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30 text-[10px] font-mono">Link / Anexo</span>`;
+      }
+
+      function convertUrlToEmbed(url) {
+        const u = String(url || "").trim();
+        if (!u) return "";
+        if (u.includes("docs.google.com/presentation/d/")) {
+          return u.replace(/\/(edit|view).*$/, "/embed?start=false&loop=false&delayms=5000");
+        }
+        if (u.includes("drive.google.com/file/d/")) {
+          return u.replace(/\/(view|edit).*$/, "/preview");
+        }
+        if (u.includes("youtube.com/watch?v=")) {
+          const m = u.match(/[?&]v=([^&]+)/);
+          if (m) return `https://www.youtube.com/embed/${m[1]}`;
+        }
+        if (u.includes("youtu.be/")) {
+          const id = u.split("youtu.be/")[1].split(/[?&]/)[0];
+          if (id) return `https://www.youtube.com/embed/${id}`;
+        }
+        return u;
+      }
+
+      async function renderPdfPage(pageNum) {
+        if (!pdfDocInstance) return;
+        const bodyEl = document.getElementById("inline-viewer-body");
+        const canvas = bodyEl.querySelector("#pdf-slide-canvas");
+        if (!canvas) return;
+        const page = await pdfDocInstance.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 1.35 });
+        const ctx = canvas.getContext("2d");
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        document.getElementById("pdf-page-indicator").textContent = `Slide ${pageNum} / ${pdfDocInstance.numPages}`;
+      }
+
+      async function openInlineMaterialViewer(title, sourceUrlOrDataUrl, mimeType) {
+        const viewer = document.getElementById("course-inline-viewer");
+        const bodyEl = document.getElementById("inline-viewer-body");
+        const pdfControls = document.getElementById("pdf-slides-controls");
+        document.getElementById("inline-viewer-title").textContent = title || "Material no Sistema";
+        viewer.classList.remove("hidden");
+        pdfControls.classList.add("hidden");
+        bodyEl.innerHTML = `<p class="text-xs text-slate-400 font-mono">Carregando material no sistema...</p>`;
+
+        const isPdf = (mimeType || "").includes("pdf") || String(sourceUrlOrDataUrl || "").toLowerCase().includes(".pdf") || String(sourceUrlOrDataUrl || "").startsWith("data:application/pdf");
+        const isImg = (mimeType || "").startsWith("image/");
+
+        if (isImg) {
+          bodyEl.innerHTML = `<img src="${sourceUrlOrDataUrl}" alt="${escapeHtml(title)}" class="max-h-[52vh] rounded-lg border border-slate-700 object-contain" />`;
+          viewer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          return;
+        }
+
+        if (isPdf && window.pdfjsLib) {
+          try {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            pdfDocInstance = await window.pdfjsLib.getDocument(sourceUrlOrDataUrl).promise;
+            pdfCurrentPage = 1;
+            bodyEl.innerHTML = `<canvas id="pdf-slide-canvas" class="max-w-full rounded-lg border border-slate-800 shadow-lg bg-white"></canvas>`;
+            pdfControls.classList.remove("hidden");
+            await renderPdfPage(1);
+            viewer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            return;
+          } catch (e) {
+            // Fallback para iframe Blob abaixo
+          }
+        }
+
+        let frameUrl = convertUrlToEmbed(sourceUrlOrDataUrl);
+        if (String(sourceUrlOrDataUrl || "").startsWith("data:")) {
+          try {
+            const blob = await (await fetch(sourceUrlOrDataUrl)).blob();
+            frameUrl = URL.createObjectURL(blob);
+          } catch (e) {}
+        }
+        bodyEl.innerHTML = `<iframe src="${frameUrl}" class="w-full h-[50vh] rounded-lg border border-slate-800 bg-white" allowfullscreen></iframe>`;
+        viewer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function stopLessonTimer() {
+        if (lessonTimerInterval) {
+          clearInterval(lessonTimerInterval);
+          lessonTimerInterval = null;
+        }
+        activeLessonIdForTimer = null;
+      }
+
+      function updateLessonTimerUI(course) {
+        if (!course || !activeLessonIdForTimer) return;
+        const lesson = (course.lessons || []).find((l) => l.id === activeLessonIdForTimer) || (course.lessons || [])[0];
+        if (!lesson) return;
+        const reqSec = getLessonRequiredSeconds(course, lesson);
+        const spent = Number((state.lessonTimeSpent && state.lessonTimeSpent[lesson.id]) || 0);
+        const isPaused = document.hidden || !document.hasFocus();
+        const badge = document.getElementById("lesson-timer-status-badge");
+        const txt = document.getElementById("lesson-timer-text");
+
+        if (badge) {
+          if (spent >= reqSec) {
+            badge.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono text-[10px] font-bold";
+            badge.textContent = "Permanência mínima atingida";
+          } else if (isPaused) {
+            badge.className = "px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono text-[10px] font-bold";
+            badge.textContent = "Pausado (retorne à tela para contabilizar)";
+          } else {
+            badge.className = "px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold";
+            badge.textContent = "Contabilizando estudo...";
+          }
+        }
+        if (txt) {
+          txt.textContent = `${formatMmSs(spent)} / ${formatMmSs(reqSec)}`;
+        }
+
+        const canEditCourse = isDiretoriaRole(state.accountRole) || isAdminUser();
+        document.querySelectorAll("#modal-lessons-list .btn-toggle-lesson").forEach((btn) => {
+          const lid = btn.dataset.lessonId;
+          const lObj = (course.lessons || []).find((x) => x.id === lid);
+          const lReq = getLessonRequiredSeconds(course, lObj);
+          const lSpent = Number((state.lessonTimeSpent && state.lessonTimeSpent[lid]) || 0);
+          const isDone = state.completedLessons.includes(lid);
+          if (!isDone && !canEditCourse && lSpent < lReq) {
+            btn.disabled = true;
+            btn.className = "btn-toggle-lesson px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed";
+            btn.innerHTML = `<i class="fa-solid fa-hourglass-half mr-1"></i>Aguarde ${formatMmSs(lReq - lSpent)} para concluir`;
+          } else {
+            btn.disabled = false;
+            btn.className = `btn-toggle-lesson px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isDone ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-emerald-600 hover:bg-emerald-500 text-white"}`;
+            btn.innerHTML = `<i class="fa-solid ${isDone ? "fa-check-double" : "fa-check"} mr-1"></i>${isDone ? "Aula Concluída" : "Concluir Aula"}`;
+          }
+        });
+      }
+
+      function startLessonTimer(course) {
+        stopLessonTimer();
+        if (!course || !Array.isArray(course.lessons) || course.lessons.length === 0) return;
+        const pendingLesson = course.lessons.find((l) => !state.completedLessons.includes(l.id)) || course.lessons[0];
+        activeLessonIdForTimer = pendingLesson.id;
+        if (!state.lessonTimeSpent || typeof state.lessonTimeSpent !== "object") state.lessonTimeSpent = {};
+        updateLessonTimerUI(course);
+
+        lessonTimerInterval = setInterval(() => {
+          const modal = document.getElementById("modal-course");
+          if (!modal || modal.classList.contains("hidden")) {
+            stopLessonTimer();
+            return;
+          }
+          if (!document.hidden && document.hasFocus() && activeLessonIdForTimer) {
+            state.lessonTimeSpent[activeLessonIdForTimer] = Number(state.lessonTimeSpent[activeLessonIdForTimer] || 0) + 1;
+            lessonTimerSyncTick++;
+            if (lessonTimerSyncTick % 10 === 0) {
+              saveState();
+            } else {
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            }
+          }
+          updateLessonTimerUI(course);
+        }, 1000);
+      }
+
       function openCourseModal(courseId) {
         const course = state.courses.find((c) => c.id === courseId);
         if (!course) return;
         state.activeCourseId = courseId;
 
+        document.getElementById("course-inline-viewer").classList.add("hidden");
         document.getElementById("modal-course-code").textContent = course.code;
         document.getElementById("modal-course-track").textContent = getTrackLabel(course.track);
         document.getElementById("modal-course-title").textContent = course.title;
@@ -2497,54 +2815,75 @@
         course.lessons.forEach((lesson) => {
           const isDone = state.completedLessons.includes(lesson.id);
           const atts = Array.isArray(lesson.attachments) ? lesson.attachments : [];
+          const reqSec = getLessonRequiredSeconds(course, lesson);
+          const spentSec = Number((state.lessonTimeSpent && state.lessonTimeSpent[lesson.id]) || 0);
           const item = document.createElement("div");
           item.className = `rounded-xl border p-4 space-y-2.5 ${isDone ? "bg-emerald-950/15 border-emerald-500/40" : "bg-slate-950 border-slate-800"}`;
           const attHtml = atts.length === 0 ? "" : `
             <div class="pt-2 border-t border-slate-800/80 space-y-2">
-              <p class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-semibold"><i class="fa-solid fa-paperclip mr-1"></i>Materiais Complementares (${atts.length})</p>
+              <p class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-semibold"><i class="fa-solid fa-paperclip mr-1"></i>Slides, Materiais de Apoio &amp; Atividades (${atts.length})</p>
               <div class="lesson-attachments-box flex flex-wrap gap-2"></div>
             </div>
           `;
           item.innerHTML = `
             <div class="flex items-center justify-between gap-2">
-              <h4 class="text-sm font-bold text-white">${escapeHtml(lesson.title)}</h4>
-              <span class="text-[11px] font-mono text-slate-400 shrink-0"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(lesson.duration || "Material")}</span>
+              <div class="flex items-center gap-2 min-w-0">
+                <h4 class="text-sm font-bold text-white truncate">${escapeHtml(lesson.title)}</h4>
+                ${lesson.category ? getCategoryBadgeHtml(lesson.category) : ""}
+              </div>
+              <span class="text-[11px] font-mono text-slate-400 shrink-0"><i class="fa-regular fa-clock mr-1"></i>Mín. ${Math.round(reqSec / 60)} min</span>
             </div>
             ${lesson.content ? `<p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(lesson.content)}</p>` : ""}
             ${attHtml}
-            <div class="pt-2 flex items-center justify-between gap-2">
-              ${canEditCourse ? `<button type="button" class="btn-del-lesson px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/50"><i class="fa-solid fa-trash mr-1"></i>Remover Aula</button>` : `<span></span>`}
-              <button type="button" class="btn-toggle-lesson px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isDone ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"}">
-                <i class="fa-solid ${isDone ? "fa-check-double" : "fa-check"} mr-1"></i>${isDone ? "Aula Concluída" : "Marcar como Concluída"}
+            <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                ${canEditCourse ? `<button type="button" class="btn-del-lesson px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/50"><i class="fa-solid fa-trash mr-1"></i>Remover Aula</button>` : ""}
+                <button type="button" class="btn-focus-lesson px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700"><i class="fa-regular fa-clock mr-1"></i>Estudar Esta Aula (${formatMmSs(spentSec)})</button>
+              </div>
+              <button type="button" data-lesson-id="${escapeHtml(lesson.id)}" class="btn-toggle-lesson px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">
+                Concluir Aula
               </button>
             </div>
           `;
+          item.querySelector(".btn-focus-lesson").addEventListener("click", () => {
+            activeLessonIdForTimer = lesson.id;
+            updateLessonTimerUI(course);
+            showToast(`Contabilizando estudo para: ${lesson.title}`);
+          });
           const attBox = item.querySelector(".lesson-attachments-box");
           if (attBox) {
             atts.forEach((att) => {
+              const cat = att.category || lesson.category || "apoio";
               if (att.isExternalUrl && att.url) {
-                const a = document.createElement("a");
-                a.href = att.url;
-                a.target = "_blank";
-                a.rel = "noopener noreferrer";
-                a.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-xs font-semibold";
-                a.innerHTML = `<i class="fa-solid fa-arrow-up-right-from-square"></i><span>${escapeHtml(att.name || "Abrir Link / Material")}</span>`;
-                attBox.appendChild(a);
+                const wrap = document.createElement("div");
+                wrap.className = "flex items-center gap-1.5 p-2 rounded-lg bg-slate-900 border border-slate-800";
+                wrap.innerHTML = `
+                  ${getCategoryBadgeHtml(cat)}
+                  <span class="text-xs text-slate-200 font-medium">${escapeHtml(att.name || "Material / Slides")}</span>
+                  <button type="button" class="btn-view-url px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold">Abrir no Sistema</button>
+                `;
+                wrap.querySelector(".btn-view-url").addEventListener("click", () => {
+                  activeLessonIdForTimer = lesson.id;
+                  openInlineMaterialViewer(att.name || lesson.title, att.url, "text/html");
+                });
+                attBox.appendChild(wrap);
               } else {
                 const isPdf = (att.mimeType || "").includes("pdf");
                 const isImg = (att.mimeType || "").startsWith("image/");
                 const wrap = document.createElement("div");
                 wrap.className = "flex flex-col gap-1.5 p-2 rounded-lg bg-slate-900 border border-slate-800";
                 wrap.innerHTML = `
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <i class="fa-solid ${isPdf ? "fa-file-pdf text-rose-400" : isImg ? "fa-image text-emerald-400" : "fa-file text-amber-400"}"></i>
+                    ${getCategoryBadgeHtml(cat)}
                     <span class="text-xs text-slate-200 font-medium">${escapeHtml(att.name || "Arquivo")}</span>
                     <button type="button" class="btn-open-att px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold">
-                      ${isPdf ? "Abrir PDF" : isImg ? "Ver Imagem" : "Baixar"}
+                      ${isPdf ? "Abrir em Slides" : isImg ? "Ver no Sistema" : "Abrir"}
                     </button>
                   </div>
                 `;
                 wrap.querySelector(".btn-open-att").addEventListener("click", async (ev) => {
+                  activeLessonIdForTimer = lesson.id;
                   const btn = ev.currentTarget;
                   btn.disabled = true;
                   btn.textContent = "Carregando...";
@@ -2552,33 +2891,14 @@
                     const dataUrl = await fetchMaterialDataUrl(att);
                     if (!dataUrl) {
                       showToast("Arquivo não encontrado no servidor.", "error");
-                      btn.disabled = false;
-                      btn.textContent = isPdf ? "Abrir PDF" : isImg ? "Ver Imagem" : "Baixar";
-                      return;
-                    }
-                    if (isImg) {
-                      const existingImg = wrap.querySelector("img.att-preview-img");
-                      if (!existingImg) {
-                        const img = document.createElement("img");
-                        img.src = dataUrl;
-                        img.alt = att.name || "Imagem da aula";
-                        img.className = "att-preview-img max-h-72 rounded-lg border border-slate-700 object-contain bg-slate-950 mt-1";
-                        wrap.appendChild(img);
-                      }
-                      const dl = document.createElement("a");
-                      dl.href = dataUrl;
-                      dl.download = att.name || "imagem.jpg";
-                      dl.click();
                     } else {
-                      const resBlob = await (await fetch(dataUrl)).blob();
-                      const blobUrl = URL.createObjectURL(resBlob);
-                      window.open(blobUrl, "_blank", "noopener,noreferrer");
+                      await openInlineMaterialViewer(att.name || lesson.title, dataUrl, att.mimeType);
                     }
                   } catch (err) {
                     showToast("Erro ao carregar material.", "error");
                   }
                   btn.disabled = false;
-                  btn.textContent = isPdf ? "Abrir PDF" : isImg ? "Ver Imagem" : "Baixar";
+                  btn.textContent = isPdf ? "Abrir em Slides" : isImg ? "Ver no Sistema" : "Abrir";
                 });
                 attBox.appendChild(wrap);
               }
@@ -2596,6 +2916,10 @@
             });
           }
           item.querySelector(".btn-toggle-lesson").addEventListener("click", () => {
+            if (!isDone && !canEditCourse && spentSec < reqSec) {
+              showToast(`Permaneça estudando por mais ${formatMmSs(reqSec - spentSec)} para concluir esta aula.`, "warn");
+              return;
+            }
             if (state.completedLessons.includes(lesson.id)) {
               state.completedLessons = state.completedLessons.filter((id) => id !== lesson.id);
             } else {
@@ -2611,6 +2935,32 @@
         const doneCount = course.lessons.filter((l) => state.completedLessons.includes(l.id)).length;
         document.getElementById("modal-course-progress-text").textContent = `${doneCount} de ${course.lessons.length} aulas concluídas`;
         document.getElementById("modal-course").classList.remove("hidden");
+        startLessonTimer(course);
+      }
+
+      function areCourseLessonsCompleted(course) {
+        if (!course || !Array.isArray(course.lessons) || course.lessons.length === 0) return true;
+        return course.lessons.every((l) => state.completedLessons.includes(l.id));
+      }
+
+      let quizCountdownInterval = null;
+      let pendingExamConfirmation = null;
+      let unlockedPasswordExams = {};
+      let pendingPasswordCourseId = null;
+
+      function stopQuizCountdown() {
+        if (quizCountdownInterval) {
+          clearInterval(quizCountdownInterval);
+          quizCountdownInterval = null;
+        }
+      }
+
+      function getQuizSettings(courseId) {
+        const cfg = (state.quizSettings && state.quizSettings[courseId]) || {};
+        return {
+          maxTimeMinutes: cfg.maxTimeMinutes != null ? Number(cfg.maxTimeMinutes) : 30,
+          hasPassword: Boolean(cfg.hasPassword)
+        };
       }
 
       function renderQuizzes() {
@@ -2621,11 +2971,22 @@
           listEl.innerHTML = `<div class="col-span-full rounded-xl bg-slate-900 border border-slate-800 p-6 text-center text-xs text-slate-500">Nenhuma matéria ou avaliação cadastrada ainda.</div>`;
           return;
         }
+        const isStaff = isDiretoriaRole(state.accountRole) || isAdminUser();
         state.courses.forEach((course) => {
-          const unlocked = isCourseUnlocked(course);
+          const prereqUnlocked = isCourseUnlocked(course);
+          const lessonsDone = areCourseLessonsCompleted(course);
+          const unlocked = isStaff || (prereqUnlocked && lessonsDone);
           const questions = state.quizzes[course.id] || [];
           const passed = state.passedCourses[course.id];
+          const qCfg = getQuizSettings(course.id);
           const linkedProgs = (state.programs || []).filter((p) => (p.modules || []).some((m) => (m.subjectIds || []).includes(course.id))).map((p) => p.code);
+          const doneCount = (course.lessons || []).filter((l) => state.completedLessons.includes(l.id)).length;
+          const totalLessons = (course.lessons || []).length;
+
+          let statusMsg = "Disponível para avaliação";
+          if (passed) statusMsg = `Aprovado com ${passed.score}% (${passed.protocol})`;
+          else if (!prereqUnlocked) statusMsg = "Conclua o pré-requisito anterior";
+          else if (!lessonsDone && !isStaff) statusMsg = `Conclua as aulas da matéria (${doneCount}/${totalLessons}) para liberar`;
 
           const card = document.createElement("div");
           card.className = "rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between gap-3";
@@ -2635,21 +2996,51 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-mono text-xs font-bold text-amber-400">${escapeHtml(course.code)}</span>
                   ${linkedProgs.map((pc) => `<span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30 text-[10px] font-mono">${escapeHtml(pc)}</span>`).join("")}
+                  ${qCfg.hasPassword ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-mono"><i class="fa-solid fa-lock mr-1"></i>Senha</span>` : ""}
                 </div>
-                <span class="text-[11px] font-mono text-slate-400 shrink-0">${questions.length} questões</span>
+                <span class="text-[11px] font-mono text-slate-400 shrink-0">${questions.length}q • ${qCfg.maxTimeMinutes > 0 ? qCfg.maxTimeMinutes + "m" : "Livre"}</span>
               </div>
               <h3 class="text-sm font-bold text-white">${escapeHtml(course.title)}</h3>
-              <p class="text-xs text-slate-400">${passed ? `Aprovado com ${passed.score}% (${passed.protocol})` : unlocked ? "Disponível para avaliação" : "Conclua o pré-requisito anterior"}</p>
+              <p class="text-xs ${!lessonsDone && !isStaff ? "text-amber-300" : "text-slate-400"}">${escapeHtml(statusMsg)}</p>
             </div>
             <button type="button" class="btn-start-quiz w-full py-2 rounded-lg text-xs font-bold transition-colors ${unlocked && questions.length > 0 ? "bg-blue-600 hover:bg-blue-500 text-white" : "bg-slate-800 text-slate-500 cursor-not-allowed"}" ${unlocked && questions.length > 0 ? "" : "disabled"}>
-              ${passed ? "Refazer Simulado" : unlocked ? "Iniciar Avaliação" : "Bloqueado"}
+              ${passed ? "Refazer Simulado" : unlocked ? (qCfg.hasPassword ? "Desbloquear & Iniciar" : "Iniciar Avaliação") : "Bloqueado (Conclua as Aulas)"}
             </button>
           `;
           if (unlocked && questions.length > 0) {
-            card.querySelector(".btn-start-quiz").addEventListener("click", () => startQuiz(course.id));
+            card.querySelector(".btn-start-quiz").addEventListener("click", () => requestStartQuiz(course.id));
           }
           listEl.appendChild(card);
         });
+      }
+
+      function requestStartQuiz(courseId) {
+        const course = state.courses.find((c) => c.id === courseId);
+        if (!course) return;
+        const isStaff = isDiretoriaRole(state.accountRole) || isAdminUser();
+        if (!isStaff && !areCourseLessonsCompleted(course)) {
+          showToast("Você precisa concluir todas as aulas desta matéria antes de iniciar a prova.", "warn");
+          return;
+        }
+        const qCfg = getQuizSettings(courseId);
+        if (qCfg.hasPassword && !unlockedPasswordExams[courseId] && !isStaff) {
+          pendingPasswordCourseId = courseId;
+          document.getElementById("exam-pwd-course-label").textContent = `Prova: ${course.code} — ${course.title}. Informe a senha cadastrada pela Diretoria:`;
+          document.getElementById("exam-pwd-input").value = "";
+          document.getElementById("modal-exam-password").classList.remove("hidden");
+          return;
+        }
+        startQuiz(courseId);
+      }
+
+      function updateAntiCheatUI(courseId) {
+        const ex = state.activeExams && state.activeExams[courseId];
+        const cnt = ex ? Number(ex.tabSwitches || 0) : 0;
+        const el = document.getElementById("quiz-anticheat-count");
+        if (el) {
+          el.textContent = `${cnt} saída(s) registrada(s)`;
+          el.className = cnt > 0 ? "font-mono font-bold text-rose-400" : "font-mono font-bold text-emerald-400";
+        }
       }
 
       function startQuiz(courseId) {
@@ -2658,10 +3049,27 @@
         if (!course || questions.length === 0) return;
 
         state.activeQuizCourseId = courseId;
+        pendingExamConfirmation = null;
+        if (!state.activeExams || typeof state.activeExams !== "object") state.activeExams = {};
+        const qCfg = getQuizSettings(courseId);
+        if (!state.activeExams[courseId] || !state.activeExams[courseId].startTime) {
+          state.activeExams[courseId] = {
+            startTime: Date.now(),
+            maxTimeMinutes: qCfg.maxTimeMinutes,
+            tabSwitches: 0,
+            logs: []
+          };
+          saveState();
+        }
+
         document.getElementById("quiz-badge-code").textContent = course.code;
         document.getElementById("quiz-active-title").textContent = `Avaliação — ${course.title}`;
         document.getElementById("quiz-result-banner").classList.add("hidden");
+        document.getElementById("quiz-confirmation-step").classList.add("hidden");
+        document.getElementById("quiz-questions-container").classList.remove("hidden");
+        document.getElementById("quiz-submit-footer").classList.remove("hidden");
         document.getElementById("btn-submit-quiz").classList.remove("hidden");
+        updateAntiCheatUI(courseId);
 
         const container = document.getElementById("quiz-questions-container");
         container.innerHTML = "";
@@ -2683,35 +3091,115 @@
           container.appendChild(box);
         });
 
+        stopQuizCountdown();
+        const timerBadge = document.getElementById("quiz-timer-badge");
+        const timerText = document.getElementById("quiz-timer-text");
+        if (qCfg.maxTimeMinutes > 0) {
+          timerBadge.classList.remove("hidden");
+          const tick = () => {
+            const ex = state.activeExams && state.activeExams[courseId];
+            if (!ex || state.activeQuizCourseId !== courseId || pendingExamConfirmation) return;
+            const totalMs = qCfg.maxTimeMinutes * 60 * 1000;
+            const elapsedMs = Date.now() - ex.startTime;
+            const remainSec = Math.max(0, Math.ceil((totalMs - elapsedMs) / 1000));
+            timerText.textContent = formatMmSs(remainSec);
+            timerBadge.className = remainSec <= 120
+              ? "px-3 py-1.5 rounded-lg bg-rose-950 border border-rose-500/60 text-xs font-mono font-bold text-rose-300 animate-pulse"
+              : "px-3 py-1.5 rounded-lg bg-slate-950 border border-amber-500/40 text-xs font-mono font-bold text-amber-300";
+            if (remainSec <= 0) {
+              stopQuizCountdown();
+              showToast("Tempo máximo da prova encerrado! Gerando confirmação de entrega.", "warn");
+              openExamConfirmationStep(true);
+            }
+          };
+          tick();
+          quizCountdownInterval = setInterval(tick, 1000);
+        } else {
+          timerBadge.classList.add("hidden");
+        }
+
         document.getElementById("active-quiz-panel").classList.remove("hidden");
         document.getElementById("active-quiz-panel").scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
-      async function submitQuiz() {
+      function recordExamLeaveEvent(reason) {
+        const cid = state.activeQuizCourseId;
+        const panel = document.getElementById("active-quiz-panel");
+        if (!cid || !panel || panel.classList.contains("hidden") || pendingExamConfirmation) return;
+        const resultBanner = document.getElementById("quiz-result-banner");
+        if (resultBanner && !resultBanner.classList.contains("hidden")) return;
+        if (!state.activeExams || !state.activeExams[cid]) return;
+        const ex = state.activeExams[cid];
+        ex.tabSwitches = Number(ex.tabSwitches || 0) + 1;
+        if (!Array.isArray(ex.logs)) ex.logs = [];
+        ex.logs.push({
+          at: new Date().toLocaleTimeString("pt-BR"),
+          iso: new Date().toISOString(),
+          reason: reason || "Saída da tela / troca de aba"
+        });
+        saveState();
+        updateAntiCheatUI(cid);
+        showToast("Saída da tela detectada e registrada no log da prova!", "warn");
+      }
+
+      function openExamConfirmationStep(autoSubmitted = false) {
         const courseId = state.activeQuizCourseId;
         const questions = state.quizzes[courseId] || [];
         if (!courseId || questions.length === 0) return;
 
-        const boxes = document.querySelectorAll("#quiz-questions-container > div");
         const answers = [];
+        let answeredCount = 0;
         for (let i = 0; i < questions.length; i++) {
           const checked = document.querySelector(`input[name="q-${i}"]:checked`);
-          if (!checked) {
+          if (!checked && !autoSubmitted) {
             showToast(`Responda a questão ${i + 1} antes de finalizar.`, "warn");
             return;
           }
-          answers.push(Number(checked.value));
+          if (checked) {
+            answers.push(Number(checked.value));
+            answeredCount++;
+          } else {
+            answers.push(-1);
+          }
         }
 
+        stopQuizCountdown();
+        const confirmCode = String(Math.floor(100000 + Math.random() * 900000));
+        const ex = (state.activeExams && state.activeExams[courseId]) || { tabSwitches: 0, logs: [] };
+        pendingExamConfirmation = {
+          courseId,
+          answers,
+          confirmCode,
+          autoSubmitted: Boolean(autoSubmitted),
+          tabSwitches: Number(ex.tabSwitches || 0),
+          logs: Array.isArray(ex.logs) ? ex.logs : []
+        };
+
+        document.getElementById("quiz-confirm-code-display").textContent = confirmCode;
+        document.getElementById("quiz-confirm-subtitle").textContent = autoSubmitted
+          ? "O tempo da avaliação esgotou e a prova foi encerrada automaticamente. Confirme a entrega abaixo com seu código de 6 dígitos."
+          : "Confira seu código de confirmação aleatório de 6 dígitos e clique para concluir a correção.";
+        document.getElementById("quiz-confirm-summary").textContent = `Questões respondidas: ${answeredCount}/${questions.length} • Saídas de tela registradas: ${pendingExamConfirmation.tabSwitches}`;
+        document.getElementById("btn-back-to-quiz").classList.toggle("hidden", Boolean(autoSubmitted));
+        document.getElementById("quiz-questions-container").classList.add("hidden");
+        document.getElementById("quiz-submit-footer").classList.add("hidden");
+        document.getElementById("quiz-confirmation-step").classList.remove("hidden");
+      }
+
+      async function confirmAndSubmitQuiz() {
+        if (!pendingExamConfirmation) return;
+        const { courseId, answers, confirmCode, autoSubmitted, tabSwitches, logs } = pendingExamConfirmation;
+        const questions = state.quizzes[courseId] || [];
+        const course = state.courses.find((c) => c.id === courseId);
         const workerUrl = (aiConfig.workerUrl || "").trim();
         if (!workerUrl || !currentUser) {
           showToast("Correção segura indisponível: verifique sua sessão e o Cloudflare Worker.", "error");
           return;
         }
 
-        const btnSubmit = document.getElementById("btn-submit-quiz");
-        btnSubmit.disabled = true;
-        btnSubmit.textContent = "Corrigindo no servidor...";
+        const btnConfirm = document.getElementById("btn-confirm-quiz-submit");
+        btnConfirm.disabled = true;
+        btnConfirm.textContent = "Registrando e corrigindo...";
 
         try {
           const idToken = await currentUser.getIdToken();
@@ -2728,15 +3216,19 @@
           const resJson = await resp.json();
           if (!resp.ok || !resJson.ok) {
             showToast(resJson.error || "Erro ao corrigir avaliação no servidor.", "error");
-            btnSubmit.disabled = false;
-            btnSubmit.textContent = "Finalizar Avaliação";
+            btnConfirm.disabled = false;
+            btnConfirm.innerHTML = '<i class="fa-solid fa-shield-check"></i> Confirmar Entrega e Corrigir';
             return;
           }
 
           const { score, correct, total, passed, protocol, feedback } = resJson;
+          document.getElementById("quiz-confirmation-step").classList.add("hidden");
+          document.getElementById("quiz-questions-container").classList.remove("hidden");
+          const boxes = document.querySelectorAll("#quiz-questions-container > div");
           questions.forEach((item, idx) => {
             const fbItem = (feedback && feedback[idx]) || {};
-            const fb = boxes[idx].querySelector(".q-feedback");
+            const fb = boxes[idx] && boxes[idx].querySelector(".q-feedback");
+            if (!fb) return;
             fb.classList.remove("hidden");
             if (fbItem.isCorrect) {
               fb.className = "q-feedback text-xs font-mono pt-1 text-emerald-400";
@@ -2748,6 +3240,25 @@
             }
           });
 
+          if (!Array.isArray(state.examAuditLogs)) state.examAuditLogs = [];
+          state.examAuditLogs.unshift({
+            courseId,
+            courseCode: (course && course.code) || courseId,
+            score,
+            correct,
+            total,
+            passed,
+            confirmCode,
+            tabSwitches,
+            logs,
+            autoSubmitted,
+            submittedAt: new Date().toLocaleString("pt-BR")
+          });
+          if (state.activeExams && state.activeExams[courseId]) {
+            delete state.activeExams[courseId];
+          }
+          pendingExamConfirmation = null;
+
           const banner = document.getElementById("quiz-result-banner");
           banner.classList.remove("hidden");
           if (passed) {
@@ -2756,23 +3267,23 @@
               date: new Date().toLocaleDateString("pt-BR"),
               protocol: (state.passedCourses[courseId] && state.passedCourses[courseId].protocol) || protocol
             };
-            saveState();
             banner.className = "rounded-lg p-4 border bg-emerald-950/40 border-emerald-500/50 text-emerald-200 text-xs sm:text-sm";
-            banner.innerHTML = `<strong>Aprovado com ${score}% (${correct}/${total})!</strong> Sua habilitação foi registrada pelo servidor e o próximo nível foi desbloqueado.`;
-            showToast("Avaliação aprovada e validada pelo servidor!");
+            banner.innerHTML = `<strong>Aprovado com ${score}% (${correct}/${total})!</strong> Cód. de Confirmação: <span class="font-mono font-bold text-amber-300">${confirmCode}</span> • Saídas registradas: ${tabSwitches}.`;
+            showToast("Avaliação aprovada e registrada!");
           } else {
             banner.className = "rounded-lg p-4 border bg-rose-950/40 border-rose-500/50 text-rose-200 text-xs sm:text-sm";
-            banner.innerHTML = `<strong>Nota: ${score}% (${correct}/${total}).</strong> É necessário atingir pelo menos 70% para aprovação. Revise as aulas e tente novamente.`;
+            banner.innerHTML = `<strong>Nota: ${score}% (${correct}/${total}).</strong> É necessário atingir pelo menos 70%. Cód. de Confirmação: <span class="font-mono font-bold text-amber-300">${confirmCode}</span> • Saídas registradas: ${tabSwitches}.`;
             showToast("Nota abaixo de 70%. Revise o conteúdo e tente novamente.", "warn");
           }
 
-          btnSubmit.disabled = false;
-          btnSubmit.textContent = "Finalizar Avaliação";
-          btnSubmit.classList.add("hidden");
+          saveState();
+          btnConfirm.disabled = false;
+          btnConfirm.innerHTML = '<i class="fa-solid fa-shield-check"></i> Confirmar Entrega e Corrigir';
+          document.getElementById("btn-submit-quiz").classList.add("hidden");
           renderAll();
         } catch (err) {
-          btnSubmit.disabled = false;
-          btnSubmit.textContent = "Finalizar Avaliação";
+          btnConfirm.disabled = false;
+          btnConfirm.innerHTML = '<i class="fa-solid fa-shield-check"></i> Confirmar Entrega e Corrigir';
           showToast("Falha de comunicação com o servidor de correção.", "error");
         }
       }
@@ -4027,23 +4538,110 @@
 
       // Modais
       document.getElementById("btn-close-course-modal").addEventListener("click", () => {
+        stopLessonTimer();
+        saveState();
         document.getElementById("modal-course").classList.add("hidden");
+      });
+      document.getElementById("btn-close-inline-viewer").addEventListener("click", () => {
+        document.getElementById("course-inline-viewer").classList.add("hidden");
+      });
+      document.getElementById("btn-pdf-prev").addEventListener("click", async () => {
+        if (pdfDocInstance && pdfCurrentPage > 1) {
+          pdfCurrentPage--;
+          await renderPdfPage(pdfCurrentPage);
+        }
+      });
+      document.getElementById("btn-pdf-next").addEventListener("click", async () => {
+        if (pdfDocInstance && pdfCurrentPage < pdfDocInstance.numPages) {
+          pdfCurrentPage++;
+          await renderPdfPage(pdfCurrentPage);
+        }
       });
       document.getElementById("btn-go-to-course-quiz").addEventListener("click", () => {
         const cid = state.activeCourseId;
+        stopLessonTimer();
+        saveState();
         document.getElementById("modal-course").classList.add("hidden");
         setActiveTab("quizzes");
         if (cid && (state.quizzes[cid] || []).length > 0) {
-          startQuiz(cid);
+          requestStartQuiz(cid);
         } else {
           showToast("Este curso ainda não possui questões cadastradas.", "warn");
         }
       });
 
       document.getElementById("btn-cancel-quiz").addEventListener("click", () => {
+        stopQuizCountdown();
+        pendingExamConfirmation = null;
         document.getElementById("active-quiz-panel").classList.add("hidden");
       });
-      document.getElementById("btn-submit-quiz").addEventListener("click", submitQuiz);
+      document.getElementById("btn-submit-quiz").addEventListener("click", () => openExamConfirmationStep(false));
+      document.getElementById("btn-back-to-quiz").addEventListener("click", () => {
+        pendingExamConfirmation = null;
+        document.getElementById("quiz-confirmation-step").classList.add("hidden");
+        document.getElementById("quiz-questions-container").classList.remove("hidden");
+        document.getElementById("quiz-submit-footer").classList.remove("hidden");
+        if (state.activeQuizCourseId) startQuiz(state.activeQuizCourseId);
+      });
+      document.getElementById("btn-confirm-quiz-submit").addEventListener("click", confirmAndSubmitQuiz);
+
+      document.getElementById("btn-close-exam-pwd").addEventListener("click", () => {
+        document.getElementById("modal-exam-password").classList.add("hidden");
+      });
+      document.getElementById("btn-cancel-exam-pwd").addEventListener("click", () => {
+        document.getElementById("modal-exam-password").classList.add("hidden");
+      });
+      document.getElementById("form-exam-password").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const cid = pendingPasswordCourseId;
+        const pwd = document.getElementById("exam-pwd-input").value;
+        const workerUrl = (aiConfig.workerUrl || "").trim();
+        if (!cid || !workerUrl || !currentUser) {
+          showToast("Erro ao validar senha da prova.", "error");
+          return;
+        }
+        try {
+          const idToken = await currentUser.getIdToken();
+          const resp = await fetch(workerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "verify_exam_password", courseId: cid, password: pwd, idToken })
+          });
+          const resJson = await resp.json();
+          if (!resp.ok || !resJson.ok) {
+            showToast(resJson.error || "Senha incorreta.", "error");
+            return;
+          }
+          unlockedPasswordExams[cid] = true;
+          document.getElementById("modal-exam-password").classList.add("hidden");
+          startQuiz(cid);
+        } catch (err) {
+          showToast("Falha ao verificar senha no servidor.", "error");
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          recordExamLeaveEvent("Saiu da aba do navegador");
+        }
+        if (state.activeCourseId && !document.getElementById("modal-course").classList.contains("hidden")) {
+          const c = state.courses.find((x) => x.id === state.activeCourseId);
+          if (c) updateLessonTimerUI(c);
+        }
+      });
+      window.addEventListener("blur", () => {
+        recordExamLeaveEvent("Saiu da janela da prova");
+        if (state.activeCourseId && !document.getElementById("modal-course").classList.contains("hidden")) {
+          const c = state.courses.find((x) => x.id === state.activeCourseId);
+          if (c) updateLessonTimerUI(c);
+        }
+      });
+      window.addEventListener("focus", () => {
+        if (state.activeCourseId && !document.getElementById("modal-course").classList.contains("hidden")) {
+          const c = state.courses.find((x) => x.id === state.activeCourseId);
+          if (c) updateLessonTimerUI(c);
+        }
+      });
 
       document.getElementById("btn-close-cert-modal").addEventListener("click", () => {
         document.getElementById("modal-certificate").classList.add("hidden");
@@ -4174,7 +4772,7 @@
         return { name: file.name, mimeType: file.type || "application/pdf", dataUrl };
       }
 
-      async function saveMaterialAttachment(courseId, file, externalUrl) {
+      async function saveMaterialAttachment(courseId, file, externalUrl, category = "apoio") {
         const attachments = [];
         if (file) {
           const prepared = await prepareMaterialFile(file);
@@ -4189,10 +4787,10 @@
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
           }
-          attachments.push({ id: matId, name: prepared.name, mimeType: prepared.mimeType, isExternalUrl: false });
+          attachments.push({ id: matId, name: prepared.name, mimeType: prepared.mimeType, isExternalUrl: false, category });
         }
         if (externalUrl) {
-          attachments.push({ id: "url_" + Date.now(), name: "Material / Link Externo", mimeType: "text/url", isExternalUrl: true, url: externalUrl });
+          attachments.push({ id: "url_" + Date.now(), name: category === "slides_pdf" ? "Apresentação em Slides" : category === "atividade" ? "Atividade Externa" : "Material / Link Externo", mimeType: "text/url", isExternalUrl: true, url: externalUrl, category });
         }
         return attachments;
       }
@@ -4221,11 +4819,13 @@
         const urlEl = document.getElementById("new-course-url");
         const file = fileEl && fileEl.files && fileEl.files[0];
         const extUrl = urlEl ? urlEl.value.trim() : "";
+        const minTime = Math.max(1, Number((document.getElementById("new-course-min-time") && document.getElementById("new-course-min-time").value) || 15));
+        const matType = (document.getElementById("new-course-mat-type") && document.getElementById("new-course-mat-type").value) || "slides_pdf";
         const id = "custom-" + Date.now();
 
         let attachments = [];
         try {
-          attachments = await saveMaterialAttachment(id, file, extUrl);
+          attachments = await saveMaterialAttachment(id, file, extUrl, matType);
         } catch (err) {
           showToast(err.message || "Erro ao anexar arquivo.", "error");
           return;
@@ -4236,9 +4836,10 @@
           code,
           title,
           track,
+          minTimeMinutes: minTime,
           requires: [],
           desc,
-          lessons: [{ id: `${id}-l1`, title: "1. Módulo Introdutório", duration: "15 min", content: lessonText, attachments }]
+          lessons: [{ id: `${id}-l1`, title: "1. Módulo Introdutório", duration: `${minTime} min`, minMinutes: minTime, category: matType, content: lessonText, attachments }]
         });
         state.quizzes[id] = [];
         saveState();
@@ -4259,7 +4860,9 @@
             return;
           }
           const title = document.getElementById("mat-title").value.trim();
-          const duration = document.getElementById("mat-duration").value.trim() || "Material";
+          const category = (document.getElementById("mat-category") && document.getElementById("mat-category").value) || "slides_pdf";
+          const minMinutes = Math.max(0, Number((document.getElementById("mat-min-time") && document.getElementById("mat-min-time").value) || 15));
+          const duration = `${minMinutes} min`;
           const content = document.getElementById("mat-content").value.trim();
           const fileEl = document.getElementById("mat-file");
           const urlEl = document.getElementById("mat-url");
@@ -4271,7 +4874,7 @@
           }
           let attachments = [];
           try {
-            attachments = await saveMaterialAttachment(courseId, file, extUrl);
+            attachments = await saveMaterialAttachment(courseId, file, extUrl, category);
           } catch (err) {
             showToast(err.message || "Erro ao processar anexo.", "error");
             return;
@@ -4280,6 +4883,8 @@
           course.lessons.push({
             id: `${courseId}-l-${Date.now()}`,
             title,
+            category,
+            minMinutes,
             duration,
             content,
             attachments
@@ -4298,6 +4903,16 @@
         const cntEl = document.getElementById("instructor-q-count");
         if (!sel || !listEl) return;
         const cid = sel.value;
+        const qCfg = getQuizSettings(cid);
+        const maxTimeEl = document.getElementById("quiz-cfg-max-time");
+        const pwdBadgeEl = document.getElementById("quiz-cfg-pwd-badge");
+        if (maxTimeEl) maxTimeEl.value = qCfg.maxTimeMinutes;
+        if (pwdBadgeEl) {
+          pwdBadgeEl.textContent = qCfg.hasPassword ? "Protegida por senha" : "Sem senha";
+          pwdBadgeEl.className = qCfg.hasPassword
+            ? "text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30"
+            : "text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400";
+        }
         const qs = (state.quizzes && state.quizzes[cid]) || [];
         if (cntEl) cntEl.textContent = `${qs.length} questão(ões)`;
         listEl.innerHTML = "";
@@ -4337,6 +4952,34 @@
       const newQCourseSel = document.getElementById("new-q-course");
       if (newQCourseSel) {
         newQCourseSel.addEventListener("change", renderInstructorQuestionsList);
+      }
+      const btnSaveQuizCfg = document.getElementById("btn-save-quiz-cfg");
+      if (btnSaveQuizCfg) {
+        btnSaveQuizCfg.addEventListener("click", async () => {
+          const cid = document.getElementById("new-q-course") && document.getElementById("new-q-course").value;
+          if (!cid) return;
+          const maxTimeMinutes = Math.max(0, Number((document.getElementById("quiz-cfg-max-time") && document.getElementById("quiz-cfg-max-time").value) || 0));
+          const pwd = (document.getElementById("quiz-cfg-password") && document.getElementById("quiz-cfg-password").value.trim()) || "";
+          if (!state.quizSettings || typeof state.quizSettings !== "object") state.quizSettings = {};
+          state.quizSettings[cid] = { maxTimeMinutes, hasPassword: Boolean(pwd) };
+          saveState();
+          syncCurriculumToFirestore();
+          if (db && currentUser && (isAdminUser() || isDiretoriaRole(state.accountRole))) {
+            try {
+              const secRef = db.collection("acadepol_secure").doc("quizzes_gabarito");
+              const secSnap = await secRef.get();
+              const curPwds = (secSnap.exists && secSnap.data().passwords) || {};
+              if (pwd) curPwds[cid] = pwd;
+              else delete curPwds[cid];
+              await secRef.set({ passwords: curPwds, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            } catch (err) {
+              showToast("Configuração salva localmente; verifique regras de acadepol_secure.", "warn");
+            }
+          }
+          renderInstructorQuestionsList();
+          renderQuizzes();
+          showToast("Configurações da prova (tempo e senha) salvas!");
+        });
       }
 
       document.getElementById("form-new-question").addEventListener("submit", async (e) => {
@@ -5549,6 +6192,7 @@
                 <p class="font-bold text-white truncate">${escapeHtml(uName)} <span class="text-[11px] font-mono text-slate-400">(${escapeHtml(off.badge || "Aluno")})</span></p>
                 <p class="text-[11px] text-amber-300 font-semibold truncate">${escapeHtml(courseLabel)}</p>
                 <p class="text-[10px] font-mono text-slate-400 truncate">RG: ${escapeHtml(off.rg || "--")} • Unid: ${escapeHtml(off.unit || "--")} • ${escapeHtml(u.email || "--")}</p>
+                ${Array.isArray(u.examAuditLogs) && u.examAuditLogs.length > 0 ? `<div class="pt-1 flex flex-wrap gap-1">${u.examAuditLogs.slice(0, 3).map((al) => `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono border ${al.tabSwitches > 0 ? "bg-rose-950/50 text-rose-300 border-rose-500/40" : "bg-slate-900 text-emerald-300 border-slate-700"}">${escapeHtml(al.courseCode)}: ${al.score}% • Cód ${escapeHtml(al.confirmCode || "--")} • ${al.tabSwitches || 0} saída(s)</span>`).join("")}</div>` : ""}
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="px-2 py-0.5 rounded text-[10px] font-mono border ${released ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40" : "bg-amber-500/15 text-amber-300 border-amber-500/40"}">${released ? "Módulos Liberados" : "Aguardando Liberação"}</span>
@@ -5893,6 +6537,9 @@
             if (data.docs) state.docs = data.docs;
             if (Array.isArray(data.issuedDocs)) state.issuedDocs = data.issuedDocs;
             if (Array.isArray(data.completedLessons)) state.completedLessons = data.completedLessons;
+            if (data.lessonTimeSpent && typeof data.lessonTimeSpent === "object") state.lessonTimeSpent = data.lessonTimeSpent;
+            if (data.activeExams && typeof data.activeExams === "object") state.activeExams = data.activeExams;
+            if (Array.isArray(data.examAuditLogs)) state.examAuditLogs = data.examAuditLogs;
             if (data.passedCourses) state.passedCourses = data.passedCourses;
 
             const canManage = isDiretoriaRole(state.accountRole) || Boolean(state.isMasterAdmin);
@@ -5923,6 +6570,7 @@
                   const cd = cSnap.data();
                   state.catalogCleared = Boolean(cd.catalogCleared);
                   if (Array.isArray(cd.customManuals)) state.customManuals = cd.customManuals;
+                  if (cd.quizSettings && typeof cd.quizSettings === "object") state.quizSettings = cd.quizSettings;
                   if (cd.catalogCleared) {
                     state.programs = Array.isArray(cd.programs) ? cd.programs : [];
                     state.courses = Array.isArray(cd.courses) ? cd.courses : [];
