@@ -3310,13 +3310,13 @@
         return out;
       }
 
-      async function sendCredentialsEmail(toEmail, subject, bodyText) {
+      async function sendCredentialsEmail(toEmail, subject, bodyText, htmlBody = "") {
         const webhook = (state.mailWebhookUrl || "").trim();
         if (webhook) {
           if (webhook.endsWith("/dev")) {
             showToast("A URL do Apps Script termina em /dev. Use a URL pública /exec gerada em Implantar -> Nova implantação.", "error");
           } else {
-            const payload = JSON.stringify({ to: toEmail, subject, body: bodyText });
+            const payload = JSON.stringify({ to: toEmail, subject, body: bodyText, htmlBody });
             try {
               const resp = await fetch(webhook, {
                 method: "POST",
@@ -3490,27 +3490,66 @@
 
           const portalUrl = window.location.href.split("#")[0];
           const subject = "[ACADEPOL • PCESP] Matrícula Aprovada — Seus Dados de Acesso";
+          const nl = String.fromCharCode(10);
           const bodyText = [
             `Olá, ${name}!`,
             "",
             "Sua matrícula na Academia de Polícia Civil (ACADEPOL • PCESP) foi APROVADA.",
             "",
+            "=== DADOS DA MATRÍCULA ===",
             `Curso: ${courseTitle}`,
             `Delegacia / Unidade: ${unit}`,
             `Portal de Ensino: ${portalUrl}`,
             "",
-            "DADOS DE ACESSO:",
+            "=== CREDENCIAIS DE ACESSO ===",
             `E-mail de Login: ${authEmail}`,
             rpEmail ? `E-mail Institucional (RP): ${rpEmail}` : null,
             `Senha Gerada: ${pass}`,
             "",
-            "Observação: Caso deseje alterar sua senha posteriormente, utilize a opção 'Esqueci minha senha' na tela inicial ou solicite ao Administrador.",
+            "Caso deseje alterar sua senha posteriormente, utilize a opção 'Esqueci minha senha' na tela inicial ou solicite ao Administrador.",
             "",
             "Atenciosamente,",
             "Diretoria de Ensino — ACADEPOL • PCESP"
-          ].filter((l) => l !== null).join("\\n");
+          ].filter((l) => l !== null).join(nl);
 
-          const mailRes = await sendCredentialsEmail(authEmail, subject, bodyText);
+          const htmlBody = `
+            <div style="font-family:Arial,Helvetica,sans-serif;background:#0f172a;padding:28px 16px;color:#e2e8f0;">
+              <div style="max-width:560px;margin:0 auto;background:#1e293b;border:1px solid #334155;border-radius:12px;overflow:hidden;">
+                <div style="background:#020617;padding:20px 24px;border-bottom:2px solid #f59e0b;">
+                  <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#f59e0b;font-weight:bold;">Academia de Polícia Civil • PCESP</div>
+                  <h2 style="margin:6px 0 0 0;font-size:20px;color:#ffffff;">Matrícula Aprovada</h2>
+                </div>
+                <div style="padding:24px;font-size:14px;line-height:1.6;color:#cbd5e1;">
+                  <p style="margin:0 0 14px 0;">Olá, <strong style="color:#ffffff;">${escapeHtml(name)}</strong>!</p>
+                  <p style="margin:0 0 18px 0;">Sua solicitação de matrícula foi <strong style="color:#34d399;">aprovada</strong> pela Diretoria de Ensino. Confira abaixo os seus dados e credenciais de acesso:</p>
+
+                  <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:14px 16px;margin-bottom:16px;">
+                    <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;margin-bottom:8px;font-weight:bold;">Dados da Matrícula</div>
+                    <p style="margin:4px 0;"><strong>Curso:</strong> ${escapeHtml(courseTitle)}</p>
+                    <p style="margin:4px 0;"><strong>Delegacia / Unidade:</strong> ${escapeHtml(unit)}</p>
+                  </div>
+
+                  <div style="background:#0f172a;border:1px solid #f59e0b;border-radius:8px;padding:14px 16px;margin-bottom:20px;">
+                    <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#f59e0b;margin-bottom:8px;font-weight:bold;">Credenciais de Acesso</div>
+                    <p style="margin:4px 0;"><strong>E-mail de Login:</strong> <span style="font-family:monospace;color:#ffffff;">${escapeHtml(authEmail)}</span></p>
+                    ${rpEmail ? `<p style="margin:4px 0;"><strong>E-mail Institucional (RP):</strong> <span style="font-family:monospace;color:#ffffff;">${escapeHtml(rpEmail)}</span></p>` : ""}
+                    <p style="margin:8px 0 0 0;"><strong>Senha Gerada:</strong> <span style="display:inline-block;background:#1e293b;border:1px solid #475569;padding:3px 10px;border-radius:5px;font-family:monospace;font-size:15px;color:#fbbf24;font-weight:bold;">${escapeHtml(pass)}</span></p>
+                  </div>
+
+                  <div style="text-align:center;margin:22px 0;">
+                    <a href="${escapeHtml(portalUrl)}" style="display:inline-block;background:#f59e0b;color:#020617;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:8px;font-size:14px;">Acessar Plataforma ACADEPOL</a>
+                  </div>
+
+                  <p style="margin:16px 0 0 0;font-size:12px;color:#94a3b8;">Caso deseje alterar sua senha posteriormente, utilize a opção <strong>"Esqueci minha senha"</strong> na tela inicial ou solicite ao Administrador.</p>
+                </div>
+                <div style="background:#020617;padding:14px 24px;border-top:1px solid #334155;font-size:12px;color:#64748b;text-align:center;">
+                  Diretoria de Ensino — ACADEPOL • PCESP
+                </div>
+              </div>
+            </div>
+          `;
+
+          const mailRes = await sendCredentialsEmail(authEmail, subject, bodyText, htmlBody);
           document.getElementById("modal-approve-enrollment").classList.add("hidden");
           if (mailRes.sent) {
             showToast(`Matrícula de ${name} aprovada e e-mail enviado para ${maskEmail(authEmail)}!`);
