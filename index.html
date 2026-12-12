@@ -576,14 +576,15 @@
         </div>
       </div>
 
-      <!-- Seletor de Manual Separado -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-xl bg-slate-900 border border-slate-800">
-        <button id="btn-manual-src-drive" type="button" class="px-4 py-2.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-colors flex items-center justify-center gap-2">
+      <!-- Seletor de Manual Separado (Built-in + Manuais Adicionados pela Diretoria) -->
+      <div id="manual-sources-bar" class="flex flex-wrap gap-2 p-1.5 rounded-xl bg-slate-900 border border-slate-800">
+        <button id="btn-manual-src-drive" type="button" class="flex-1 min-w-[210px] px-4 py-2.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-colors flex items-center justify-center gap-2">
           <i class="fa-solid fa-book-bookmark"></i> Manual de Diretrizes PCESP (Google Drive)
         </button>
-        <button id="btn-manual-src-site" type="button" class="px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
+        <button id="btn-manual-src-site" type="button" class="flex-1 min-w-[210px] px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
           <i class="fa-solid fa-scale-balanced"></i> Livro de Regras Cidade Paulista RP (Site)
         </button>
+        <div id="manual-custom-sources-bar" class="contents"></div>
       </div>
 
       <div id="manual-articles-list" class="space-y-3"></div>
@@ -825,13 +826,31 @@
               <input id="new-q-opt2" type="text" required placeholder="Alternativa C" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none" />
               <input id="new-q-opt3" type="text" required placeholder="Alternativa D" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none" />
             </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Fundamentação / Artigo</label>
-              <input id="new-q-ref" type="text" required placeholder="Ex: Art. 16º, I do Manual de Diretrizes" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Alternativa Correta</label>
+                <select id="new-q-correct" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-emerald-700/60 text-xs text-emerald-300 font-bold focus:outline-none">
+                  <option value="0">Alternativa A</option>
+                  <option value="1">Alternativa B</option>
+                  <option value="2">Alternativa C</option>
+                  <option value="3">Alternativa D</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs text-slate-400 mb-1">Fundamentação / Artigo</label>
+                <input id="new-q-ref" type="text" required placeholder="Ex: Art. 16º, I do Manual de Diretrizes" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+              </div>
             </div>
             <button type="submit" class="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors">
-              Adicionar Questão ao Simulado
+              Adicionar Questão (Gabarito Salvo Automaticamente)
             </button>
+            <div class="pt-3 border-t border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Questões da Matéria Selecionada</h4>
+                <span id="instructor-q-count" class="text-[10px] font-mono text-slate-400">0 questão(ões)</span>
+              </div>
+              <div id="instructor-questions-list" class="space-y-1.5 max-h-44 overflow-y-auto scrollbar-thin pr-1"></div>
+            </div>
           </form>
 
           <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
@@ -909,6 +928,41 @@
           <p class="text-[11px] text-slate-400">As matérias listadas abaixo aparecem na Visão Geral e podem ser vinculadas aos módulos. Apagar uma matéria remove-a de todos os módulos e da Visão Geral.</p>
           <div id="instructor-subjects-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
+      </div>
+
+      <!-- Gestão de Novos Manuais & Diretrizes (Diretoria de Ensino) -->
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <div class="border-b border-slate-800 pb-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-book-medical text-amber-400"></i> Gestão de Manuais &amp; Diretrizes
+          </h3>
+          <p class="text-xs text-slate-400">Crie novos manuais ou adicione artigos/regras que aparecerão automaticamente na aba <strong>Manual de Diretrizes</strong> dos alunos.</p>
+        </div>
+        <form id="form-new-manual-article" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nome do Manual</label>
+            <input id="new-man-source" type="text" required list="manual-sources-datalist" placeholder="Ex: Manual Operacional DEIC" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <datalist id="manual-sources-datalist"></datalist>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Título / Capítulo</label>
+            <input id="new-man-chapter" type="text" required placeholder="Ex: Capítulo I — Abordagem" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Artigo / Item</label>
+            <input id="new-man-art" type="text" required placeholder="Ex: Art. 1º" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs text-slate-400 mb-1">Texto / Conteúdo da Norma</label>
+            <textarea id="new-man-text" rows="2" required placeholder="Redação completa do artigo, diretriz ou procedimento..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+          <div class="md:col-span-3">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors">
+              <i class="fa-solid fa-plus mr-1"></i> Publicar Artigo / Manual
+            </button>
+          </div>
+        </form>
+        <div id="instructor-custom-manuals-list" class="space-y-2 max-h-56 overflow-y-auto scrollbar-thin pr-1"></div>
       </div>
 
       <!-- Emissão de Laudos, Certificações e Habilitações -->
@@ -1159,21 +1213,17 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-lock text-emerald-400"></i> Segurança de Provas &amp; Gabarito Protegido (Servidor)
+              <i class="fa-solid fa-lock text-emerald-400"></i> Segurança de Provas &amp; Gabarito Protegido (Automático)
             </h3>
-            <p class="text-xs text-slate-400">Os gabaritos não ficam mais no HTML público do GitHub. Importe o arquivo <code class="text-amber-300">gabarito_inicial_firestore.json</code> para a coleção protegida <code class="text-emerald-300">acadepol_secure/quizzes_gabarito</code> (corrigida pelo Cloudflare Worker).</p>
+            <p class="text-xs text-slate-400">Não é necessário subir nenhum arquivo! Toda questão criada ou removida na aba <strong>Diretoria de Ensino</strong> já grava e atualiza automaticamente o gabarito na coleção protegida <code class="text-emerald-300">acadepol_secure/quizzes_gabarito</code>.</p>
           </div>
-          <span id="gabarito-secure-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700 shrink-0">Verificando...</span>
+          <span id="gabarito-secure-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">Gravação Automática Ativa</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <label class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer transition-colors flex items-center gap-1.5">
-            <i class="fa-solid fa-file-import"></i> Importar Gabarito JSON
-            <input id="input-import-gabarito" type="file" accept=".json,application/json" class="hidden" />
-          </label>
           <button id="btn-clear-catalog" type="button" class="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs transition-colors flex items-center gap-1.5">
             <i class="fa-solid fa-trash-can"></i> Zerar Catálogo (Começar do Zero)
           </button>
-          <span class="text-[11px] text-slate-400">Apenas Diretoria/Admin e o Cloudflare Worker conseguem ler este gabarito.</span>
+          <span class="text-[11px] text-slate-400">Apenas Diretoria/Admin e o Cloudflare Worker têm acesso às respostas.</span>
         </div>
       </div>
     </section>
@@ -1933,6 +1983,7 @@
             programs: state.programs,
             courses: state.courses,
             quizzes: sanitizePublicQuizzes(state.quizzes),
+            customManuals: Array.isArray(state.customManuals) ? state.customManuals : [],
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true }).catch(() => {});
         }
@@ -2521,18 +2572,26 @@
         const listEl = document.getElementById("quizzes-list");
         listEl.innerHTML = "";
 
+        if (state.courses.length === 0) {
+          listEl.innerHTML = `<div class="col-span-full rounded-xl bg-slate-900 border border-slate-800 p-6 text-center text-xs text-slate-500">Nenhuma matéria ou avaliação cadastrada ainda.</div>`;
+          return;
+        }
         state.courses.forEach((course) => {
           const unlocked = isCourseUnlocked(course);
           const questions = state.quizzes[course.id] || [];
           const passed = state.passedCourses[course.id];
+          const linkedProgs = (state.programs || []).filter((p) => (p.modules || []).some((m) => (m.subjectIds || []).includes(course.id))).map((p) => p.code);
 
           const card = document.createElement("div");
           card.className = "rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between gap-3";
           card.innerHTML = `
             <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="font-mono text-xs font-bold text-amber-400">${escapeHtml(course.code)}</span>
-                <span class="text-[11px] font-mono text-slate-400">${questions.length} questões</span>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-xs font-bold text-amber-400">${escapeHtml(course.code)}</span>
+                  ${linkedProgs.map((pc) => `<span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30 text-[10px] font-mono">${escapeHtml(pc)}</span>`).join("")}
+                </div>
+                <span class="text-[11px] font-mono text-slate-400 shrink-0">${questions.length} questões</span>
               </div>
               <h3 class="text-sm font-bold text-white">${escapeHtml(course.title)}</h3>
               <p class="text-xs text-slate-400">${passed ? `Aprovado com ${passed.score}% (${passed.protocol})` : unlocked ? "Disponível para avaliação" : "Conclua o pré-requisito anterior"}</p>
@@ -2675,56 +2734,98 @@
 
       let activeManualSource = "drive";
 
+      function getCustomManualNames() {
+        const names = [];
+        (state.customManuals || []).forEach((m) => {
+          if (m.source && !names.includes(m.source)) names.push(m.source);
+        });
+        return names;
+      }
+
       function updateManualSourceUI() {
         const btnDrive = document.getElementById("btn-manual-src-drive");
         const btnSite = document.getElementById("btn-manual-src-site");
+        const customBar = document.getElementById("manual-custom-sources-bar");
         const heading = document.getElementById("manual-active-heading");
         const sub = document.getElementById("manual-active-subtitle");
         const filterEl = document.getElementById("manual-title-filter");
 
         const isDrive = activeManualSource === "drive";
+        const isSite = activeManualSource === "site";
         if (btnDrive) {
           btnDrive.className = isDrive
-            ? "px-4 py-2.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-colors flex items-center justify-center gap-2"
-            : "px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center justify-center gap-2";
+            ? "flex-1 min-w-[210px] px-4 py-2.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-colors flex items-center justify-center gap-2"
+            : "flex-1 min-w-[210px] px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center justify-center gap-2";
         }
         if (btnSite) {
-          btnSite.className = !isDrive
-            ? "px-4 py-2.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-colors flex items-center justify-center gap-2"
-            : "px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center justify-center gap-2";
+          btnSite.className = isSite
+            ? "flex-1 min-w-[210px] px-4 py-2.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-colors flex items-center justify-center gap-2"
+            : "flex-1 min-w-[210px] px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center justify-center gap-2";
+        }
+        if (customBar) {
+          customBar.innerHTML = "";
+          getCustomManualNames().forEach((name) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            const active = activeManualSource === ("custom:" + name);
+            b.className = active
+              ? "flex-1 min-w-[180px] px-4 py-2.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-colors flex items-center justify-center gap-2"
+              : "flex-1 min-w-[180px] px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors flex items-center justify-center gap-2";
+            b.innerHTML = `<i class="fa-solid fa-book"></i><span>${escapeHtml(name)}</span>`;
+            b.addEventListener("click", () => {
+              activeManualSource = "custom:" + name;
+              if (filterEl) filterEl.value = "all";
+              renderManual();
+            });
+            customBar.appendChild(b);
+          });
         }
         if (heading) {
           heading.textContent = isDrive
-            ? "Manual de Diretrizes da PCESP (CPRP)"
-            : "Livro de Regras — Cidade Paulista RP";
+            ? "Manual de Diretrizes PCESP (Google Drive)"
+            : isSite
+              ? "Livro de Regras Cidade Paulista RP (Site)"
+              : activeManualSource.replace("custom:", "");
         }
         if (sub) {
           sub.innerHTML = isDrive
             ? 'Títulos I a VII (Arts. 1º ao 26º) — <a href="https://docs.google.com/document/d/1pOJK0ocX40CB0nm_-J4LxO7k9JFcGmyfUzHBzA-b-IY/edit?usp=drivesdk&ouid=104269222458032171528" target="_blank" rel="noopener" class="text-amber-400 hover:underline">Abrir documento original no Google Drive</a>'
-            : 'Normas Policiais, Ações, Roubos e Jurídico — <a href="https://regras.cidadepaulistarp.com.br/" target="_blank" rel="noopener" class="text-amber-400 hover:underline">Abrir site oficial regras.cidadepaulistarp.com.br</a>';
+            : isSite
+              ? 'Normas Policiais, Ações, Roubos e Jurídico — <a href="https://regras.cidadepaulistarp.com.br/" target="_blank" rel="noopener" class="text-amber-400 hover:underline">Abrir site oficial regras.cidadepaulistarp.com.br</a>'
+              : 'Manual institucional publicado pela Diretoria de Ensino ACADEPOL';
         }
         if (filterEl) {
           const prevVal = filterEl.value;
-          const opts = isDrive
-            ? [
-                ["all", "Todos os Títulos (I a VII)"],
-                ["I", "Título I — Disposições Preliminares"],
-                ["II", "Título II — Apresentação Pessoal"],
-                ["III", "Título III — Uniformização e Identificação"],
-                ["IV", "Título IV — Procedimentos Operacionais"],
-                ["V", "Título V — Armamentos e Equipamentos"],
-                ["VI", "Título VI — Ausências e Afastamentos"],
-                ["VII", "Título VII — Capacitação Profissional"]
-              ]
-            : [
-                ["all", "Todos os Capítulos (Site)"],
-                ["Cap. 17", "Capítulo 17 — Regras da Polícia"],
-                ["Cap. 16", "Capítulo 16 — Regras de Ação"],
-                ["Cap. 18", "Capítulo 18 — Tabela de Roubos"],
-                ["Cap. 10", "Capítulo 10 — Jurídico"],
-                ["Caps. 13 & 15", "Capítulos 13 & 15 — Trânsito, Comunidades e Sequestro"]
-              ];
-          filterEl.innerHTML = opts.map(([v, lbl]) => `<option value="${v}">${lbl}</option>`).join("");
+          let opts = [];
+          if (isDrive) {
+            opts = [
+              ["all", "Todos os Títulos (I a VII)"],
+              ["I", "Título I — Disposições Preliminares"],
+              ["II", "Título II — Apresentação Pessoal"],
+              ["III", "Título III — Uniformização e Identificação"],
+              ["IV", "Título IV — Procedimentos Operacionais"],
+              ["V", "Título V — Armamentos e Equipamentos"],
+              ["VI", "Título VI — Ausências e Afastamentos"],
+              ["VII", "Título VII — Capacitação Profissional"]
+            ];
+          } else if (isSite) {
+            opts = [
+              ["all", "Todos os Capítulos (Site)"],
+              ["Cap. 17", "Capítulo 17 — Regras da Polícia"],
+              ["Cap. 16", "Capítulo 16 — Regras de Ação"],
+              ["Cap. 18", "Capítulo 18 — Tabela de Roubos"],
+              ["Cap. 10", "Capítulo 10 — Jurídico"],
+              ["Caps. 13 & 15", "Capítulos 13 & 15 — Trânsito, Comunidades e Sequestro"]
+            ];
+          } else {
+            const srcName = activeManualSource.replace("custom:", "");
+            const chapters = [];
+            (state.customManuals || []).filter((m) => m.source === srcName).forEach((m) => {
+              if (m.chapter && !chapters.includes(m.chapter)) chapters.push(m.chapter);
+            });
+            opts = [["all", "Todos os Capítulos"]].concat(chapters.map((c) => [c, c]));
+          }
+          filterEl.innerHTML = opts.map(([v, lbl]) => `<option value="${escapeHtml(v)}">${escapeHtml(lbl)}</option>`).join("");
           filterEl.value = opts.some(([v]) => v === prevVal) ? prevVal : "all";
         }
       }
@@ -2737,13 +2838,25 @@
         listEl.innerHTML = "";
 
         const isDrive = activeManualSource === "drive";
-        const filtered = MANUAL_ARTICLES.filter((a) => {
-          const belongsToSource = isDrive ? a.title !== "VIII" : a.title === "VIII";
-          if (!belongsToSource) return false;
-          const matchTitle = titleFilter === "all" || (isDrive ? a.title === titleFilter : a.art.startsWith(titleFilter));
-          const matchSearch = !search || a.text.toLowerCase().includes(search) || a.art.toLowerCase().includes(search) || a.titleName.toLowerCase().includes(search);
-          return matchTitle && matchSearch;
-        });
+        const isSite = activeManualSource === "site";
+        let filtered = [];
+        if (isDrive || isSite) {
+          filtered = MANUAL_ARTICLES.filter((a) => {
+            const belongsToSource = isDrive ? a.title !== "VIII" : a.title === "VIII";
+            if (!belongsToSource) return false;
+            const matchTitle = titleFilter === "all" || (isDrive ? a.title === titleFilter : a.art.startsWith(titleFilter));
+            const matchSearch = !search || a.text.toLowerCase().includes(search) || a.art.toLowerCase().includes(search) || a.titleName.toLowerCase().includes(search);
+            return matchTitle && matchSearch;
+          });
+        } else {
+          const srcName = activeManualSource.replace("custom:", "");
+          filtered = (state.customManuals || []).filter((m) => {
+            if (m.source !== srcName) return false;
+            const matchTitle = titleFilter === "all" || m.chapter === titleFilter;
+            const matchSearch = !search || (m.text || "").toLowerCase().includes(search) || (m.art || "").toLowerCase().includes(search) || (m.chapter || "").toLowerCase().includes(search);
+            return matchTitle && matchSearch;
+          }).map((m) => ({ art: m.art, title: "", titleName: m.chapter, text: m.text }));
+        }
 
         if (filtered.length === 0) {
           listEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">Nenhum artigo ou regra encontrada neste manual.</div>`;
@@ -2756,7 +2869,7 @@
           card.innerHTML = `
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">${escapeHtml(a.art)}</span>
-              <span class="text-xs font-semibold text-slate-300">${isDrive ? "Título " + escapeHtml(a.title) + " — " : ""}${escapeHtml(a.titleName)}</span>
+              <span class="text-xs font-semibold text-slate-300">${isDrive && a.title ? "Título " + escapeHtml(a.title) + " — " : ""}${escapeHtml(a.titleName)}</span>
             </div>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(a.text)}</p>
           `;
@@ -3354,6 +3467,8 @@
         if (select) select.innerHTML = optionsHtml;
         const matSelect = document.getElementById("mat-course-id");
         if (matSelect) matSelect.innerHTML = optionsHtml;
+        renderInstructorQuestionsList();
+        renderInstructorCustomManuals();
 
         const list = document.getElementById("instructor-homologation-list");
         list.innerHTML = "";
@@ -3452,7 +3567,8 @@
               docLabel: docLabel || docKey,
               mimeType: match[1],
               base64Data: match[2],
-              officerName: officerName || ""
+              officerName: officerName || "",
+              aiCustomInstructions: (state.aiDocPrompts && state.aiDocPrompts[docKey]) || ""
             })
           });
           const json = await resp.json();
@@ -3481,13 +3597,14 @@
       }
 
       function getAllOnboardingCatalog() {
+        const hiddenBase = Array.isArray(state.hiddenBaseOnboardingDocs) ? state.hiddenBaseOnboardingDocs : [];
         const base = [
-          { key: "cnh", label: "CNH (Categoria B+ Ativa — Art. 24º)", desc: "Anexe foto ou arquivo legível da sua Carteira Nacional de Habilitação.", defaultReq: true },
-          { key: "rg", label: "RG / Documento de Identificação", desc: "Anexe documento oficial de identificação com foto.", defaultReq: true },
-          { key: "exame_medico", label: "Exame Médico & Psicotécnico", desc: "Anexe o atestado de aptidão física e psicológica para ingresso.", defaultReq: true }
-        ];
+          { key: "cnh", label: "CNH (Categoria B+ Ativa — Art. 24º)", desc: "Anexe foto ou arquivo legível da sua Carteira Nacional de Habilitação.", defaultReq: true, isBase: true },
+          { key: "rg", label: "RG / Documento de Identificação", desc: "Anexe documento oficial de identificação com foto.", defaultReq: true, isBase: true },
+          { key: "exame_medico", label: "Exame Médico & Psicotécnico", desc: "Anexe o atestado de aptidão física e psicológica para ingresso.", defaultReq: true, isBase: true }
+        ].filter((b) => !hiddenBase.includes(b.key));
         (state.customDocTypes || []).forEach((t) => {
-          base.push({ key: "custom_" + t, label: t, desc: "Documento/exame complementar exigido pela Administração ACADEPOL.", defaultReq: false });
+          base.push({ key: "custom_" + t, label: t, desc: "Documento/exame complementar exigido pela Administração ACADEPOL.", defaultReq: false, isBase: false, customName: t });
         });
         return base;
       }
@@ -3703,33 +3820,82 @@
           list.appendChild(pill);
         });
 
+        const saveDocTypesConfig = () => {
+          saveState();
+          if (db && isAdminUser()) {
+            db.collection("acadepol_config").doc("doc_types").set({
+              types: state.customDocTypes || [],
+              requiredMap: state.requiredOnboardingDocs || {},
+              hiddenBaseDocs: state.hiddenBaseOnboardingDocs || [],
+              aiDocPrompts: state.aiDocPrompts || {}
+            }, { merge: true }).catch(() => {});
+          }
+        };
+
         const reqList = document.getElementById("admin-required-docs-list");
         if (reqList) {
           reqList.innerHTML = "";
           getAllOnboardingCatalog().forEach((item) => {
             const checked = isOnboardingDocRequired(item);
-            const lbl = document.createElement("label");
-            lbl.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer hover:border-amber-500/40";
-            lbl.innerHTML = `
-              <span class="truncate">${escapeHtml(item.label)}</span>
-              <input type="checkbox" ${checked ? "checked" : ""} class="chk-req-onb accent-amber-500 shrink-0" />
+            const aiPrompt = (state.aiDocPrompts && state.aiDocPrompts[item.key]) || "";
+            const wrap = document.createElement("div");
+            wrap.className = "col-span-full p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 space-y-2";
+            wrap.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
+                  <input type="checkbox" ${checked ? "checked" : ""} class="chk-req-onb accent-amber-500 shrink-0" />
+                  <span class="truncate font-semibold">${escapeHtml(item.label)}</span>
+                </label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" class="btn-cfg-ai-doc px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[10px] font-bold" title="Configurar campos que a IA deve extrair">
+                    <i class="fa-solid fa-robot mr-1"></i>Campos IA
+                  </button>
+                  <button type="button" class="btn-del-req-doc px-2 py-1 rounded bg-rose-900/60 hover:bg-rose-700 text-rose-200 text-[10px] font-bold" title="Excluir documento">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="ai-doc-cfg-panel ${aiPrompt ? "" : "hidden"} pt-2 border-t border-slate-800/80 space-y-1.5">
+                <label class="block text-[10px] font-mono text-amber-300">Campos e dados que a IA deve pesquisar ao transcrever este documento:</label>
+                <div class="flex gap-1.5">
+                  <input type="text" value="${escapeHtml(aiPrompt)}" placeholder="Ex: Extrair Nome, RG, CRM, Data de Validade e Resultado (Apto/Inapto)" class="inp-ai-doc-prompt flex-1 px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-white focus:outline-none focus:border-amber-500" />
+                  <button type="button" class="btn-save-ai-doc px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Salvar</button>
+                </div>
+              </div>
             `;
-            lbl.querySelector(".chk-req-onb").addEventListener("change", (ev) => {
+            wrap.querySelector(".chk-req-onb").addEventListener("change", (ev) => {
               if (!state.requiredOnboardingDocs || typeof state.requiredOnboardingDocs !== "object") {
-                state.requiredOnboardingDocs = { cnh: true, rg: true, exame_medico: true };
+                state.requiredOnboardingDocs = {};
               }
               state.requiredOnboardingDocs[item.key] = ev.target.checked;
-              if (db && isAdminUser()) {
-                db.collection("acadepol_config").doc("doc_types").set({
-                  types: state.customDocTypes,
-                  requiredMap: state.requiredOnboardingDocs
-                }, { merge: true }).catch(() => {});
-              }
-              saveState();
+              saveDocTypesConfig();
               renderOnboarding();
               showToast(ev.target.checked ? `"${item.label}" agora é exigido no ingresso.` : `"${item.label}" desabilitado do ingresso.`);
             });
-            reqList.appendChild(lbl);
+            wrap.querySelector(".btn-cfg-ai-doc").addEventListener("click", () => {
+              wrap.querySelector(".ai-doc-cfg-panel").classList.toggle("hidden");
+            });
+            wrap.querySelector(".btn-save-ai-doc").addEventListener("click", () => {
+              if (!state.aiDocPrompts || typeof state.aiDocPrompts !== "object") state.aiDocPrompts = {};
+              state.aiDocPrompts[item.key] = wrap.querySelector(".inp-ai-doc-prompt").value.trim();
+              saveDocTypesConfig();
+              showToast(`Campos da IA salvos para ${item.label}!`);
+            });
+            wrap.querySelector(".btn-del-req-doc").addEventListener("click", () => {
+              if (item.isBase) {
+                if (!Array.isArray(state.hiddenBaseOnboardingDocs)) state.hiddenBaseOnboardingDocs = [];
+                if (!state.hiddenBaseOnboardingDocs.includes(item.key)) state.hiddenBaseOnboardingDocs.push(item.key);
+              } else if (item.customName) {
+                state.customDocTypes = (state.customDocTypes || []).filter((t) => t !== item.customName);
+              }
+              if (state.requiredOnboardingDocs) delete state.requiredOnboardingDocs[item.key];
+              saveDocTypesConfig();
+              renderDocTypesAdmin();
+              renderOnboarding();
+              renderFicha();
+              showToast(`Documento "${item.label}" excluído do ingresso.`, "warn");
+            });
+            reqList.appendChild(wrap);
           });
         }
       }
@@ -4048,6 +4214,53 @@
         });
       }
 
+      function renderInstructorQuestionsList() {
+        const sel = document.getElementById("new-q-course");
+        const listEl = document.getElementById("instructor-questions-list");
+        const cntEl = document.getElementById("instructor-q-count");
+        if (!sel || !listEl) return;
+        const cid = sel.value;
+        const qs = (state.quizzes && state.quizzes[cid]) || [];
+        if (cntEl) cntEl.textContent = `${qs.length} questão(ões)`;
+        listEl.innerHTML = "";
+        if (qs.length === 0) {
+          listEl.innerHTML = `<p class="text-[11px] text-slate-500">Nenhuma questão cadastrada para esta matéria.</p>`;
+          return;
+        }
+        qs.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "p-2 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-[11px]";
+          row.innerHTML = `
+            <span class="text-slate-200 truncate">${idx + 1}. ${escapeHtml(item.q)}</span>
+            <button type="button" class="btn-del-q px-2 py-1 rounded bg-rose-900/60 hover:bg-rose-700 text-rose-200 text-[10px] font-bold shrink-0"><i class="fa-solid fa-trash"></i></button>
+          `;
+          row.querySelector(".btn-del-q").addEventListener("click", async () => {
+            state.quizzes[cid].splice(idx, 1);
+            saveState();
+            syncCurriculumToFirestore();
+            if (db && (isAdminUser() || isDiretoriaRole(state.accountRole))) {
+              try {
+                const secRef = db.collection("acadepol_secure").doc("quizzes_gabarito");
+                const secSnap = await secRef.get();
+                const curGab = (secSnap.exists && secSnap.data().gabarito) || {};
+                if (Array.isArray(curGab[cid])) {
+                  curGab[cid].splice(idx, 1);
+                  await secRef.set({ gabarito: curGab, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                }
+              } catch (e) {}
+            }
+            renderAll();
+            showToast("Questão removida do simulado e do gabarito.", "warn");
+          });
+          listEl.appendChild(row);
+        });
+      }
+
+      const newQCourseSel = document.getElementById("new-q-course");
+      if (newQCourseSel) {
+        newQCourseSel.addEventListener("change", renderInstructorQuestionsList);
+      }
+
       document.getElementById("form-new-question").addEventListener("submit", async (e) => {
         e.preventDefault();
         const courseId = document.getElementById("new-q-course").value;
@@ -4058,6 +4271,7 @@
           document.getElementById("new-q-opt2").value.trim(),
           document.getElementById("new-q-opt3").value.trim()
         ];
+        const correctIdx = Number((document.getElementById("new-q-correct") && document.getElementById("new-q-correct").value) || 0);
         const ref = document.getElementById("new-q-ref").value.trim();
 
         if (!state.quizzes[courseId]) state.quizzes[courseId] = [];
@@ -4071,7 +4285,7 @@
             const secSnap = await secRef.get();
             const curGab = (secSnap.exists && secSnap.data().gabarito) || {};
             if (!Array.isArray(curGab[courseId])) curGab[courseId] = [];
-            curGab[courseId].push({ ans: 0, ref });
+            curGab[courseId].push({ ans: correctIdx, ref });
             await secRef.set({ gabarito: curGab, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
           } catch (err) {
             showToast("Questão salva, mas verifique as regras de acadepol_secure.", "warn");
@@ -4079,9 +4293,62 @@
         }
 
         e.target.reset();
+        if (document.getElementById("new-q-course")) document.getElementById("new-q-course").value = courseId;
         renderAll();
-        showToast("Questão adicionada e gabarito gravado na área segura.");
+        showToast("Questão adicionada e gabarito gravado automaticamente no servidor!");
       });
+
+      function renderInstructorCustomManuals() {
+        const listEl = document.getElementById("instructor-custom-manuals-list");
+        const dl = document.getElementById("manual-sources-datalist");
+        if (dl) {
+          dl.innerHTML = getCustomManualNames().map((n) => `<option value="${escapeHtml(n)}">`).join("");
+        }
+        if (!listEl) return;
+        const items = state.customManuals || [];
+        listEl.innerHTML = "";
+        if (items.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-slate-500">Nenhum manual adicional cadastrado pela Diretoria ainda.</p>`;
+          return;
+        }
+        items.forEach((m, idx) => {
+          const row = document.createElement("div");
+          row.className = "p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs";
+          row.innerHTML = `
+            <div class="min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[10px] mr-1.5">${escapeHtml(m.source)}</span>
+              <strong class="text-white">${escapeHtml(m.art)}</strong> <span class="text-slate-400">(${escapeHtml(m.chapter)})</span>
+            </div>
+            <button type="button" class="btn-del-man px-2 py-1 rounded bg-rose-900/60 hover:bg-rose-700 text-rose-200 text-[10px] font-bold shrink-0"><i class="fa-solid fa-trash"></i></button>
+          `;
+          row.querySelector(".btn-del-man").addEventListener("click", () => {
+            state.customManuals.splice(idx, 1);
+            saveState();
+            syncCurriculumToFirestore();
+            renderAll();
+            showToast("Artigo removido do manual.", "warn");
+          });
+          listEl.appendChild(row);
+        });
+      }
+
+      const formNewManual = document.getElementById("form-new-manual-article");
+      if (formNewManual) {
+        formNewManual.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!Array.isArray(state.customManuals)) state.customManuals = [];
+          const source = document.getElementById("new-man-source").value.trim();
+          const chapter = document.getElementById("new-man-chapter").value.trim();
+          const art = document.getElementById("new-man-art").value.trim();
+          const textVal = document.getElementById("new-man-text").value.trim();
+          state.customManuals.push({ id: "man-" + Date.now(), source, chapter, art, text: textVal });
+          saveState();
+          syncCurriculumToFirestore();
+          e.target.reset();
+          renderAll();
+          showToast(`Norma publicada no manual "${source}"!`);
+        });
+      }
 
       const clearCatBtn = document.getElementById("btn-clear-catalog");
       if (clearCatBtn) {
@@ -4120,31 +4387,7 @@
         });
       }
 
-      const importGabEl = document.getElementById("input-import-gabarito");
-      if (importGabEl) {
-        importGabEl.addEventListener("change", async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file || !db || !isAdminUser()) return;
-          try {
-            const raw = await file.text();
-            const parsed = JSON.parse(raw);
-            const gabObj = parsed.gabarito || parsed;
-            await db.collection("acadepol_secure").doc("quizzes_gabarito").set({
-              gabarito: gabObj,
-              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-            const badge = document.getElementById("gabarito-secure-badge");
-            if (badge) {
-              badge.textContent = "Gabarito Protegido Ativo";
-              badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0";
-            }
-            showToast("Gabarito seguro importado para acadepol_secure!");
-          } catch (err) {
-            showToast("Erro ao importar JSON de gabarito.", "error");
-          }
-          e.target.value = "";
-        });
-      }
+
 
       // Autenticação & Controle de Acesso
       function showAuthError(msg) {
@@ -5601,6 +5844,7 @@
                 if (cSnap.exists) {
                   const cd = cSnap.data();
                   state.catalogCleared = Boolean(cd.catalogCleared);
+                  if (Array.isArray(cd.customManuals)) state.customManuals = cd.customManuals;
                   if (cd.catalogCleared) {
                     state.programs = Array.isArray(cd.programs) ? cd.programs : [];
                     state.courses = Array.isArray(cd.courses) ? cd.courses : [];
@@ -5620,6 +5864,12 @@
                   if (Array.isArray(dd.types)) state.customDocTypes = dd.types;
                   if (dd.requiredMap && typeof dd.requiredMap === "object") {
                     state.requiredOnboardingDocs = dd.requiredMap;
+                  }
+                  if (Array.isArray(dd.hiddenBaseDocs)) {
+                    state.hiddenBaseOnboardingDocs = dd.hiddenBaseDocs;
+                  }
+                  if (dd.aiDocPrompts && typeof dd.aiDocPrompts === "object") {
+                    state.aiDocPrompts = dd.aiDocPrompts;
                   }
                   renderAll();
                 }
