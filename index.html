@@ -1076,6 +1076,8 @@
       let unsubUserDoc = null;
       let unsubAdminUsers = null;
       let unsubAdminLogs = null;
+      let manualRoleOverride = null;
+      let initialRoleApplied = false;
 
       try {
         if (window.firebase && !firebase.apps.length) {
@@ -2253,8 +2255,14 @@
       document.getElementById("btn-mobile-menu").addEventListener("click", () => {
         document.getElementById("mobile-nav").classList.toggle("hidden");
       });
-      document.getElementById("btn-role-aluno").addEventListener("click", () => setRole("aluno"));
-      document.getElementById("btn-role-instrutor").addEventListener("click", () => setRole("instrutor"));
+      document.getElementById("btn-role-aluno").addEventListener("click", () => {
+        manualRoleOverride = "aluno";
+        setRole("aluno");
+      });
+      document.getElementById("btn-role-instrutor").addEventListener("click", () => {
+        manualRoleOverride = "instrutor";
+        setRole("instrutor");
+      });
       document.getElementById("btn-quick-start-course").addEventListener("click", () => setActiveTab("courses"));
       document.getElementById("btn-quick-open-manual").addEventListener("click", () => setActiveTab("manual"));
 
@@ -2384,6 +2392,14 @@
 
 
 
+      function maskEmail(email) {
+        const parts = String(email || "").split("@");
+        if (parts.length !== 2) return "***";
+        const local = parts[0];
+        const visible = local.slice(0, Math.min(2, local.length));
+        return `${visible}***@${parts[1]}`;
+      }
+
       document.getElementById("btn-forgot-password").addEventListener("click", async () => {
         clearAuthError();
         const email = document.getElementById("login-email").value.trim().toLowerCase();
@@ -2396,8 +2412,22 @@
           return;
         }
         try {
-          await auth.sendPasswordResetEmail(email);
-          showToast("E-mail de redefinição enviado para " + email);
+          let targetEmail = email;
+          if (db) {
+            try {
+              const aliasSnap = await db.collection("email_aliases").doc(email).get();
+              if (aliasSnap.exists && aliasSnap.data().authEmail) {
+                targetEmail = aliasSnap.data().authEmail;
+              }
+            } catch (aliasErr) {
+              if (aliasErr && aliasErr.code === "permission-denied") {
+                showAuthError("Permissão negada ao consultar vínculo de e-mail (verifique a regra de email_aliases no Firestore).");
+                return;
+              }
+            }
+          }
+          await auth.sendPasswordResetEmail(targetEmail);
+          showToast("E-mail de redefinição enviado para " + maskEmail(targetEmail));
         } catch (err) {
           showAuthError("Não foi possível enviar o e-mail (" + ((err && err.code) || "erro") + ").");
         }
@@ -2424,8 +2454,15 @@
             await auth.signInWithEmailAndPassword(email, pass);
           } catch (firstErr) {
             const c = (firstErr && firstErr.code) || "";
-            if (db && (c === "auth/user-not-found" || c === "auth/invalid-credential")) {
-              const aliasSnap = await db.collection("email_aliases").doc(email).get().catch(() => null);
+            if (db && (c === "auth/user-not-found" || c === "auth/invalid-credential" || c === "auth/wrong-password")) {
+              let aliasSnap = null;
+              try {
+                aliasSnap = await db.collection("email_aliases").doc(email).get();
+              } catch (aliasErr) {
+                if (aliasErr && aliasErr.code === "permission-denied") {
+                  throw { code: "firestore/permission-denied-alias" };
+                }
+              }
               if (aliasSnap && aliasSnap.exists && aliasSnap.data().authEmail) {
                 await auth.signInWithEmailAndPassword(aliasSnap.data().authEmail, pass);
               } else {
@@ -2443,6 +2480,8 @@
             showAuthError("Domínio não autorizado no Firebase (Authentication → Settings → Domínios autorizados).");
           } else if (code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/wrong-password") {
             showAuthError("E-mail ou senha incorretos (ou conta ainda não criada em 'Solicitar Acesso').");
+          } else if (code === "firestore/permission-denied-alias") {
+            showAuthError("O Firestore bloqueou a leitura de email_aliases. Atualize as Regras do Firestore.");
           } else {
             showAuthError("Erro no login (" + (code || err.message || "desconhecido") + ").");
           }
@@ -2594,7 +2633,7 @@
           const authEmail = document.getElementById("edit-u-auth-email").value.trim().toLowerCase();
           const rpEmail = payload.officer.email.toLowerCase();
           if (rpEmail && authEmail && rpEmail !== authEmail) {
-            await db.collection("email_aliases").doc(rpEmail).set({ authEmail, uid }).catch(() => {});
+            await db.collection("email_aliases").doc(rpEmail).set({ authEmail, uid });
           }
           document.getElementById("modal-admin-edit-user").classList.add("hidden");
           showToast("Ficha cadastral e dados funcionais atualizados!");
@@ -2604,6 +2643,8 @@
       });
 
             function doLogout() {
+        manualRoleOverride = null;
+        initialRoleApplied = false;
         if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
         if (unsubAdminUsers) { unsubAdminUsers(); unsubAdminUsers = null; }
         if (unsubAdminLogs) { unsubAdminLogs(); unsubAdminLogs = null; }
@@ -2921,7 +2962,12 @@
 
             const canManage = isDiretoriaRole(state.accountRole);
             document.getElementById("role-switcher-box").classList.toggle("hidden", !canManage);
-            setRole(canManage ? "instrutor" : "aluno", true);
+            if (!initialRoleApplied) {
+              initialRoleApplied = true;
+              setRole(canManage ? "instrutor" : "aluno", true);
+            } else {
+              setRole(canManage ? (manualRoleOverride || state.role || "instrutor") : "aluno", true);
+            }
             const defaultTab = isModulesUnlocked() ? (state.activeTab || "overview") : "onboarding";
             setActiveTab(defaultTab, true);
 
