@@ -1355,6 +1355,51 @@
     </form>
   </div>
 
+  <!-- MODAL: CONFIGURAR DOCUMENTO DE INGRESSO & CAMPOS DA IA -->
+  <div id="modal-config-req-doc" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-config-req-doc" class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-robot text-amber-400"></i> Editar Documento &amp; Campos de Transcrição da IA
+        </h3>
+        <button id="btn-close-cfg-req-doc" type="button" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <input id="cfg-doc-key" type="hidden" />
+      <div>
+        <label class="block text-xs text-slate-300 font-semibold mb-1">Nome do Documento Exigido</label>
+        <input id="cfg-doc-label" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+      </div>
+      <label class="flex items-center gap-2 p-2.5 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer text-xs text-slate-200">
+        <input id="cfg-doc-required" type="checkbox" class="accent-amber-500" />
+        <span>Exigir este documento no ingresso do aluno</span>
+      </label>
+      <div class="space-y-2">
+        <label class="block text-xs text-amber-300 font-semibold">Informações e campos que a IA deve pesquisar ao transcrever:</label>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-ai-chip="Nome Completo" class="btn-ai-chip px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 border border-slate-700">+ Nome Completo</button>
+          <button type="button" data-ai-chip="RG" class="btn-ai-chip px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 border border-slate-700">+ RG</button>
+          <button type="button" data-ai-chip="CPF" class="btn-ai-chip px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 border border-slate-700">+ CPF</button>
+          <button type="button" data-ai-chip="Data de Nascimento" class="btn-ai-chip px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 border border-slate-700">+ Nascimento</button>
+          <button type="button" data-ai-chip="Data de Emissão" class="btn-ai-chip px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 border border-slate-700">+ Emissão</button>
+          <button type="button" data-ai-chip="Data de Validade" class="btn-ai-chip px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 border border-slate-700">+ Validade</button>
+          <button type="button" data-ai-chip="Categoria" class="btn-ai-chip px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 border border-slate-700">+ Categoria</button>
+          <button type="button" data-ai-chip="CRM/CRP/Registro" class="btn-ai-chip px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 border border-slate-700">+ CRM/CRP</button>
+          <button type="button" data-ai-chip="Órgão Emissor" class="btn-ai-chip px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 border border-slate-700">+ Órgão Emissor</button>
+          <button type="button" data-ai-chip="Resultado (Apto/Inapto)" class="btn-ai-chip px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 border border-slate-700">+ Apto/Inapto</button>
+        </div>
+        <textarea id="cfg-doc-ai-prompt" rows="3" placeholder="Ex: Extrair Nome Completo, RG, Data de Validade, CRM do Médico e Resultado (Apto ou Inapto)." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button id="btn-cancel-cfg-req-doc" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-semibold">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+          <i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Configurações
+        </button>
+      </div>
+    </form>
+  </div>
+
   <!-- MODAL: PERFIL DO POLICIAL -->
   <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <form id="form-profile" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
@@ -3598,13 +3643,15 @@
 
       function getAllOnboardingCatalog() {
         const hiddenBase = Array.isArray(state.hiddenBaseOnboardingDocs) ? state.hiddenBaseOnboardingDocs : [];
+        const labelsMap = (state.customDocLabels && typeof state.customDocLabels === "object") ? state.customDocLabels : {};
         const base = [
-          { key: "cnh", label: "CNH (Categoria B+ Ativa — Art. 24º)", desc: "Anexe foto ou arquivo legível da sua Carteira Nacional de Habilitação.", defaultReq: true, isBase: true },
-          { key: "rg", label: "RG / Documento de Identificação", desc: "Anexe documento oficial de identificação com foto.", defaultReq: true, isBase: true },
-          { key: "exame_medico", label: "Exame Médico & Psicotécnico", desc: "Anexe o atestado de aptidão física e psicológica para ingresso.", defaultReq: true, isBase: true }
+          { key: "cnh", label: labelsMap.cnh || "CNH (Categoria B+ Ativa — Art. 24º)", desc: "Anexe foto ou arquivo legível da sua Carteira Nacional de Habilitação.", defaultReq: true, isBase: true },
+          { key: "rg", label: labelsMap.rg || "RG / Documento de Identificação", desc: "Anexe documento oficial de identificação com foto.", defaultReq: true, isBase: true },
+          { key: "exame_medico", label: labelsMap.exame_medico || "Exame Médico & Psicotécnico", desc: "Anexe o atestado de aptidão física e psicológica para ingresso.", defaultReq: true, isBase: true }
         ].filter((b) => !hiddenBase.includes(b.key));
         (state.customDocTypes || []).forEach((t) => {
-          base.push({ key: "custom_" + t, label: t, desc: "Documento/exame complementar exigido pela Administração ACADEPOL.", defaultReq: false, isBase: false, customName: t });
+          const k = "custom_" + t;
+          base.push({ key: k, label: labelsMap[k] || t, desc: "Documento/exame complementar exigido pela Administração ACADEPOL.", defaultReq: false, isBase: false, customName: t });
         });
         return base;
       }
@@ -3800,6 +3847,61 @@
         }
       }
 
+      function saveDocTypesConfig() {
+        saveState();
+        if (db && (isAdminUser() || isDiretoriaRole(state.accountRole))) {
+          db.collection("acadepol_config").doc("doc_types").set({
+            types: state.customDocTypes || [],
+            requiredMap: state.requiredOnboardingDocs || {},
+            hiddenBaseDocs: state.hiddenBaseOnboardingDocs || [],
+            aiDocPrompts: state.aiDocPrompts || {},
+            customDocLabels: state.customDocLabels || {}
+          }, { merge: true }).catch(() => {});
+        }
+      }
+
+      function openConfigReqDocModal(item) {
+        document.getElementById("cfg-doc-key").value = item.key;
+        document.getElementById("cfg-doc-label").value = item.label || "";
+        document.getElementById("cfg-doc-required").checked = isOnboardingDocRequired(item);
+        document.getElementById("cfg-doc-ai-prompt").value = (state.aiDocPrompts && state.aiDocPrompts[item.key]) || "";
+        document.getElementById("modal-config-req-doc").classList.remove("hidden");
+      }
+
+      document.getElementById("btn-close-cfg-req-doc").addEventListener("click", () => {
+        document.getElementById("modal-config-req-doc").classList.add("hidden");
+      });
+      document.getElementById("btn-cancel-cfg-req-doc").addEventListener("click", () => {
+        document.getElementById("modal-config-req-doc").classList.add("hidden");
+      });
+      document.querySelectorAll(".btn-ai-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const ta = document.getElementById("cfg-doc-ai-prompt");
+          const val = chip.dataset.aiChip;
+          const cur = ta.value.trim();
+          if (!cur) ta.value = "Extrair: " + val;
+          else if (!cur.includes(val)) ta.value = cur + ", " + val;
+        });
+      });
+      document.getElementById("form-config-req-doc").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const key = document.getElementById("cfg-doc-key").value;
+        const newLabel = document.getElementById("cfg-doc-label").value.trim();
+        const isReq = document.getElementById("cfg-doc-required").checked;
+        const aiPrompt = document.getElementById("cfg-doc-ai-prompt").value.trim();
+        if (!state.customDocLabels || typeof state.customDocLabels !== "object") state.customDocLabels = {};
+        if (newLabel) state.customDocLabels[key] = newLabel;
+        if (!state.requiredOnboardingDocs || typeof state.requiredOnboardingDocs !== "object") state.requiredOnboardingDocs = {};
+        state.requiredOnboardingDocs[key] = isReq;
+        if (!state.aiDocPrompts || typeof state.aiDocPrompts !== "object") state.aiDocPrompts = {};
+        state.aiDocPrompts[key] = aiPrompt;
+        saveDocTypesConfig();
+        document.getElementById("modal-config-req-doc").classList.add("hidden");
+        renderDocTypesAdmin();
+        renderOnboarding();
+        showToast("Documento e campos da IA salvos!");
+      });
+
       function renderDocTypesAdmin() {
         const list = document.getElementById("admin-doc-types-list");
         if (!list) return;
@@ -3820,18 +3922,6 @@
           list.appendChild(pill);
         });
 
-        const saveDocTypesConfig = () => {
-          saveState();
-          if (db && isAdminUser()) {
-            db.collection("acadepol_config").doc("doc_types").set({
-              types: state.customDocTypes || [],
-              requiredMap: state.requiredOnboardingDocs || {},
-              hiddenBaseDocs: state.hiddenBaseOnboardingDocs || [],
-              aiDocPrompts: state.aiDocPrompts || {}
-            }, { merge: true }).catch(() => {});
-          }
-        };
-
         const reqList = document.getElementById("admin-required-docs-list");
         if (reqList) {
           reqList.innerHTML = "";
@@ -3839,7 +3929,7 @@
             const checked = isOnboardingDocRequired(item);
             const aiPrompt = (state.aiDocPrompts && state.aiDocPrompts[item.key]) || "";
             const wrap = document.createElement("div");
-            wrap.className = "col-span-full p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 space-y-2";
+            wrap.className = "col-span-full p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 space-y-1.5";
             wrap.innerHTML = `
               <div class="flex items-center justify-between gap-2">
                 <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
@@ -3847,21 +3937,15 @@
                   <span class="truncate font-semibold">${escapeHtml(item.label)}</span>
                 </label>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" class="btn-cfg-ai-doc px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[10px] font-bold" title="Configurar campos que a IA deve extrair">
-                    <i class="fa-solid fa-robot mr-1"></i>Campos IA
+                  <button type="button" class="btn-cfg-ai-doc px-2.5 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[10px] font-bold" title="Editar documento e campos da IA">
+                    <i class="fa-solid fa-pen-to-square mr-1"></i>Editar / Campos IA
                   </button>
                   <button type="button" class="btn-del-req-doc px-2 py-1 rounded bg-rose-900/60 hover:bg-rose-700 text-rose-200 text-[10px] font-bold" title="Excluir documento">
                     <i class="fa-solid fa-trash"></i>
                   </button>
                 </div>
               </div>
-              <div class="ai-doc-cfg-panel ${aiPrompt ? "" : "hidden"} pt-2 border-t border-slate-800/80 space-y-1.5">
-                <label class="block text-[10px] font-mono text-amber-300">Campos e dados que a IA deve pesquisar ao transcrever este documento:</label>
-                <div class="flex gap-1.5">
-                  <input type="text" value="${escapeHtml(aiPrompt)}" placeholder="Ex: Extrair Nome, RG, CRM, Data de Validade e Resultado (Apto/Inapto)" class="inp-ai-doc-prompt flex-1 px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-white focus:outline-none focus:border-amber-500" />
-                  <button type="button" class="btn-save-ai-doc px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Salvar</button>
-                </div>
-              </div>
+              ${aiPrompt ? `<p class="text-[10px] font-mono text-amber-300/90 truncate pl-5"><i class="fa-solid fa-robot mr-1"></i>IA: ${escapeHtml(aiPrompt)}</p>` : ""}
             `;
             wrap.querySelector(".chk-req-onb").addEventListener("change", (ev) => {
               if (!state.requiredOnboardingDocs || typeof state.requiredOnboardingDocs !== "object") {
@@ -3873,13 +3957,7 @@
               showToast(ev.target.checked ? `"${item.label}" agora é exigido no ingresso.` : `"${item.label}" desabilitado do ingresso.`);
             });
             wrap.querySelector(".btn-cfg-ai-doc").addEventListener("click", () => {
-              wrap.querySelector(".ai-doc-cfg-panel").classList.toggle("hidden");
-            });
-            wrap.querySelector(".btn-save-ai-doc").addEventListener("click", () => {
-              if (!state.aiDocPrompts || typeof state.aiDocPrompts !== "object") state.aiDocPrompts = {};
-              state.aiDocPrompts[item.key] = wrap.querySelector(".inp-ai-doc-prompt").value.trim();
-              saveDocTypesConfig();
-              showToast(`Campos da IA salvos para ${item.label}!`);
+              openConfigReqDocModal(item);
             });
             wrap.querySelector(".btn-del-req-doc").addEventListener("click", () => {
               if (item.isBase) {
@@ -5870,6 +5948,9 @@
                   }
                   if (dd.aiDocPrompts && typeof dd.aiDocPrompts === "object") {
                     state.aiDocPrompts = dd.aiDocPrompts;
+                  }
+                  if (dd.customDocLabels && typeof dd.customDocLabels === "object") {
+                    state.customDocLabels = dd.customDocLabels;
                   }
                   renderAll();
                 }
