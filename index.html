@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ACADEPOL • Plataforma de Ensino PCESP</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -70,6 +73,99 @@
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 tactical-grid flex flex-col">
 
+  <!-- TELA DE LOGIN / CADASTRO (FIREBASE AUTH) -->
+  <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-950 tactical-grid flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
+      <div class="p-6 border-b border-slate-800 flex items-center gap-3 bg-slate-900/90">
+        <div class="w-11 h-11 rounded-lg bg-slate-950 border border-amber-500/40 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 64 64" class="w-7 h-7" aria-hidden="true">
+            <path d="M32 4 L54 12 V30 C54 45 43 55 32 60 C21 55 10 45 10 30 V12 Z" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+            <path d="M32 10 L48 16 V30 C48 41 40 49 32 53 C24 49 16 41 16 30 V16 Z" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+            <circle cx="32" cy="29" r="8" fill="none" stroke="#f59e0b" stroke-width="2"/>
+            <path d="M32 21 V37 M24 29 H40" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-white tracking-tight">ACADEPOL • PCESP</h1>
+          <p class="text-[11px] font-mono text-amber-400">Acesso Restrito • Plataforma de Ensino</p>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+          <button id="auth-tab-login" type="button" class="py-2 rounded-md text-xs font-bold bg-amber-500 text-slate-950 transition-colors">Entrar</button>
+          <button id="auth-tab-register" type="button" class="py-2 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors">Solicitar Acesso</button>
+        </div>
+
+        <div id="auth-error-box" class="hidden rounded-lg bg-rose-950/60 border border-rose-500/50 p-3 text-xs text-rose-200"></div>
+
+        <!-- Form Login -->
+        <form id="form-login" class="space-y-3.5">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">E-mail Institucional</label>
+            <input id="login-email" type="email" required placeholder="agente@pcesp.gov.br" class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Senha</label>
+            <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <button id="btn-login-submit" type="submit" class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Acessar Plataforma
+          </button>
+        </form>
+
+        <!-- Form Cadastro -->
+        <form id="form-register" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nome Completo / Patente</label>
+            <input id="reg-name" type="text" required placeholder="Ex: Ag. Victor Schmutz" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Classe / Cargo</label>
+              <input id="reg-badge" type="text" required placeholder="Ex: 3ª Classe" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Unidade</label>
+              <input id="reg-unit" type="text" required placeholder="Ex: DEIC / GARRA" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">E-mail</label>
+            <input id="reg-email" type="email" required placeholder="agente@pcesp.gov.br" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Senha (mín. 6 caracteres)</label>
+            <input id="reg-password" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <button id="btn-register-submit" type="submit" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-plus"></i> Enviar Solicitação de Acesso
+          </button>
+        </form>
+
+        <p class="text-[11px] text-center text-slate-500 font-mono">
+          Acesso exclusivo para e-mails @pcesp.gov.br • Aprovação ACADEPOL.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA: AGUARDANDO APROVAÇÃO / BLOQUEADO -->
+  <div id="status-screen" class="hidden fixed inset-0 z-50 bg-slate-950 tactical-grid flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 text-center space-y-4 shadow-2xl">
+      <div id="status-screen-icon" class="w-14 h-14 mx-auto rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl">
+        <i class="fa-solid fa-hourglass-half"></i>
+      </div>
+      <h2 id="status-screen-title" class="text-lg font-bold text-white">Aguardando Aprovação</h2>
+      <p id="status-screen-desc" class="text-xs text-slate-400 leading-relaxed">
+        Seu cadastro foi recebido e aguarda liberação manual do Administrador Master da ACADEPOL.
+      </p>
+      <button id="btn-status-logout" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700">
+        Sair da Conta
+      </button>
+    </div>
+  </div>
+
   <!-- Cabeçalho Institucional (Estilo Quadro Investigativo PCESP) -->
   <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 shadow-lg">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
@@ -97,8 +193,8 @@
 
         <!-- Controles Direita -->
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <!-- Seletor de Perfil -->
-          <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5">
+          <!-- Seletor de Visualização (Visível apenas para Admin/Instrutor) -->
+          <div id="role-switcher-box" class="hidden flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5">
             <button id="btn-role-aluno" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5">
               <i class="fa-solid fa-user-shield text-[11px]"></i>
               <span class="hidden sm:inline">Aluno</span>
@@ -112,9 +208,15 @@
           <!-- Status CNH & Agente -->
           <button id="btn-profile-modal" type="button" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-xs transition-colors">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="header-officer-name" class="font-medium text-slate-200">Ag. Victor Schmutz</span>
+            <span id="header-officer-name" class="font-medium text-slate-200">Ag. PCESP</span>
             <span class="text-slate-500">|</span>
             <span id="header-officer-badge" class="font-mono text-amber-400">3ª Classe</span>
+          </button>
+
+          <!-- Botão Sair -->
+          <button id="btn-logout" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 text-rose-300 text-xs font-semibold transition-colors flex items-center gap-1.5" title="Encerrar sessão">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden sm:inline">Sair</span>
           </button>
 
           <!-- Menu Mobile -->
@@ -518,6 +620,29 @@
           </div>
         </div>
       </div>
+
+      <!-- Administração de Contas & Segurança (Master Admin / Firestore) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-users-gear text-amber-400"></i> Controle de Contas &amp; Aprovações
+          </h3>
+          <p class="text-xs text-slate-400">Aprove novos cadastros, promova a Instrutor ou bloqueie acessos em tempo real.</p>
+          <div id="admin-users-list" class="space-y-2 max-h-72 overflow-y-auto scrollbar-thin pr-1">
+            <p class="text-xs text-slate-500">Carregando usuários do Firestore...</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-shield-virus text-rose-400"></i> Logs de Acesso &amp; Alertas de Segurança
+          </h3>
+          <p class="text-xs text-slate-400">Últimos logins registrados e divergências geográficas detectadas.</p>
+          <div id="admin-logs-list" class="space-y-2 max-h-72 overflow-y-auto scrollbar-thin pr-1">
+            <p class="text-xs text-slate-500">Carregando registros de acesso...</p>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -647,6 +772,58 @@
   <script>
     (function () {
       "use strict";
+
+      const MASTER_ADMIN_EMAIL = "leovitorjipa@gmail.com";
+      const INSTITUTIONAL_DOMAIN = "@pcesp.gov.br";
+
+      function isAllowedInstitutionalEmail(email) {
+        const clean = (email || "").trim().toLowerCase();
+        return clean === MASTER_ADMIN_EMAIL.toLowerCase() || clean.endsWith(INSTITUTIONAL_DOMAIN);
+      }
+      const firebaseConfig = {
+        apiKey: "AIzaSyA6WIBLFdKmstuJHYkd2x30ZRrWHDpwAgQ",
+        authDomain: "acadepol-24691.firebaseapp.com",
+        projectId: "acadepol-24691",
+        storageBucket: "acadepol-24691.firebasestorage.app",
+        messagingSenderId: "854582797915",
+        appId: "1:854582797915:web:3d296aa95693f458ac417e"
+      };
+
+      let auth = null;
+      let db = null;
+      let currentUser = null;
+      let unsubUserDoc = null;
+      let unsubAdminUsers = null;
+      let unsubAdminLogs = null;
+
+      try {
+        if (window.firebase && !firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        if (window.firebase) {
+          auth = firebase.auth();
+          db = firebase.firestore();
+        }
+      } catch (e) {
+        // Fallback silencioso se Firebase não carregar
+      }
+
+      // Proteções anti-DevTools (padrão Painel PCESP)
+      document.addEventListener("contextmenu", (e) => {
+        const tag = e.target && e.target.tagName;
+        if (tag !== "INPUT" && tag !== "TEXTAREA") {
+          e.preventDefault();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "F12" ||
+          (e.ctrlKey && e.shiftKey && ["I", "J", "C", "i", "j", "c"].includes(e.key)) ||
+          (e.ctrlKey && ["U", "u"].includes(e.key))
+        ) {
+          e.preventDefault();
+        }
+      });
 
       const STORAGE_KEY = "acadepol_pcesp_state_v1";
 
@@ -814,6 +991,24 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
           // Ignora falha de armazenamento em ambiente restrito
+        }
+        if (db && currentUser) {
+          db.collection("users").doc(currentUser.uid).set({
+            officer: state.officer,
+            completedLessons: state.completedLessons,
+            passedCourses: state.passedCourses,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(() => {});
+        }
+      }
+
+      function syncCurriculumToFirestore() {
+        if (db && currentUser && (state.accountRole === "admin" || state.accountRole === "instrutor")) {
+          db.collection("acadepol_config").doc("curriculum").set({
+            courses: state.courses,
+            quizzes: state.quizzes,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(() => {});
         }
       }
 
@@ -1434,6 +1629,7 @@
         });
         state.quizzes[id] = [];
         saveState();
+        syncCurriculumToFirestore();
         e.target.reset();
         renderAll();
         showToast(`Curso ${code} publicado com sucesso!`);
@@ -1454,14 +1650,306 @@
         if (!state.quizzes[courseId]) state.quizzes[courseId] = [];
         state.quizzes[courseId].push({ q, options, ans: 0, ref });
         saveState();
+        syncCurriculumToFirestore();
         e.target.reset();
         renderAll();
         showToast("Questão adicionada ao simulado.");
       });
 
-      // Inicialização
-      setRole(state.role);
-      setActiveTab(state.activeTab || "overview");
+      // Autenticação & Controle de Acesso
+      function showAuthError(msg) {
+        const box = document.getElementById("auth-error-box");
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+      function clearAuthError() {
+        document.getElementById("auth-error-box").classList.add("hidden");
+      }
+
+      document.getElementById("auth-tab-login").addEventListener("click", () => {
+        clearAuthError();
+        document.getElementById("form-login").classList.remove("hidden");
+        document.getElementById("form-register").classList.add("hidden");
+        document.getElementById("auth-tab-login").className = "py-2 rounded-md text-xs font-bold bg-amber-500 text-slate-950 transition-colors";
+        document.getElementById("auth-tab-register").className = "py-2 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors";
+      });
+      document.getElementById("auth-tab-register").addEventListener("click", () => {
+        clearAuthError();
+        document.getElementById("form-login").classList.add("hidden");
+        document.getElementById("form-register").classList.remove("hidden");
+        document.getElementById("auth-tab-register").className = "py-2 rounded-md text-xs font-bold bg-amber-500 text-slate-950 transition-colors";
+        document.getElementById("auth-tab-login").className = "py-2 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors";
+      });
+
+      document.getElementById("form-login").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAuthError();
+        if (!auth) {
+          showAuthError("Serviço Firebase indisponível neste ambiente.");
+          return;
+        }
+        const email = document.getElementById("login-email").value.trim().toLowerCase();
+        const pass = document.getElementById("login-password").value;
+        if (!isAllowedInstitutionalEmail(email)) {
+          showAuthError("Acesso restrito ao domínio institucional @pcesp.gov.br.");
+          return;
+        }
+        try {
+          await auth.signInWithEmailAndPassword(email, pass);
+        } catch (err) {
+          showAuthError("Falha no login: verifique e-mail e senha.");
+        }
+      });
+
+      document.getElementById("form-register").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAuthError();
+        if (!auth || !db) {
+          showAuthError("Serviço Firebase indisponível neste ambiente.");
+          return;
+        }
+        const name = document.getElementById("reg-name").value.trim();
+        const badge = document.getElementById("reg-badge").value.trim();
+        const unit = document.getElementById("reg-unit").value.trim();
+        const email = document.getElementById("reg-email").value.trim().toLowerCase();
+        const pass = document.getElementById("reg-password").value;
+        if (!isAllowedInstitutionalEmail(email)) {
+          showAuthError("Cadastro permitido apenas com e-mail institucional @pcesp.gov.br.");
+          return;
+        }
+        const isMaster = email === MASTER_ADMIN_EMAIL.toLowerCase();
+
+        try {
+          const cred = await auth.createUserWithEmailAndPassword(email, pass);
+          await db.collection("users").doc(cred.user.uid).set({
+            email,
+            officer: { name, badge, unit },
+            role: isMaster ? "admin" : "aluno",
+            status: isMaster ? "aprovado" : "pendente",
+            completedLessons: [],
+            passedCourses: {},
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          showToast(isMaster ? "Conta Master Admin criada!" : "Solicitação enviada! Aguarde aprovação.");
+        } catch (err) {
+          showAuthError("Erro ao cadastrar: " + (err.message || "verifique os dados."));
+        }
+      });
+
+      function doLogout() {
+        if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
+        if (unsubAdminUsers) { unsubAdminUsers(); unsubAdminUsers = null; }
+        if (unsubAdminLogs) { unsubAdminLogs(); unsubAdminLogs = null; }
+        if (auth) auth.signOut().catch(() => {});
+      }
+
+      document.getElementById("btn-logout").addEventListener("click", doLogout);
+      document.getElementById("btn-status-logout").addEventListener("click", doLogout);
+
+      async function recordAccessLog(user, userData) {
+        if (!db || !user) return;
+        let ip = "Não identificado", city = "", region = "", country = "";
+        try {
+          const res = await fetch("https://ipapi.co/json/");
+          if (res.ok) {
+            const geo = await res.json();
+            ip = geo.ip || ip;
+            city = geo.city || "";
+            region = geo.region || "";
+            country = geo.country_name || "";
+          }
+        } catch (e) {}
+
+        const name = (userData && userData.officer && userData.officer.name) || user.email;
+        db.collection("access_logs").add({
+          uid: user.uid,
+          email: user.email,
+          name,
+          ip,
+          city,
+          region,
+          country,
+          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        }).catch(() => {});
+
+        if (city && userData) {
+          if (!userData.firstAccessCity) {
+            db.collection("users").doc(user.uid).set({ firstAccessCity: city }, { merge: true }).catch(() => {});
+          } else if (userData.firstAccessCity !== city) {
+            db.collection("security_alerts").add({
+              uid: user.uid,
+              email: user.email,
+              name,
+              expectedCity: userData.firstAccessCity,
+              detectedCity: city,
+              ip,
+              timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).catch(() => {});
+          }
+        }
+      }
+
+      function attachAdminListeners() {
+        if (!db || unsubAdminUsers) return;
+        unsubAdminUsers = db.collection("users").onSnapshot((snap) => {
+          const list = document.getElementById("admin-users-list");
+          if (!list) return;
+          list.innerHTML = "";
+          snap.forEach((doc) => {
+            const u = doc.data();
+            const uid = doc.id;
+            const uName = (u.officer && u.officer.name) || u.email || uid;
+            const uStatus = u.status || "pendente";
+            const uRole = u.role || "aluno";
+            const isMaster = (u.email || "").toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+
+            const row = document.createElement("div");
+            row.className = "p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs";
+            row.innerHTML = `
+              <div class="min-w-0">
+                <p class="font-semibold text-white truncate">${escapeHtml(uName)}</p>
+                <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(u.email || "")} • ${escapeHtml(uRole)} • <span class="${uStatus === "aprovado" ? "text-emerald-400" : uStatus === "bloqueado" ? "text-rose-400" : "text-amber-400"}">${escapeHtml(uStatus)}</span></p>
+              </div>
+              ${isMaster ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Master Admin</span>` : `
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" class="btn-u-approve px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold">Aprovar</button>
+                <button type="button" class="btn-u-inst px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold">${uRole === "instrutor" ? "Rebaixar" : "Instrutor"}</button>
+                <button type="button" class="btn-u-block px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-semibold">${uStatus === "bloqueado" ? "Desbloquear" : "Bloquear"}</button>
+              </div>`}
+            `;
+            if (!isMaster) {
+              row.querySelector(".btn-u-approve").addEventListener("click", () => {
+                db.collection("users").doc(uid).set({ status: "aprovado" }, { merge: true });
+                showToast("Usuário aprovado.");
+              });
+              row.querySelector(".btn-u-inst").addEventListener("click", () => {
+                db.collection("users").doc(uid).set({ role: uRole === "instrutor" ? "aluno" : "instrutor", status: "aprovado" }, { merge: true });
+                showToast("Função atualizada.");
+              });
+              row.querySelector(".btn-u-block").addEventListener("click", () => {
+                db.collection("users").doc(uid).set({ status: uStatus === "bloqueado" ? "aprovado" : "bloqueado" }, { merge: true });
+                showToast(uStatus === "bloqueado" ? "Usuário desbloqueado." : "Usuário bloqueado.", "warn");
+              });
+            }
+            list.appendChild(row);
+          });
+        }, () => {});
+
+        unsubAdminLogs = db.collection("access_logs").orderBy("timestamp", "desc").limit(15).onSnapshot((snap) => {
+          const list = document.getElementById("admin-logs-list");
+          if (!list) return;
+          list.innerHTML = "";
+          if (snap.empty) {
+            list.innerHTML = `<p class="text-xs text-slate-500">Nenhum acesso registrado ainda.</p>`;
+            return;
+          }
+          snap.forEach((doc) => {
+            const l = doc.data();
+            const dt = l.timestamp && l.timestamp.toDate ? l.timestamp.toDate().toLocaleString("pt-BR") : "Agora";
+            const row = document.createElement("div");
+            row.className = "p-2 rounded-lg bg-slate-950 border border-slate-800 text-[11px] flex items-center justify-between gap-2";
+            row.innerHTML = `
+              <div class="min-w-0">
+                <p class="text-slate-200 font-medium truncate">${escapeHtml(l.name || l.email || "Usuário")}</p>
+                <p class="font-mono text-slate-500 truncate">${escapeHtml(l.ip || "")} ${l.city ? "• " + escapeHtml(l.city) : ""}</p>
+              </div>
+              <span class="font-mono text-slate-400 shrink-0">${escapeHtml(dt)}</span>
+            `;
+            list.appendChild(row);
+          });
+        }, () => {});
+      }
+
+      if (auth && db) {
+        auth.onAuthStateChanged(async (user) => {
+          currentUser = user;
+          if (!user) {
+            document.getElementById("auth-screen").classList.remove("hidden");
+            document.getElementById("status-screen").classList.add("hidden");
+            return;
+          }
+          if (!isAllowedInstitutionalEmail(user.email)) {
+            showAuthError("Acesso restrito ao domínio institucional @pcesp.gov.br.");
+            doLogout();
+            return;
+          }
+
+          const isMaster = (user.email || "").toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+          const userRef = db.collection("users").doc(user.uid);
+          const snap = await userRef.get().catch(() => null);
+
+          if (!snap || !snap.exists) {
+            await userRef.set({
+              email: user.email,
+              officer: { name: isMaster ? "Master Admin PCESP" : (user.email || "Ag. PCESP"), badge: isMaster ? "Coordenação" : "3ª Classe", unit: "ACADEPOL" },
+              role: isMaster ? "admin" : "aluno",
+              status: isMaster ? "aprovado" : "pendente",
+              completedLessons: [],
+              passedCourses: {},
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).catch(() => {});
+          } else if (isMaster && snap.data().status !== "aprovado") {
+            await userRef.set({ status: "aprovado", role: "admin" }, { merge: true }).catch(() => {});
+          }
+
+          let loggedAccess = false;
+          if (unsubUserDoc) unsubUserDoc();
+          unsubUserDoc = userRef.onSnapshot((docSnap) => {
+            const data = docSnap.exists ? docSnap.data() : { status: isMaster ? "aprovado" : "pendente", role: isMaster ? "admin" : "aluno" };
+            const status = isMaster ? "aprovado" : (data.status || "pendente");
+
+            if (status !== "aprovado") {
+              document.getElementById("auth-screen").classList.add("hidden");
+              document.getElementById("status-screen").classList.remove("hidden");
+              if (status === "bloqueado") {
+                document.getElementById("status-screen-icon").className = "w-14 h-14 mx-auto rounded-full bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400 text-2xl";
+                document.getElementById("status-screen-icon").innerHTML = '<i class="fa-solid fa-ban"></i>';
+                document.getElementById("status-screen-title").textContent = "Acesso Bloqueado";
+                document.getElementById("status-screen-desc").textContent = "Sua conta foi bloqueada pela administração da ACADEPOL.";
+              } else {
+                document.getElementById("status-screen-icon").className = "w-14 h-14 mx-auto rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl";
+                document.getElementById("status-screen-icon").innerHTML = '<i class="fa-solid fa-hourglass-half"></i>';
+                document.getElementById("status-screen-title").textContent = "Aguardando Aprovação";
+                document.getElementById("status-screen-desc").textContent = "Seu cadastro foi recebido e aguarda liberação manual do Administrador Master (leovitorjipa@gmail.com).";
+              }
+              return;
+            }
+
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("status-screen").classList.add("hidden");
+
+            state.accountRole = isMaster ? "admin" : (data.role || "aluno");
+            if (data.officer) state.officer = data.officer;
+            if (Array.isArray(data.completedLessons)) state.completedLessons = data.completedLessons;
+            if (data.passedCourses) state.passedCourses = data.passedCourses;
+
+            const canManage = state.accountRole === "admin" || state.accountRole === "instrutor";
+            document.getElementById("role-switcher-box").classList.toggle("hidden", !canManage);
+            setRole(canManage ? (state.role || "instrutor") : "aluno");
+            setActiveTab(state.activeTab || "overview");
+
+            if (canManage) {
+              attachAdminListeners();
+            }
+
+            if (!loggedAccess) {
+              loggedAccess = true;
+              recordAccessLog(user, data);
+              db.collection("acadepol_config").doc("curriculum").get().then((cSnap) => {
+                if (cSnap.exists) {
+                  const cd = cSnap.data();
+                  if (Array.isArray(cd.courses) && cd.courses.length) state.courses = cd.courses;
+                  if (cd.quizzes) state.quizzes = cd.quizzes;
+                  renderAll();
+                }
+              }).catch(() => {});
+            }
+          });
+        });
+      } else {
+        setRole(state.role);
+        setActiveTab(state.activeTab || "overview");
+      }
     })();
   </script>
 </body>
