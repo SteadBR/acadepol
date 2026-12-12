@@ -1697,7 +1697,16 @@
         try {
           await auth.signInWithEmailAndPassword(email, pass);
         } catch (err) {
-          showAuthError("Falha no login: verifique e-mail e senha.");
+          const code = (err && err.code) || "";
+          if (code === "auth/operation-not-allowed") {
+            showAuthError("Login por E-mail/Senha não está ativado no Console do Firebase (Authentication → Sign-in method).");
+          } else if (code === "auth/unauthorized-domain") {
+            showAuthError("Domínio não autorizado no Firebase (Authentication → Settings → Domínios autorizados).");
+          } else if (code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/wrong-password") {
+            showAuthError("E-mail ou senha incorretos (ou conta ainda não criada em 'Solicitar Acesso').");
+          } else {
+            showAuthError("Erro no login (" + (code || err.message || "desconhecido") + ").");
+          }
         }
       });
 
@@ -1732,7 +1741,16 @@
           });
           showToast(isMaster ? "Conta Master Admin criada!" : "Solicitação enviada! Aguarde aprovação.");
         } catch (err) {
-          showAuthError("Erro ao cadastrar: " + (err.message || "verifique os dados."));
+          const code = (err && err.code) || "";
+          if (code === "auth/operation-not-allowed") {
+            showAuthError("Cadastro por E-mail/Senha não está ativado no Firebase (Authentication → Sign-in method).");
+          } else if (code === "auth/email-already-in-use") {
+            showAuthError("Este e-mail já está cadastrado. Use a aba 'Entrar'.");
+          } else if (code === "permission-denied" || (err.message && err.message.includes("permissions"))) {
+            showAuthError("Conta criada no Auth, mas o Firestore bloqueou a gravação (verifique as Regras do Firestore).");
+          } else {
+            showAuthError("Erro ao cadastrar (" + (code || err.message || "verifique os dados") + ").");
+          }
         }
       });
 
