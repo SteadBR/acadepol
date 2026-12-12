@@ -669,18 +669,52 @@
         </div>
       </div>
 
-      <!-- Análise Documental & Liberação de Acesso (Diretoria de Ensino) -->
+      <!-- Central de Alunos, Matrículas, Documentação & Laudos (Diretoria de Ensino) -->
       <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-folder-open text-amber-400"></i> Análise Documental &amp; Liberação de Ingresso
+              <i class="fa-solid fa-folder-open text-amber-400"></i> Gestão de Alunos, Documentação &amp; Laudos
             </h3>
-            <p class="text-xs text-slate-400">Aprove ou reprove CNH, RG, exames e documentos enviados pelos alunos e libere o acesso aos módulos.</p>
+            <p class="text-xs text-slate-400">Pesquise alunos por nome, RG, e-mail, distintivo ou unidade e gerencie separadamente aprovação documental, matrículas e laudos emitidos.</p>
+          </div>
+          <div class="relative w-full lg:w-80">
+            <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="dir-student-search" type="text" placeholder="Pesquisar aluno (nome, RG, e-mail, unidade)..." class="w-full pl-8 pr-8 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <button id="btn-clear-dir-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs" title="Limpar pesquisa">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
           </div>
         </div>
-        <div id="diretoria-submissions-list" class="space-y-3 max-h-96 overflow-y-auto scrollbar-thin pr-1">
-          <p class="text-xs text-slate-500">Carregando envios documentais...</p>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-dir-tab="docs" class="dir-subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-file-circle-check"></i> Aprovação Documental <span id="dir-count-docs" class="px-1.5 py-0.5 rounded bg-slate-950/20 text-[10px] font-mono">0</span>
+          </button>
+          <button type="button" data-dir-tab="enrollments" class="dir-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-user-graduate"></i> Matrículas &amp; Alunos <span id="dir-count-enrollments" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono">0</span>
+          </button>
+          <button type="button" data-dir-tab="issued" class="dir-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-file-shield"></i> Laudos &amp; Documentos Emitidos <span id="dir-count-issued" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono">0</span>
+          </button>
+        </div>
+
+        <div id="dir-panel-docs" class="dir-subpanel">
+          <div id="diretoria-submissions-list" class="space-y-3 max-h-96 overflow-y-auto scrollbar-thin pr-1">
+            <p class="text-xs text-slate-500">Carregando envios documentais...</p>
+          </div>
+        </div>
+
+        <div id="dir-panel-enrollments" class="dir-subpanel hidden">
+          <div id="diretoria-enrollments-list" class="space-y-2.5 max-h-96 overflow-y-auto scrollbar-thin pr-1">
+            <p class="text-xs text-slate-500">Carregando matrículas...</p>
+          </div>
+        </div>
+
+        <div id="dir-panel-issued" class="dir-subpanel hidden">
+          <div id="diretoria-issued-list" class="space-y-2.5 max-h-96 overflow-y-auto scrollbar-thin pr-1">
+            <p class="text-xs text-slate-500">Carregando documentos e laudos emitidos...</p>
+          </div>
         </div>
       </div>
 
@@ -834,10 +868,13 @@
 
         <form id="form-emit-doc" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Policial Destinatário</label>
+            <label class="block text-xs text-slate-400 mb-1">Policial Destinatário (Vínculo de Perfil)</label>
             <select id="emit-target-uid" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500">
               <option value="">Carregando policiais...</option>
             </select>
+            <div id="emit-target-preview" class="mt-1.5 p-2 rounded-lg bg-slate-950 border border-slate-800 text-[10px] font-mono text-slate-400">
+              Selecione um policial para confirmar o vínculo ao perfil.
+            </div>
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Tipo de Documento</label>
@@ -1112,7 +1149,12 @@
         </div>
       </div>
       <div class="p-4 sm:p-6 bg-slate-950 overflow-y-auto flex-1 scrollbar-thin">
-        <div id="print-certificate-area" class="bg-white text-slate-900 rounded-lg p-8 border-4 border-double border-slate-800 space-y-6 text-center">
+        <div id="print-certificate-area" class="relative overflow-hidden bg-white text-slate-900 rounded-lg p-8 border-4 border-double border-slate-800 space-y-6 text-center">
+          <div id="cert-revoked-ribbon" class="hidden pointer-events-none select-none absolute inset-0 z-20 flex items-center justify-center">
+            <div class="w-[150%] py-3 bg-rose-600/85 border-y-4 border-rose-900 text-white font-black text-3xl sm:text-4xl tracking-[0.45em] uppercase shadow-xl -rotate-[28deg] text-center">
+              REVOGADO
+            </div>
+          </div>
           <div class="flex flex-col items-center space-y-2 border-b-2 border-slate-200 pb-4">
             <img id="cert-brand-logo" alt="Brasão PCESP" class="w-14 h-16 object-contain" />
             <div class="text-xs font-mono uppercase tracking-widest text-slate-500">Secretaria da Segurança Pública • Estado de São Paulo</div>
@@ -1131,6 +1173,7 @@
               Certificamos que <strong id="cert-officer-name" class="text-slate-950 underline">Ag. Victor Schmutz</strong> — <strong id="cert-course-title" class="text-slate-950"></strong> — Situação/Resultado: <strong id="cert-score" class="font-mono"></strong>.
             </p>
             <div id="cert-transcription-box" class="hidden text-left bg-slate-100 border border-slate-300 rounded-lg p-3 text-[11px] text-slate-800 font-mono space-y-1"></div>
+            <div id="cert-revoked-details" class="hidden text-left bg-rose-50 border-2 border-rose-400 rounded-lg p-3 text-[11px] text-rose-950 space-y-1"></div>
           </div>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t border-slate-200 text-xs text-slate-600">
             <div class="text-left">
@@ -1145,6 +1188,42 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL: REVOGAÇÃO LEGAL DE DOCUMENTO (COORDENADOR+) -->
+  <div id="modal-revoke-doc" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-revoke-doc" class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-rose-400 flex items-center gap-2">
+          <i class="fa-solid fa-ban"></i> Revogar Documento / Laudo Oficial
+        </h3>
+        <button id="btn-close-revoke-modal" type="button" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="rev-doc-summary" class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-1"></div>
+      <div>
+        <label class="block text-xs text-slate-300 font-semibold mb-1">Enquadramento / Base Legal</label>
+        <input id="rev-legal-basis" type="text" required placeholder="Ex: Art. 18º, §2º do Manual de Diretrizes ACADEPOL / Portaria Nº ..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-rose-500" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 font-semibold mb-1">Justificativa Legal da Revogação</label>
+        <textarea id="rev-justification" rows="3" required placeholder="Descreva os fundamentos fáticos e jurídicos que motivaram a revogação deste documento..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-rose-500"></textarea>
+      </div>
+      <label class="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 cursor-pointer">
+        <input id="rev-sigilo" type="checkbox" class="mt-0.5 accent-amber-500" />
+        <span class="text-xs text-amber-200 leading-relaxed">
+          <strong class="block text-amber-300">Incluir sob Segredo / Sigilo Institucional</strong>
+          A justificativa legal ficará visível apenas para a Diretoria/Coordenação e Administração. O aluno verá apenas que o documento foi revogado sob sigilo.
+        </span>
+      </label>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button id="btn-cancel-revoke" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-semibold">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-stamp"></i> Confirmar Revogação
+        </button>
+      </div>
+    </form>
   </div>
 
   <!-- MODAL: PERFIL DO POLICIAL -->
@@ -1779,9 +1858,14 @@
       }
 
       const DIRETORIA_ROLES = ["instrutor", "coordenador", "vice_diretor", "diretor", "admin"];
+      const COORDINATOR_ROLES = ["coordenador", "vice_diretor", "diretor", "admin"];
 
       function isDiretoriaRole(r) {
         return DIRETORIA_ROLES.includes(r);
+      }
+
+      function isCoordinatorOrAbove(r) {
+        return COORDINATOR_ROLES.includes(r);
       }
 
       function getRoleLabel(r) {
@@ -2500,17 +2584,45 @@
       function applyCertModalState(data) {
         activeCertData = data;
         const isDraft = Boolean(data.isDraft);
+        const isRevoked = Boolean(data.isRevoked);
         const draftBanner = document.getElementById("cert-draft-banner");
         const digitalBadge = document.getElementById("cert-digital-badge");
         const transBox = document.getElementById("cert-transcription-box");
+        const revRibbon = document.getElementById("cert-revoked-ribbon");
+        const revDetails = document.getElementById("cert-revoked-details");
         const btnPng = document.getElementById("btn-download-cert-png");
         const btnPrint = document.getElementById("btn-print-certificate");
 
+        if (revRibbon) revRibbon.classList.toggle("hidden", !isRevoked);
         if (draftBanner) draftBanner.classList.toggle("hidden", !isDraft);
         if (digitalBadge) {
-          digitalBadge.textContent = isDraft
-            ? "RASCUNHO INTERNO — SEM VALIDADE ATÉ ASSINATURA DIGITAL"
-            : "ARQUIVO DIGITAL • DOCUMENTO EXPEDIDO ELETRONICAMENTE PELA ACADEPOL/PCESP";
+          if (isRevoked) {
+            digitalBadge.className = "inline-block px-3 py-1 rounded-full bg-rose-100 border border-rose-500 text-rose-900 text-[10px] font-mono font-bold tracking-wider uppercase";
+            digitalBadge.textContent = "DOCUMENTO REVOGADO • SEM VALIDADE INSTITUCIONAL";
+          } else {
+            digitalBadge.className = "inline-block px-3 py-1 rounded-full bg-amber-100 border border-amber-400 text-amber-900 text-[10px] font-mono font-bold tracking-wider uppercase";
+            digitalBadge.textContent = isDraft
+              ? "RASCUNHO INTERNO — SEM VALIDADE ATÉ ASSINATURA DIGITAL"
+              : "ARQUIVO DIGITAL • DOCUMENTO EXPEDIDO ELETRONICAMENTE PELA ACADEPOL/PCESP";
+          }
+        }
+        if (revDetails) {
+          if (isRevoked && data.revocation) {
+            const rv = data.revocation;
+            const hideJustification = Boolean(rv.sigilo) && !isDiretoriaRole(state.accountRole);
+            revDetails.classList.remove("hidden");
+            revDetails.innerHTML = `
+              <div class="font-bold text-rose-800 uppercase tracking-wider">REGISTRO DE REVOGAÇÃO OFICIAL</div>
+              <div><strong>Revogado por:</strong> ${escapeHtml(rv.revokedBy || "Coordenação")} (${escapeHtml(rv.revokedRole || "Coordenador+")}) • <strong>Data:</strong> ${escapeHtml(rv.revokedAt || "--")}</div>
+              ${hideJustification
+                ? `<div class="italic text-rose-700 font-semibold"><i class="fa-solid fa-lock mr-1"></i>Fundamentação protegida por Segredo / Sigilo Institucional (acesso restrito à Diretoria).</div>`
+                : `<div><strong>Base Legal:</strong> ${escapeHtml(rv.legalBasis || "--")}</div><div><strong>Justificativa:</strong> ${escapeHtml(rv.justification || "--")}</div>${rv.sigilo ? `<div class="text-[10px] font-mono text-amber-800 font-bold">[CLASSIFICADO SOB SIGILO INSTITUCIONAL]</div>` : ""}`
+              }
+            `;
+          } else {
+            revDetails.classList.add("hidden");
+            revDetails.innerHTML = "";
+          }
         }
         document.getElementById("cert-doc-heading").textContent = data.docHeading || "CERTIFICADO DE CAPACITAÇÃO INSTITUCIONAL";
         document.getElementById("cert-officer-name").textContent = data.officerLine;
@@ -2572,6 +2684,8 @@
           docHeading: (docItem.type || "DOCUMENTO").toUpperCase() + " — ARQUIVO DIGITAL",
           issuerLine: docItem.issuer || "Coordenação ACADEPOL",
           isDraft: docItem.status === "rascunho",
+          isRevoked: docItem.status === "revogado",
+          revocation: docItem.revocation || null,
           signature: docItem.signature || null,
           transcription: docItem.transcription || null
         });
@@ -2742,6 +2856,24 @@
         ctx.fillStyle = "#475569";
         ctx.font = "400 15px monospace";
         ctx.fillText(sig.hash ? `${sig.signedRole || "Diretoria"} • ${sig.signedAt || ""} • ${sig.hash}` : "Arquivo Digital Validado Eletronicamente", 1250, 934);
+
+        // Tarja diagonal vermelha REVOGADO no PNG/PDF
+        if (activeCertData.isRevoked) {
+          ctx.save();
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate(-0.52);
+          ctx.fillStyle = "rgba(220, 38, 38, 0.84)";
+          ctx.fillRect(-1100, -56, 2200, 112);
+          ctx.strokeStyle = "#7f1d1d";
+          ctx.lineWidth = 6;
+          ctx.strokeRect(-1100, -56, 2200, 112);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 66px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("R E V O G A D O", 0, 2);
+          ctx.restore();
+        }
 
         const safeName = (`Documento_Digital_${activeCertData.code}_${activeCertData.officerName}`)
           .replace(/[\/:*?"<>|\s]+/g, "_");
@@ -3173,15 +3305,20 @@
             digitalList.innerHTML = "";
             allIssued.forEach((docItem) => {
               const isDraft = docItem.status === "rascunho";
+              const isRevoked = docItem.status === "revogado";
+              const rv = docItem.revocation || {};
+              const hideJust = Boolean(rv.sigilo) && !isDiretoriaRole(state.accountRole);
               const card = document.createElement("div");
-              card.className = `p-3 rounded-lg bg-slate-950 border ${isDraft ? "border-slate-800" : "border-amber-500/40"} flex flex-col justify-between gap-2 text-xs`;
+              card.className = `relative overflow-hidden p-3 rounded-lg bg-slate-950 border ${isRevoked ? "border-rose-500/60" : isDraft ? "border-slate-800" : "border-amber-500/40"} flex flex-col justify-between gap-2 text-xs`;
               card.innerHTML = `
+                ${isRevoked ? `<div class="pointer-events-none select-none absolute -right-8 top-4 rotate-[32deg] bg-rose-600/90 text-white text-[9px] font-black tracking-widest px-8 py-0.5 shadow">REVOGADO</div>` : ""}
                 <div class="space-y-1">
-                  <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center justify-between gap-2 pr-4">
                     <span class="font-bold text-white">${escapeHtml(docItem.title)}</span>
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${isDraft ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300"}">${isDraft ? "Rascunho" : "Arquivo Digital"}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${isRevoked ? "bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold" : isDraft ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300"}">${isRevoked ? "REVOGADO" : isDraft ? "Rascunho" : "Arquivo Digital"}</span>
                   </div>
                   <p class="text-[10px] font-mono text-slate-400">${escapeHtml(docItem.number)} • ${escapeHtml(docItem.date)}</p>
+                  ${isRevoked ? `<p class="text-[10px] text-rose-300 bg-rose-950/50 border border-rose-900/60 rounded p-1.5">${hideJust ? '<i class="fa-solid fa-lock mr-1"></i>Revogado sob Segredo / Sigilo Institucional.' : `<strong>Base Legal:</strong> ${escapeHtml(rv.legalBasis || "--")} — ${escapeHtml(rv.justification || "--")}`}</p>` : ""}
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
                   <button type="button" class="btn-ficha-dl-png py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 ${isDraft ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"}">
@@ -4202,7 +4339,21 @@
         numEl.value = `${prefix} Nº ${nextNum}/${year} - ACADEPOL/PCESP`;
       }
 
+      function updateEmitTargetPreview() {
+        const sel = document.getElementById("emit-target-uid");
+        const box = document.getElementById("emit-target-preview");
+        if (!sel || !box) return;
+        const u = cachedUsersMap[sel.value];
+        if (!u) {
+          box.innerHTML = "Selecione um policial para confirmar o vínculo ao perfil.";
+          return;
+        }
+        const off = u.officer || {};
+        box.innerHTML = `<span class="text-emerald-400 font-bold"><i class="fa-solid fa-link mr-1"></i>Perfil Vinculado:</span> ${escapeHtml(off.name || u.email || "--")} • RG: ${escapeHtml(off.rg || "--")} • Unid: ${escapeHtml(off.unit || "--")} • ${escapeHtml(u.email || "--")}`;
+      }
+
       document.getElementById("emit-doc-type").addEventListener("change", updateEmitDocNumberSuggestion);
+      document.getElementById("emit-target-uid").addEventListener("change", updateEmitTargetPreview);
 
       document.getElementById("form-emit-doc").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -4213,8 +4364,13 @@
           showToast("Selecione um policial destinatário válido.", "warn");
           return;
         }
+        const off = targetUser.officer || {};
         const docItem = {
           id: "doc-" + Date.now(),
+          targetUid,
+          targetRg: off.rg || "",
+          targetUnit: off.unit || "",
+          targetEmail: targetUser.email || "",
           type: document.getElementById("emit-doc-type").value,
           number: document.getElementById("emit-doc-number").value.trim(),
           title: document.getElementById("emit-doc-title").value.trim(),
@@ -4223,8 +4379,8 @@
           date: new Date().toLocaleDateString("pt-BR"),
           status: "rascunho",
           issuer: state.officer.name,
-          officerName: (targetUser.officer && targetUser.officer.name) || targetUser.email || "Policial",
-          officerLine: targetUser.officer ? `${targetUser.officer.name} (${targetUser.officer.badge} - ${targetUser.officer.unit})` : (targetUser.email || "Policial")
+          officerName: off.name || targetUser.email || "Policial",
+          officerLine: targetUser.officer ? `${off.name} (${off.badge} - ${off.unit})` : (targetUser.email || "Policial")
         };
 
         const existing = Array.isArray(targetUser.issuedDocs) ? targetUser.issuedDocs.slice() : [];
@@ -4239,6 +4395,358 @@
           showToast("Erro ao gerar rascunho no Firestore.", "error");
         }
       });
+
+      let dirActiveSubtab = "docs";
+      let dirSearchQuery = "";
+      let pendingRevokeTarget = null;
+
+      function openRevokeDocModal(uid, docItem) {
+        if (!isCoordinatorOrAbove(state.accountRole)) {
+          showToast("Apenas Coordenador+ pode revogar documentos oficiais.", "error");
+          return;
+        }
+        const u = cachedUsersMap[uid] || {};
+        const uName = (u.officer && u.officer.name) || u.email || uid;
+        pendingRevokeTarget = { uid, docId: docItem.id };
+        const summary = document.getElementById("rev-doc-summary");
+        if (summary) {
+          summary.innerHTML = `
+            <div><strong>Documento:</strong> ${escapeHtml(docItem.title)} (${escapeHtml(docItem.number)})</div>
+            <div><strong>Policial Vinculado:</strong> ${escapeHtml(uName)} • RG: ${escapeHtml((u.officer && u.officer.rg) || docItem.targetRg || "--")}</div>
+          `;
+        }
+        document.getElementById("rev-legal-basis").value = "";
+        document.getElementById("rev-justification").value = "";
+        document.getElementById("rev-sigilo").checked = false;
+        document.getElementById("modal-revoke-doc").classList.remove("hidden");
+      }
+
+      document.getElementById("btn-close-revoke-modal").addEventListener("click", () => {
+        document.getElementById("modal-revoke-doc").classList.add("hidden");
+        pendingRevokeTarget = null;
+      });
+      document.getElementById("btn-cancel-revoke").addEventListener("click", () => {
+        document.getElementById("modal-revoke-doc").classList.add("hidden");
+        pendingRevokeTarget = null;
+      });
+      document.getElementById("form-revoke-doc").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!db || !pendingRevokeTarget || !isCoordinatorOrAbove(state.accountRole)) return;
+        const { uid, docId } = pendingRevokeTarget;
+        const u = cachedUsersMap[uid];
+        if (!u || !Array.isArray(u.issuedDocs)) return;
+        const legalBasis = document.getElementById("rev-legal-basis").value.trim();
+        const justification = document.getElementById("rev-justification").value.trim();
+        const sigilo = document.getElementById("rev-sigilo").checked;
+        if (!legalBasis || !justification) {
+          showToast("Informe o enquadramento legal e a justificativa da revogação.", "warn");
+          return;
+        }
+        const updatedDocs = u.issuedDocs.map((d) => {
+          if (d.id !== docId) return d;
+          return Object.assign({}, d, {
+            status: "revogado",
+            revocation: {
+              revokedBy: state.officer.name || "Coordenação",
+              revokedRole: getRoleLabel(state.accountRole),
+              revokedAt: new Date().toLocaleString("pt-BR"),
+              legalBasis,
+              justification,
+              sigilo
+            }
+          });
+        });
+        try {
+          await db.collection("users").doc(uid).set({ issuedDocs: updatedDocs }, { merge: true });
+          document.getElementById("modal-revoke-doc").classList.add("hidden");
+          pendingRevokeTarget = null;
+          showToast("Documento revogado com registro legal.", "warn");
+        } catch (err) {
+          showToast("Erro ao gravar revogação no Firestore.", "error");
+        }
+      });
+
+      function setDiretoriaSubtab(tab) {
+        dirActiveSubtab = tab;
+        document.querySelectorAll(".dir-subtab-btn").forEach((b) => {
+          const active = b.dataset.dirTab === tab;
+          b.className = active
+            ? "dir-subtab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 flex items-center gap-1.5"
+            : "dir-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-700 flex items-center gap-1.5";
+        });
+        document.getElementById("dir-panel-docs").classList.toggle("hidden", tab !== "docs");
+        document.getElementById("dir-panel-enrollments").classList.toggle("hidden", tab !== "enrollments");
+        document.getElementById("dir-panel-issued").classList.toggle("hidden", tab !== "issued");
+      }
+
+      document.querySelectorAll(".dir-subtab-btn").forEach((b) => {
+        b.addEventListener("click", () => setDiretoriaSubtab(b.dataset.dirTab));
+      });
+
+      const dirSearchEl = document.getElementById("dir-student-search");
+      const dirClearEl = document.getElementById("btn-clear-dir-search");
+      if (dirSearchEl) {
+        dirSearchEl.addEventListener("input", () => {
+          dirSearchQuery = dirSearchEl.value.trim().toLowerCase();
+          if (dirClearEl) dirClearEl.classList.toggle("hidden", !dirSearchQuery);
+          renderDiretoriaWorkspace();
+        });
+      }
+      if (dirClearEl) {
+        dirClearEl.addEventListener("click", () => {
+          dirSearchEl.value = "";
+          dirSearchQuery = "";
+          dirClearEl.classList.add("hidden");
+          renderDiretoriaWorkspace();
+        });
+      }
+
+      function matchesDirSearch(uid, u) {
+        if (!dirSearchQuery) return true;
+        const off = u.officer || {};
+        const hay = [
+          uid,
+          u.email || "",
+          off.name || "",
+          off.badge || "",
+          off.unit || "",
+          off.rg || "",
+          off.discord || ""
+        ].join(" ").toLowerCase();
+        return hay.includes(dirSearchQuery);
+      }
+
+      function renderDiretoriaWorkspace() {
+        const dirList = document.getElementById("diretoria-submissions-list");
+        const enrollList = document.getElementById("diretoria-enrollments-list");
+        const issuedList = document.getElementById("diretoria-issued-list");
+        if (!dirList || !enrollList || !issuedList) return;
+
+        dirList.innerHTML = "";
+        enrollList.innerHTML = "";
+        issuedList.innerHTML = "";
+
+        let docsCount = 0;
+        let enrollCount = 0;
+        let issuedCount = 0;
+        const canRevoke = isCoordinatorOrAbove(state.accountRole);
+        const isAdm = state.accountRole === "admin";
+
+        Object.entries(cachedUsersMap).forEach(([uid, u]) => {
+          if (!matchesDirSearch(uid, u)) return;
+          const off = u.officer || {};
+          const uName = off.name || u.email || uid;
+          const uRole = u.role || "aluno";
+          const subs = u.submissions || {};
+          const subKeys = Object.keys(subs);
+          const released = Boolean(u.enrollmentApproved);
+
+          // 1. Aprovação Documental (somente quem tem envios ou aluno pendente)
+          if (subKeys.length > 0 || (uRole === "aluno" && !released)) {
+            docsCount++;
+            const dCard = document.createElement("div");
+            dCard.className = "rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-3";
+            const subsHtml = subKeys.length === 0
+              ? `<p class="text-[11px] text-slate-500">Nenhum documento anexado pelo aluno ainda.</p>`
+              : subKeys.map((k) => {
+                  const s = subs[k];
+                  const st = s.status || "Em Análise";
+                  return `
+                    <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs space-y-2">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="min-w-0 space-y-0.5">
+                          <p class="font-semibold text-slate-200">${escapeHtml(s.label || k)}</p>
+                          <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(s.fileName || "Arquivo")} • <span class="${st === "Aprovado" ? "text-emerald-400" : st === "Reprovado" ? "text-rose-400" : "text-amber-400"}">${escapeHtml(st)}</span></p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                          ${s.dataUrl ? `<a href="${s.dataUrl}" target="_blank" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-blue-300">Ver Anexo</a>` : ""}
+                          ${s.dataUrl ? `<button type="button" data-sub-key="${escapeHtml(k)}" class="btn-sub-ai px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[11px] font-semibold"><i class="fa-solid fa-robot mr-1"></i>Transcrever c/ IA</button>` : ""}
+                          <button type="button" data-sub-key="${escapeHtml(k)}" data-action="Aprovado" class="btn-sub-decision px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold">Aprovar</button>
+                          <button type="button" data-sub-key="${escapeHtml(k)}" data-action="Reprovado" class="btn-sub-decision px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-semibold">Reprovar</button>
+                        </div>
+                      </div>
+                      ${s.transcription ? formatTranscriptionHtml(s.transcription) : ""}
+                    </div>
+                  `;
+                }).join("");
+
+            dCard.innerHTML = `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                <div>
+                  <p class="text-sm font-bold text-white">${escapeHtml(uName)} <span class="text-xs font-mono text-slate-400">(${escapeHtml(off.badge || "Aluno")} • RG: ${escapeHtml(off.rg || "--")})</span></p>
+                  <p class="text-[11px] font-mono ${released ? "text-emerald-400" : "text-amber-400"}">${released ? "Módulos Liberados" : "Aguardando Liberação Documental"}</p>
+                </div>
+                <button type="button" class="btn-toggle-release px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${released ? "bg-rose-950/70 text-rose-300 border border-rose-800/60" : "bg-emerald-600 hover:bg-emerald-500 text-white"}">
+                  ${released ? "Bloquear Módulos" : "Aprovar e Liberar Acesso"}
+                </button>
+              </div>
+              <div class="space-y-2">${subsHtml}</div>
+            `;
+
+            dCard.querySelector(".btn-toggle-release").addEventListener("click", () => {
+              db.collection("users").doc(uid).set({ enrollmentApproved: !released }, { merge: true });
+              showToast(!released ? `Acesso aos módulos liberado para ${uName}!` : `Módulos bloqueados para ${uName}.`, !released ? "ok" : "warn");
+            });
+            dCard.querySelectorAll(".btn-sub-ai").forEach((b) => {
+              b.addEventListener("click", async () => {
+                const key = b.dataset.subKey;
+                const subItem = subs[key];
+                if (!subItem || !subItem.dataUrl) return;
+                b.disabled = true;
+                b.textContent = "Lendo...";
+                const aiRes = await transcribeDocumentWithAI(key, subItem.label || key, subItem.dataUrl, uName);
+                b.disabled = false;
+                b.innerHTML = '<i class="fa-solid fa-robot mr-1"></i>Transcrever c/ IA';
+                if (!aiRes.ok) {
+                  showToast(aiRes.error, "error");
+                  return;
+                }
+                const updated = Object.assign({}, subs);
+                updated[key] = Object.assign({}, updated[key], { transcription: aiRes.data });
+                await db.collection("users").doc(uid).set({ submissions: updated }, { merge: true });
+                showToast("Documento transcrito e padronizado com sucesso!");
+              });
+            });
+            dCard.querySelectorAll(".btn-sub-decision").forEach((b) => {
+              b.addEventListener("click", async () => {
+                const key = b.dataset.subKey;
+                const act = b.dataset.action;
+                const updated = Object.assign({}, subs);
+                if (updated[key]) updated[key] = Object.assign({}, updated[key], { status: act });
+                const payload = { submissions: updated };
+                if (act === "Aprovado" && updated[key]) {
+                  const tr = updated[key].transcription || null;
+                  if (tr) {
+                    const stdVal = tr.resumoPadronizado || tr.statusAptidao || "Regular / Apto";
+                    const nextDocs = Object.assign({ custom: {} }, u.docs || {});
+                    nextDocs.custom = Object.assign({}, nextDocs.custom || {});
+                    if (key === "cnh") nextDocs.cnh = stdVal;
+                    else if (key === "rg") nextDocs.idDoc = stdVal;
+                    else if (key === "porte") nextDocs.porte = stdVal;
+                    else nextDocs.custom[updated[key].label || key] = stdVal;
+                    payload.docs = nextDocs;
+                  }
+                  const curIssued = Array.isArray(u.issuedDocs) ? u.issuedDocs.slice() : [];
+                  const seq = String(curIssued.length + 1).padStart(3, "0");
+                  const yr = new Date().getFullYear();
+                  const digDoc = {
+                    id: "dig-" + key + "-" + Date.now(),
+                    targetUid: uid,
+                    targetRg: off.rg || "",
+                    targetUnit: off.unit || "",
+                    targetEmail: u.email || "",
+                    kind: "documento_digital",
+                    sourceSubKey: key,
+                    type: "Documento Digital",
+                    number: `DOC-DIG Nº ${seq}/${yr} - ACADEPOL/PCESP`,
+                    title: `${updated[key].label || key} — Arquivo Digital`,
+                    result: (tr && tr.statusAptidao) || "APTO / HOMOLOGADO",
+                    notes: (tr && tr.resumoPadronizado) || "Documento conferido e homologado pela Diretoria de Ensino.",
+                    date: new Date().toLocaleDateString("pt-BR"),
+                    status: "rascunho",
+                    issuer: state.officer.name,
+                    officerName: uName,
+                    officerLine: u.officer ? `${off.name} (${off.badge} - ${off.unit})` : uName,
+                    transcription: tr
+                  };
+                  curIssued.push(digDoc);
+                  payload.issuedDocs = curIssued;
+                }
+                await db.collection("users").doc(uid).set(payload, { merge: true });
+                showToast(act === "Aprovado" ? "Aprovado! Rascunho do Documento Digital gerado para assinatura." : `Documento marcado como ${act}.`);
+              });
+            });
+            dirList.appendChild(dCard);
+          }
+
+          // 2. Matrículas & Alunos
+          if (uRole === "aluno" || u.assignedCourseId) {
+            enrollCount++;
+            const prog = (state.programs || []).find((p) => p.id === u.assignedCourseId);
+            const courseLabel = prog ? `${prog.code} — ${prog.title}` : (u.assignedCourseId || "Sem curso vinculado");
+            const eRow = document.createElement("div");
+            eRow.className = "p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs";
+            eRow.innerHTML = `
+              <div class="min-w-0 space-y-0.5">
+                <p class="font-bold text-white truncate">${escapeHtml(uName)} <span class="text-[11px] font-mono text-slate-400">(${escapeHtml(off.badge || "Aluno")})</span></p>
+                <p class="text-[11px] text-amber-300 font-semibold truncate">${escapeHtml(courseLabel)}</p>
+                <p class="text-[10px] font-mono text-slate-400 truncate">RG: ${escapeHtml(off.rg || "--")} • Unid: ${escapeHtml(off.unit || "--")} • ${escapeHtml(u.email || "--")}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono border ${released ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40" : "bg-amber-500/15 text-amber-300 border-amber-500/40"}">${released ? "Módulos Liberados" : "Aguardando Liberação"}</span>
+                <button type="button" class="btn-enr-toggle px-2.5 py-1 rounded-lg text-[11px] font-bold ${released ? "bg-slate-800 text-rose-300 hover:bg-slate-700" : "bg-emerald-600 text-white hover:bg-emerald-500"}">${released ? "Suspender" : "Liberar"}</button>
+              </div>
+            `;
+            eRow.querySelector(".btn-enr-toggle").addEventListener("click", () => {
+              db.collection("users").doc(uid).set({ enrollmentApproved: !released }, { merge: true });
+              showToast(!released ? `Matrícula liberada para ${uName}.` : `Acesso suspenso para ${uName}.`, !released ? "ok" : "warn");
+            });
+            enrollList.appendChild(eRow);
+          }
+
+          // 3. Laudos & Documentos Emitidos (vinculados ao perfil)
+          if (Array.isArray(u.issuedDocs) && u.issuedDocs.length > 0) {
+            u.issuedDocs.slice().reverse().forEach((docItem) => {
+              issuedCount++;
+              const isRevoked = docItem.status === "revogado";
+              const isDraft = docItem.status === "rascunho";
+              const rv = docItem.revocation || {};
+              const iRow = document.createElement("div");
+              iRow.className = `relative overflow-hidden p-3 rounded-xl bg-slate-950 border ${isRevoked ? "border-rose-500/60" : isDraft ? "border-amber-500/30" : "border-slate-800"} flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs`;
+              iRow.innerHTML = `
+                ${isRevoked ? `<div class="pointer-events-none select-none absolute -right-7 top-3 rotate-[30deg] bg-rose-600/90 text-white text-[9px] font-black tracking-widest px-8 py-0.5">REVOGADO</div>` : ""}
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${isRevoked ? "bg-rose-500/20 text-rose-300" : isDraft ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300"}">${isRevoked ? "REVOGADO" : isDraft ? "RASCUNHO" : "EXPEDIDO"}</span>
+                    <span class="font-bold text-white truncate">${escapeHtml(docItem.title)}</span>
+                  </div>
+                  <p class="text-[11px] font-mono text-slate-300 truncate"><i class="fa-solid fa-user-shield text-amber-400 mr-1"></i>${escapeHtml(uName)} (RG: ${escapeHtml(off.rg || docItem.targetRg || "--")} • ${escapeHtml(off.unit || docItem.targetUnit || "--")})</p>
+                  <p class="text-[10px] font-mono text-slate-400 truncate">${escapeHtml(docItem.number)} • ${escapeHtml(docItem.date)} • Resultado: ${escapeHtml(docItem.result || "--")}</p>
+                  ${isRevoked ? `<p class="text-[10px] text-rose-300"><strong>Base Legal:</strong> ${escapeHtml(rv.legalBasis || "--")} — ${escapeHtml(rv.justification || "--")} ${rv.sigilo ? '<span class="text-amber-300 font-bold">[SIGILO]</span>' : ""}</p>` : ""}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0 z-10">
+                  <button type="button" class="btn-dir-view-doc px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold">Visualizar</button>
+                  ${(!isRevoked && canRevoke) ? `<button type="button" class="btn-dir-revoke-doc px-2.5 py-1.5 rounded-lg bg-rose-900/70 hover:bg-rose-800 border border-rose-500/50 text-rose-200 text-[11px] font-bold"><i class="fa-solid fa-ban mr-1"></i>Revogar</button>` : ""}
+                  ${isAdm ? `<button type="button" class="btn-dir-del-doc px-2.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-semibold" title="Apagar documento (Somente ADM)"><i class="fa-solid fa-trash"></i></button>` : ""}
+                </div>
+              `;
+              iRow.querySelector(".btn-dir-view-doc").addEventListener("click", () => openIssuedDocModal(docItem));
+              const revBtn = iRow.querySelector(".btn-dir-revoke-doc");
+              if (revBtn) {
+                revBtn.addEventListener("click", () => openRevokeDocModal(uid, docItem));
+              }
+              const delDocBtn = iRow.querySelector(".btn-dir-del-doc");
+              if (delDocBtn) {
+                delDocBtn.addEventListener("click", async () => {
+                  if (delDocBtn.dataset.confirming !== "1") {
+                    delDocBtn.dataset.confirming = "1";
+                    delDocBtn.textContent = "Confirmar?";
+                    setTimeout(() => {
+                      if (delDocBtn && delDocBtn.isConnected) {
+                        delDocBtn.dataset.confirming = "0";
+                        delDocBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                      }
+                    }, 4000);
+                    return;
+                  }
+                  const remaining = (u.issuedDocs || []).filter((d) => d.id !== docItem.id);
+                  await db.collection("users").doc(uid).set({ issuedDocs: remaining }, { merge: true });
+                  showToast("Documento apagado permanentemente pelo Administrador.", "warn");
+                });
+              }
+              issuedList.appendChild(iRow);
+            });
+          }
+        });
+
+        document.getElementById("dir-count-docs").textContent = String(docsCount);
+        document.getElementById("dir-count-enrollments").textContent = String(enrollCount);
+        document.getElementById("dir-count-issued").textContent = String(issuedCount);
+
+        if (docsCount === 0) dirList.innerHTML = `<p class="text-xs text-slate-500">Nenhum envio documental encontrado${dirSearchQuery ? " para esta pesquisa" : ""}.</p>`;
+        if (enrollCount === 0) enrollList.innerHTML = `<p class="text-xs text-slate-500">Nenhuma matrícula encontrada${dirSearchQuery ? " para esta pesquisa" : ""}.</p>`;
+        if (issuedCount === 0) issuedList.innerHTML = `<p class="text-xs text-slate-500">Nenhum laudo ou documento emitido encontrado${dirSearchQuery ? " para esta pesquisa" : ""}.</p>`;
+      }
 
       function attachAdminListeners() {
         if (!db) return;
@@ -4362,122 +4870,6 @@
             }
             if (list) list.appendChild(row);
 
-            // Renderizar na fila da Diretoria de Ensino para análise documental e liberação
-            if (dirList && (uRole === "aluno" || Object.keys(u.submissions || {}).length > 0)) {
-              const subs = u.submissions || {};
-              const subKeys = Object.keys(subs);
-              const released = Boolean(u.enrollmentApproved);
-              const dCard = document.createElement("div");
-              dCard.className = "rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-3";
-              const subsHtml = subKeys.length === 0
-                ? `<p class="text-[11px] text-slate-500">Nenhum documento anexado pelo aluno ainda.</p>`
-                : subKeys.map((k) => {
-                    const s = subs[k];
-                    const st = s.status || "Em Análise";
-                    return `
-                      <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs space-y-2">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div class="min-w-0 space-y-0.5">
-                            <p class="font-semibold text-slate-200">${escapeHtml(s.label || k)}</p>
-                            <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(s.fileName || "Arquivo")} • <span class="${st === "Aprovado" ? "text-emerald-400" : st === "Reprovado" ? "text-rose-400" : "text-amber-400"}">${escapeHtml(st)}</span></p>
-                          </div>
-                          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                            ${s.dataUrl ? `<a href="${s.dataUrl}" target="_blank" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-blue-300">Ver Anexo</a>` : ""}
-                            ${s.dataUrl ? `<button type="button" data-sub-key="${escapeHtml(k)}" class="btn-sub-ai px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[11px] font-semibold"><i class="fa-solid fa-robot mr-1"></i>Transcrever c/ IA</button>` : ""}
-                            <button type="button" data-sub-key="${escapeHtml(k)}" data-action="Aprovado" class="btn-sub-decision px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold">Aprovar</button>
-                            <button type="button" data-sub-key="${escapeHtml(k)}" data-action="Reprovado" class="btn-sub-decision px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-semibold">Reprovar</button>
-                          </div>
-                        </div>
-                        ${s.transcription ? formatTranscriptionHtml(s.transcription) : ""}
-                      </div>
-                    `;
-                  }).join("");
-
-              dCard.innerHTML = `
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2">
-                  <div>
-                    <p class="text-sm font-bold text-white">${escapeHtml(uName)} <span class="text-xs font-mono text-slate-400">(${escapeHtml((u.officer && u.officer.badge) || "Aluno")})</span></p>
-                    <p class="text-[11px] font-mono ${released ? "text-emerald-400" : "text-amber-400"}">${released ? "Módulos Liberados" : "Aguardando Liberação da Diretoria"}</p>
-                  </div>
-                  <button type="button" class="btn-toggle-release px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${released ? "bg-rose-950/70 text-rose-300 border border-rose-800/60" : "bg-emerald-600 hover:bg-emerald-500 text-white"}">
-                    ${released ? "Bloquear Módulos" : "Aprovar e Liberar Acesso"}
-                  </button>
-                </div>
-                <div class="space-y-2">${subsHtml}</div>
-              `;
-
-              dCard.querySelector(".btn-toggle-release").addEventListener("click", () => {
-                db.collection("users").doc(uid).set({ enrollmentApproved: !released }, { merge: true });
-                showToast(!released ? `Acesso aos módulos liberado para ${uName}!` : `Módulos bloqueados para ${uName}.`, !released ? "ok" : "warn");
-              });
-              dCard.querySelectorAll(".btn-sub-ai").forEach((b) => {
-                b.addEventListener("click", async () => {
-                  const key = b.dataset.subKey;
-                  const subItem = subs[key];
-                  if (!subItem || !subItem.dataUrl) return;
-                  b.disabled = true;
-                  b.textContent = "Lendo...";
-                  const aiRes = await transcribeDocumentWithAI(key, subItem.label || key, subItem.dataUrl, uName);
-                  b.disabled = false;
-                  b.innerHTML = '<i class="fa-solid fa-robot mr-1"></i>Transcrever c/ IA';
-                  if (!aiRes.ok) {
-                    showToast(aiRes.error, "error");
-                    return;
-                  }
-                  const updated = Object.assign({}, subs);
-                  updated[key] = Object.assign({}, updated[key], { transcription: aiRes.data });
-                  await db.collection("users").doc(uid).set({ submissions: updated }, { merge: true });
-                  showToast("Documento transcrito e padronizado com sucesso!");
-                });
-              });
-              dCard.querySelectorAll(".btn-sub-decision").forEach((b) => {
-                b.addEventListener("click", async () => {
-                  const key = b.dataset.subKey;
-                  const act = b.dataset.action;
-                  const updated = Object.assign({}, subs);
-                  if (updated[key]) updated[key] = Object.assign({}, updated[key], { status: act });
-                  const payload = { submissions: updated };
-                  if (act === "Aprovado" && updated[key]) {
-                    const tr = updated[key].transcription || null;
-                    if (tr) {
-                      const stdVal = tr.resumoPadronizado || tr.statusAptidao || "Regular / Apto";
-                      const nextDocs = Object.assign({ custom: {} }, u.docs || {});
-                      nextDocs.custom = Object.assign({}, nextDocs.custom || {});
-                      if (key === "cnh") nextDocs.cnh = stdVal;
-                      else if (key === "rg") nextDocs.idDoc = stdVal;
-                      else if (key === "porte") nextDocs.porte = stdVal;
-                      else nextDocs.custom[updated[key].label || key] = stdVal;
-                      payload.docs = nextDocs;
-                    }
-                    const curIssued = Array.isArray(u.issuedDocs) ? u.issuedDocs.slice() : [];
-                    const seq = String(curIssued.length + 1).padStart(3, "0");
-                    const yr = new Date().getFullYear();
-                    const digDoc = {
-                      id: "dig-" + key + "-" + Date.now(),
-                      kind: "documento_digital",
-                      sourceSubKey: key,
-                      type: "Documento Digital",
-                      number: `DOC-DIG Nº ${seq}/${yr} - ACADEPOL/PCESP`,
-                      title: `${updated[key].label || key} — Arquivo Digital`,
-                      result: (tr && tr.statusAptidao) || "APTO / HOMOLOGADO",
-                      notes: (tr && tr.resumoPadronizado) || "Documento conferido e homologado pela Diretoria de Ensino.",
-                      date: new Date().toLocaleDateString("pt-BR"),
-                      status: "rascunho",
-                      issuer: state.officer.name,
-                      officerName: uName,
-                      officerLine: u.officer ? `${u.officer.name} (${u.officer.badge} - ${u.officer.unit})` : uName,
-                      transcription: tr
-                    };
-                    curIssued.push(digDoc);
-                    payload.issuedDocs = curIssued;
-                  }
-                  await db.collection("users").doc(uid).set(payload, { merge: true });
-                  showToast(act === "Aprovado" ? "Aprovado! Rascunho do Documento Digital gerado para assinatura." : `Documento marcado como ${act}.`);
-                });
-              });
-              dirList.appendChild(dCard);
-            }
-
             // Renderizar rascunhos pendentes de assinatura digital deste usuário
             if (draftsList && Array.isArray(u.issuedDocs)) {
               u.issuedDocs.forEach((docItem) => {
@@ -4529,7 +4921,9 @@
           if (emitSelect && prevEmitVal && cachedUsersMap[prevEmitVal]) {
             emitSelect.value = prevEmitVal;
           }
+          updateEmitTargetPreview();
           updateEmitDocNumberSuggestion();
+          renderDiretoriaWorkspace();
         }, () => {});
 
         unsubAdminLogs = db.collection("access_logs").orderBy("timestamp", "desc").limit(15).onSnapshot((snap) => {
