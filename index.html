@@ -849,6 +849,7 @@
       </div>
       <div class="p-5 overflow-y-auto space-y-4 scrollbar-thin">
         <input id="edit-u-uid" type="hidden" />
+        <input id="edit-u-auth-email" type="hidden" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Nome / Patente</label>
@@ -2091,7 +2092,21 @@
         btn.disabled = true;
         btn.textContent = "Autenticando...";
         try {
-          await auth.signInWithEmailAndPassword(email, pass);
+          try {
+            await auth.signInWithEmailAndPassword(email, pass);
+          } catch (firstErr) {
+            const c = (firstErr && firstErr.code) || "";
+            if (db && (c === "auth/user-not-found" || c === "auth/invalid-credential")) {
+              const aliasSnap = await db.collection("email_aliases").doc(email).get().catch(() => null);
+              if (aliasSnap && aliasSnap.exists && aliasSnap.data().authEmail) {
+                await auth.signInWithEmailAndPassword(aliasSnap.data().authEmail, pass);
+              } else {
+                throw firstErr;
+              }
+            } else {
+              throw firstErr;
+            }
+          }
         } catch (err) {
           const code = (err && err.code) || "";
           if (code === "auth/operation-not-allowed") {
@@ -2184,6 +2199,7 @@
 
       function openAdminEditModal(uid, uData) {
         document.getElementById("edit-u-uid").value = uid;
+        document.getElementById("edit-u-auth-email").value = uData.email || "";
         document.getElementById("edit-u-name").value = (uData.officer && uData.officer.name) || "";
         document.getElementById("edit-u-badge").value = (uData.officer && uData.officer.badge) || "";
         document.getElementById("edit-u-unit").value = (uData.officer && uData.officer.unit) || "";
@@ -2247,6 +2263,11 @@
 
         try {
           await db.collection("users").doc(uid).set(payload, { merge: true });
+          const authEmail = document.getElementById("edit-u-auth-email").value.trim().toLowerCase();
+          const rpEmail = payload.officer.email.toLowerCase();
+          if (rpEmail && authEmail && rpEmail !== authEmail) {
+            await db.collection("email_aliases").doc(rpEmail).set({ authEmail, uid }).catch(() => {});
+          }
           document.getElementById("modal-admin-edit-user").classList.add("hidden");
           showToast("Ficha cadastral e dados funcionais atualizados!");
         } catch (err) {
