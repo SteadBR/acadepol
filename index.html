@@ -503,14 +503,7 @@
           <h2 class="text-lg font-bold text-white">Minhas Habilitações &amp; Certificados</h2>
           <p class="text-xs text-slate-400">Emita e imprima certificados institucionais dos cursos concluídos com aprovação.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="btn-export-progress" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 flex items-center gap-1.5">
-            <i class="fa-solid fa-download"></i> Exportar JSON
-          </button>
-          <button id="btn-reset-progress" type="button" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-xs text-rose-300 border border-rose-800/60 flex items-center gap-1.5">
-            <i class="fa-solid fa-rotate-left"></i> Resetar Progresso
-          </button>
-        </div>
+
       </div>
 
       <div id="certificates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -773,8 +766,11 @@
       <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
         <span class="text-xs font-mono text-amber-400 font-semibold">Visualização Oficial • ACADEPOL/PCESP</span>
         <div class="flex items-center gap-2">
+          <button id="btn-download-cert-png" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-image"></i> Salvar em PNG
+          </button>
           <button id="btn-print-certificate" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5">
-            <i class="fa-solid fa-print"></i> Imprimir / Salvar PDF
+            <i class="fa-solid fa-print"></i> Imprimir / PDF
           </button>
           <button id="btn-close-cert-modal" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white">
             <i class="fa-solid fa-xmark"></i>
@@ -936,19 +932,7 @@
     </form>
   </div>
 
-  <!-- MODAL: CONFIRMAÇÃO DE RESET -->
-  <div id="modal-confirm-reset" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-rose-800/70 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
-      <h3 class="text-sm font-bold text-white flex items-center gap-2">
-        <i class="fa-solid fa-triangle-exclamation text-rose-400"></i> Confirmar Reset de Progresso
-      </h3>
-      <p class="text-xs text-slate-300">Todas as aulas concluídas, notas de simulados e habilitações locais serão apagadas. Deseja continuar?</p>
-      <div class="flex justify-end gap-2">
-        <button id="btn-cancel-reset" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Cancelar</button>
-        <button id="btn-confirm-reset" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">Sim, Resetar</button>
-      </div>
-    </div>
-  </div>
+
 
   <!-- TOAST -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
@@ -1659,13 +1643,154 @@
         });
       }
 
+      let activeCertData = null;
+
       function openCertificateModal(course, cert) {
-        document.getElementById("cert-officer-name").textContent = `${state.officer.name} (${state.officer.badge} - ${state.officer.unit})`;
-        document.getElementById("cert-course-title").textContent = `${course.code} — ${course.title}`;
+        const officerLine = `${state.officer.name} (${state.officer.badge} - ${state.officer.unit})`;
+        const courseLine = `${course.code} — ${course.title}`;
+        activeCertData = {
+          code: course.code,
+          officerLine,
+          officerName: state.officer.name,
+          courseLine,
+          score: `${cert.score}%`,
+          protocol: cert.protocol,
+          date: cert.date
+        };
+        document.getElementById("cert-officer-name").textContent = officerLine;
+        document.getElementById("cert-course-title").textContent = courseLine;
         document.getElementById("cert-score").textContent = `${cert.score}%`;
         document.getElementById("cert-protocol").textContent = cert.protocol;
         document.getElementById("cert-date").textContent = `Emitido em ${cert.date}`;
         document.getElementById("modal-certificate").classList.remove("hidden");
+      }
+
+      function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(" ");
+        let line = "";
+        let curY = y;
+        for (let n = 0; n < words.length; n++) {
+          const testLine = line + words[n] + " ";
+          if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, curY);
+            line = words[n] + " ";
+            curY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        if (line.trim()) ctx.fillText(line.trim(), x, curY);
+        return curY;
+      }
+
+      function downloadCertificatePng() {
+        if (!activeCertData) return;
+        const canvas = document.createElement("canvas");
+        canvas.width = 1600;
+        canvas.height = 1050;
+        const ctx = canvas.getContext("2d");
+
+        // Fundo branco institucional
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Moldura dupla
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(54, 54, canvas.width - 108, canvas.height - 108);
+
+        // Brasão simplificado no topo
+        ctx.save();
+        ctx.translate(800, 145);
+        ctx.beginPath();
+        ctx.moveTo(0, -52);
+        ctx.lineTo(44, -36);
+        ctx.lineTo(44, 2);
+        ctx.quadraticCurveTo(44, 34, 0, 52);
+        ctx.quadraticCurveTo(-44, 34, -44, 2);
+        ctx.lineTo(-44, -36);
+        ctx.closePath();
+        ctx.fillStyle = "#0f172a";
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -2, 16, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Cabeçalho
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#64748b";
+        ctx.font = "600 20px monospace";
+        ctx.fillText("SECRETARIA DA SEGURANÇA PÚBLICA • ESTADO DE SÃO PAULO", 800, 240);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 40px sans-serif";
+        ctx.fillText("POLÍCIA CIVIL DO ESTADO DE SÃO PAULO", 800, 292);
+
+        ctx.fillStyle = "#b45309";
+        ctx.font = "700 24px sans-serif";
+        ctx.fillText("ACADEMIA DE POLÍCIA — ACADEPOL", 800, 332);
+
+        // Linha divisória
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(160, 368);
+        ctx.lineTo(1440, 368);
+        ctx.stroke();
+
+        // Título Certificado
+        ctx.fillStyle = "#475569";
+        ctx.font = "700 22px sans-serif";
+        ctx.fillText("CERTIFICADO DE CAPACITAÇÃO INSTITUCIONAL", 800, 435);
+
+        // Corpo do texto
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "400 28px sans-serif";
+        const bodyText = `Certificamos que ${activeCertData.officerLine} concluiu com aproveitamento o curso de capacitação ${activeCertData.courseLine}, cumprindo os requisitos do Manual de Diretrizes da PCESP com nota final de ${activeCertData.score}.`;
+        wrapCanvasText(ctx, bodyText, 800, 520, 1200, 48);
+
+        // Rodapé
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.moveTo(140, 820);
+        ctx.lineTo(1460, 820);
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 22px monospace";
+        ctx.fillText(activeCertData.protocol, 140, 880);
+        ctx.fillStyle = "#475569";
+        ctx.font = "400 20px sans-serif";
+        ctx.fillText(`Emitido em ${activeCertData.date}`, 140, 916);
+
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "#475569";
+        ctx.beginPath();
+        ctx.moveTo(1080, 875);
+        ctx.lineTo(1440, 875);
+        ctx.stroke();
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 22px sans-serif";
+        ctx.fillText("Coordenação ACADEPOL", 1260, 908);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "400 17px sans-serif";
+        ctx.fillText("Documento Validado Eletronicamente", 1260, 936);
+
+        const safeName = (`Certificado_${activeCertData.code}_${activeCertData.officerName}`)
+          .replace(/[\/:*?"<>|\s]+/g, "_");
+        const link = document.createElement("a");
+        link.download = `${safeName}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("Certificado salvo em PNG!");
       }
 
       function renderInstructorPanel() {
@@ -1833,6 +1958,7 @@
       document.getElementById("btn-close-cert-modal").addEventListener("click", () => {
         document.getElementById("modal-certificate").classList.add("hidden");
       });
+      document.getElementById("btn-download-cert-png").addEventListener("click", downloadCertificatePng);
       document.getElementById("btn-print-certificate").addEventListener("click", () => {
         window.print();
       });
@@ -1867,31 +1993,7 @@
         showToast("Identificação funcional atualizada.");
       });
 
-      // Exportar & Resetar
-      document.getElementById("btn-export-progress").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "acadepol_pcesp_progresso.json";
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("Progresso exportado em JSON.");
-      });
-      document.getElementById("btn-reset-progress").addEventListener("click", () => {
-        document.getElementById("modal-confirm-reset").classList.remove("hidden");
-      });
-      document.getElementById("btn-cancel-reset").addEventListener("click", () => {
-        document.getElementById("modal-confirm-reset").classList.add("hidden");
-      });
-      document.getElementById("btn-confirm-reset").addEventListener("click", () => {
-        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        state = loadState();
-        document.getElementById("modal-confirm-reset").classList.add("hidden");
-        setRole(state.role);
-        setActiveTab("overview");
-        showToast("Progresso local reiniciado.", "warn");
-      });
+
 
       // Formulários do Instrutor
       document.getElementById("form-new-course").addEventListener("submit", (e) => {
