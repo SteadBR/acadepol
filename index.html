@@ -863,8 +863,8 @@
             <input id="edit-u-unit" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">E-mail (Referência)</label>
-            <input id="edit-u-email" type="text" readonly class="w-full px-3 py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-xs text-slate-400 font-mono" />
+            <label class="block text-xs text-slate-400 mb-1">E-mail Institucional (RP)</label>
+            <input id="edit-u-email" type="email" placeholder="agente@pcesp.gov.br" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white font-mono" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Permissão no Sistema</label>
@@ -1847,7 +1847,7 @@
         document.getElementById("ficha-name").textContent = state.officer.name || "--";
         document.getElementById("ficha-badge").textContent = state.officer.badge || "--";
         document.getElementById("ficha-unit").textContent = state.officer.unit || "--";
-        document.getElementById("ficha-email").textContent = (currentUser && currentUser.email) || state.officer.email || "--";
+        document.getElementById("ficha-email").textContent = state.officer.email || (currentUser && currentUser.email) || "--";
 
         const docs = state.docs || {};
         const coreDocs = [
@@ -2187,7 +2187,7 @@
         document.getElementById("edit-u-name").value = (uData.officer && uData.officer.name) || "";
         document.getElementById("edit-u-badge").value = (uData.officer && uData.officer.badge) || "";
         document.getElementById("edit-u-unit").value = (uData.officer && uData.officer.unit) || "";
-        document.getElementById("edit-u-email").value = uData.email || "";
+        document.getElementById("edit-u-email").value = (uData.officer && uData.officer.email) || uData.email || "";
         document.getElementById("edit-u-role").value = uData.role || "aluno";
         document.getElementById("edit-u-status").value = uData.status || "aprovado";
 
