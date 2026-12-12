@@ -112,6 +112,11 @@
           <button id="btn-login-submit" type="submit" class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors flex items-center justify-center gap-2">
             <i class="fa-solid fa-right-to-bracket"></i> Acessar Plataforma
           </button>
+          <div class="text-right">
+            <button id="btn-forgot-password" type="button" class="text-[11px] text-slate-400 hover:text-amber-400 transition-colors">
+              Esqueci minha senha
+            </button>
+          </div>
         </form>
 
         <!-- Form Cadastro -->
@@ -1050,12 +1055,12 @@
         return "Investigação & IPL";
       }
 
-      function setActiveTab(tab) {
+      function setActiveTab(tab, silent) {
         if (tab === "instructor" && state.role !== "instrutor") {
           tab = "overview";
         }
         state.activeTab = tab;
-        saveState();
+        if (!silent) saveState();
 
         document.querySelectorAll(".view-section").forEach((sec) => {
           sec.classList.toggle("hidden", sec.id !== `view-${tab}`);
@@ -1073,9 +1078,9 @@
         renderAll();
       }
 
-      function setRole(role) {
+      function setRole(role, silent) {
         state.role = role;
-        saveState();
+        if (!silent) saveState();
         const isInst = role === "instrutor";
         document.getElementById("nav-tab-instructor").classList.toggle("hidden", !isInst);
         document.getElementById("nav-tab-instructor-mobile").classList.toggle("hidden", !isInst);
@@ -1088,11 +1093,13 @@
         document.getElementById("overview-role-pill").textContent = isInst ? "Modo Instrutor • ACADEPOL" : "Modo Aluno";
 
         if (!isInst && state.activeTab === "instructor") {
-          setActiveTab("overview");
+          setActiveTab("overview", silent);
         } else {
           renderAll();
         }
-        showToast(isInst ? "Perfil alterado para Instrutor ACADEPOL." : "Perfil alterado para Aluno.");
+        if (!silent) {
+          showToast(isInst ? "Perfil alterado para Instrutor ACADEPOL." : "Perfil alterado para Aluno.");
+        }
       }
 
       function renderHeader() {
@@ -1681,6 +1688,25 @@
         document.getElementById("auth-tab-login").className = "py-2 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors";
       });
 
+      document.getElementById("btn-forgot-password").addEventListener("click", async () => {
+        clearAuthError();
+        const email = document.getElementById("login-email").value.trim().toLowerCase();
+        if (!email) {
+          showAuthError("Digite seu e-mail acima para receber o link de redefinição de senha.");
+          return;
+        }
+        if (!auth) {
+          showAuthError("Serviço Firebase indisponível.");
+          return;
+        }
+        try {
+          await auth.sendPasswordResetEmail(email);
+          showToast("E-mail de redefinição enviado para " + email);
+        } catch (err) {
+          showAuthError("Não foi possível enviar o e-mail (" + ((err && err.code) || "erro") + ").");
+        }
+      });
+
       document.getElementById("form-login").addEventListener("submit", async (e) => {
         e.preventDefault();
         clearAuthError();
@@ -1694,6 +1720,9 @@
           showAuthError("Acesso restrito ao domínio institucional @pcesp.gov.br.");
           return;
         }
+        const btn = document.getElementById("btn-login-submit");
+        btn.disabled = true;
+        btn.textContent = "Autenticando...";
         try {
           await auth.signInWithEmailAndPassword(email, pass);
         } catch (err) {
@@ -1707,6 +1736,9 @@
           } else {
             showAuthError("Erro no login (" + (code || err.message || "desconhecido") + ").");
           }
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Acessar Plataforma';
         }
       });
 
@@ -1943,8 +1975,8 @@
 
             const canManage = state.accountRole === "admin" || state.accountRole === "instrutor";
             document.getElementById("role-switcher-box").classList.toggle("hidden", !canManage);
-            setRole(canManage ? (state.role || "instrutor") : "aluno");
-            setActiveTab(state.activeTab || "overview");
+            setRole(canManage ? (state.role || "instrutor") : "aluno", true);
+            setActiveTab(state.activeTab || "overview", true);
 
             if (canManage) {
               attachAdminListeners();
@@ -1962,11 +1994,23 @@
                 }
               }).catch(() => {});
             }
+          }, (err) => {
+            if (isMaster) {
+              document.getElementById("auth-screen").classList.add("hidden");
+              document.getElementById("status-screen").classList.add("hidden");
+              state.accountRole = "admin";
+              document.getElementById("role-switcher-box").classList.remove("hidden");
+              setRole(state.role || "instrutor", true);
+              setActiveTab(state.activeTab || "overview", true);
+              showToast("Firestore sem permissão: verifique as Regras no Console Firebase.", "warn");
+            } else {
+              showAuthError("Erro de permissão no Firestore (" + ((err && err.code) || "permission-denied") + ").");
+            }
           });
         });
       } else {
-        setRole(state.role);
-        setActiveTab(state.activeTab || "overview");
+        setRole(state.role, true);
+        setActiveTab(state.activeTab || "overview", true);
       }
     })();
   </script>
