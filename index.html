@@ -834,6 +834,11 @@
             <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shrink-0">Adicionar</button>
           </form>
           <div id="admin-doc-types-list" class="flex flex-wrap gap-2 pt-1"></div>
+          <div class="pt-3 border-t border-slate-800 space-y-2">
+            <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Documentos Exigidos no Ingresso do Aluno</h4>
+            <p class="text-[11px] text-slate-400">Marque apenas os documentos que serão solicitados ao aluno na tela inicial.</p>
+            <div id="admin-required-docs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
         </div>
       </div>
 
@@ -1181,28 +1186,39 @@
       const STORAGE_KEY = "acadepol_pcesp_state_v1";
 
       const MANUAL_ARTICLES = [
-        { title: "I", titleName: "Das Disposições Preliminares", art: "Art. 1º", text: "Institui o Manual de Diretrizes da Polícia Civil, estabelecendo procedimentos, diretrizes e condutas a serem seguidos pelos agentes no exercício das funções e fora delas." },
-        { title: "I", titleName: "Das Disposições Preliminares", art: "Art. 2º", text: "Aplica-se a todos os investidos na função de policiais civis, independentemente de cargo ou função, bem como às unidades e delegacias integrantes da instituição." },
-        { title: "I", titleName: "Das Disposições Preliminares", art: "Art. 3º", text: "É obrigatório que todos os policiais civis tenham plena ciência do Manual, não sendo admitida a alegação de desconhecimento como justificativa para descumprimento." },
-        { title: "II", titleName: "Da Apresentação Pessoal", art: "Art. 4º", text: "É proibida a utilização de cabelos tingidos com cores extravagantes (azul, vermelho, verde, etc.). Permitidas exclusivamente tonalidades naturais (ruivo, loiro, grisalho)." },
-        { title: "II", titleName: "Da Apresentação Pessoal", art: "Art. 5º", text: "Não há restrição quanto ao comprimento dos cabelos ou da barba, desde que compatíveis com a postura profissional. Proibidos estilos exagerados como moicanos e dreadlocks (§ 1º)." },
-        { title: "II", titleName: "Da Apresentação Pessoal", art: "Art. 6º", text: "É permitido o uso de tatuagens, exceto aquelas localizadas na cabeça, no rosto e no pescoço. As demais não precisam ser ocultadas." },
-        { title: "III", titleName: "Da Uniformização e Identificação", art: "Art. 7º–9º", text: "Todo policial deve estar identificado e uniformizado (unidade de lotação ou uniforme geral PCESP), salvo operações descaracterizadas. Obrigatório uso do distintivo (adesivo 206 ou atualizado)." },
-        { title: "III", titleName: "Da Uniformização e Identificação", art: "Art. 10º", text: "Proibido o uso de máscaras em serviço, exceto unidades investigativas (DEIC, DENARC, DHPP) em diligências ou operações de alto risco, sempre com autorização prévia do Delegado de Polícia ou Investigador-Chefe." },
-        { title: "IV", titleName: "Dos Procedimentos Operacionais", art: "Art. 11º", text: "Veículos descaracterizados são restritos a operações e diligências planejadas vinculadas a interesse investigativo (definido pelo Delegado ou Investigador-Chefe), vedado uso individual ou em ocorrências de baixo teor criminal." },
-        { title: "IV", titleName: "Dos Procedimentos Operacionais", art: "Art. 12º", text: "Apoio a outras instituições deve ser fundamentado: mediante solicitação na frequência 197 ou sistema F10 (após análise do mapa e verificação de efetivo da PM, GCM e PRF)." },
-        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 13º–15º", text: "Rifles de assalto: em operações especiais (GARRA, GER, SAT, GOE, CERCO) apenas comandante e 3º homem; em convencionais (DECAP, DEIC) apenas Delegado ou Investigador-Chefe em chefia. Motorista e 5º homem portam apenas pistola. 3º e 4º homem podem usar submetralhadora ou escopeta." },
-        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 16º", text: "Limites máximos de munição: Fuzil (250), Pistola (150), Submetralhadora (250) e Escopeta (100)." },
-        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 17º–19º", text: "Autorizados: Glock (todos), APC 40 (todos), IA2 (conforme Art. 13º); Benelli M4, ARAD e ParaFAL exclusivos para GARRA, GER, SAT, GOE e CERCO. Proibidos: APX, ARX, SCAR-H e SCAR-L. Silenciador restrito a operações especiais." },
-        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 20º", text: "Fora do horário de serviço, o policial civil poderá portar exclusivamente uma pistola Glock, com o limite máximo de 50 munições." },
-        { title: "VI", titleName: "Das Ausências e dos Afastamentos", art: "Art. 21º–23º", text: "Limite de ausência: até 45 dias com justificativa (acima disso vai para a reserva) e até 7 dias sem justificativa (acima disso gera exoneração, com retorno mínimo após 30 dias como Agente Policial 3ª Classe)." },
-        { title: "VII", titleName: "Dos Requisitos e da Capacitação Profissional", art: "Art. 24º–26º", text: "Obrigatória CNH categoria B ou superior válida. Capacitação em armamentos segue ordem obrigatória: OP I (Revólver) → OP II (Espingarda) → OP III (Pistola) → TAT I (Submetralhadora/Escopeta Tática) → TAT II (Rifles de Assalto)." },
-        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Cap. 17 (Corporações)", text: "Ingresso via processo seletivo IC e aprovação da Staff. Atuação legal, abordagem motivada, uso proporcional da força e garantia dos direitos do preso (advogado e ligação). Proibido usar viatura, arma ou equipamento da corporação fora de serviço. Corrupção apenas como RP construído autorizado pela Staff e jamais envolvendo itens." },
-        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Cap. 17 (Patrulha & Pinote)", text: "Proibido uso de submetralhadora e fuzil no P1 (motorista) de veículos e em motos. Revista em personagem feminina somente por policial feminina. Em pinote: se furar pneu, capotar ou acabar gasolina da viatura, proibido retornar. Unidade de motos (2–3 motos): se uma cair, toda a unidade dá QTA; máximo 1 unidade de motos por pinote. Após morrer, proibido voltar até o fim da ação." },
-        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Cap. 16 & 17 (Ações)", text: "A polícia é reativa: proibido chegar atirando; objetivo é render e só atirar se bandido mirar no policial. Com refém (sempre player, nunca NPC/comparsa), a negociação é obrigatória. Permitido uso de drone para reconhecimento; proibido capacetes em ações fechadas. Policiais feridos são resgatados por outros policiais; gravar e manter clipe por 3 dias." },
-        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Cap. 18 (Tabela de Roubos)", text: "Lojinha/Ammu-Nation (Pequena, 80m, 8 min): 2–3 bandidos, máx. 3–4 policiais na zona (mín. 6 em serviço), sem helicóptero, até 1 refém, apenas Pistola. Fleeca (150m, 15 min): 6–8 bandidos, máx. 8–10 policiais (mín. 15), heli liberado. Joalheria (150m, 15 min): 6 bandidos, máx. 8 policiais (mín. 15), até 3 reféns, Submetralhadora ou Fuzil. Banco de Santos (180m, 25 min): 8 bandidos, máx. 10 policiais (mín. 15). Banco Central (200m, 25 min): 10 bandidos, máx. 12 policiais (mín. 18), até 4 reféns, Fuzil." },
-        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Cap. 10 (Jurídico)", text: "A Polícia Civil não pode se recusar a colaborar com advogados nem privar o detento de defesa, sob pena de investigação pela Corregedoria. Na presença de advogado, o réu tem direito à redução de pena e multa em até 30%. Proibida qualquer corrupção no Jurídico." },
-        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Caps. 13 & 15 (Trânsito & Rua)", text: "Direção realista obrigatória: após colisão forte, o veículo precisa de mecânico e não pode seguir fuga normalmente; proibido guardar veículo durante ação/perseguição. Polícia pode patrulhar comunidades abertamente; proibido loot de policiais. Em resgate durante pinote, permitidos disparos não letais no pneu. Respeitar Amor à Vida (não reagir com 2 armas na cabeça) e proibição de Cop Baiting." }
+        { title: "I", titleName: "Das Disposições Preliminares", art: "Art. 1º", text: "Fica instituído o Manual de Diretrizes da Polícia Civil, tendo por objetivo estabelecer os procedimentos, diretrizes e condutas a serem seguidos pelos agentes da Polícia Civil no exercício de suas funções e fora delas, visando garantir a eficiência, transparência e lisura dos procedimentos adotados." },
+        { title: "I", titleName: "Das Disposições Preliminares", art: "Art. 2º", text: "Este Manual se aplica a todos aqueles investidos na função de policiais civis, independentemente de cargo ou função, bem como às unidades e delegacias integrantes da instituição." },
+        { title: "I", titleName: "Das Disposições Preliminares", art: "Art. 3º", text: "É obrigatório que todos os policiais civis tenham plena ciência do presente Manual, não sendo admitida a alegação de desconhecimento como justificativa para o descumprimento das regras e procedimentos nele previstos." },
+        { title: "II", titleName: "Da Apresentação Pessoal", art: "Art. 4º", text: "É proibida a utilização de cabelos tingidos com cores extravagantes, tais como azul, vermelho, verde, entre outras. Serão permitidas exclusivamente colorações que correspondam a tonalidades naturais, como ruivo, loiro e grisalho." },
+        { title: "II", titleName: "Da Apresentação Pessoal", art: "Art. 5º", text: "Não haverá restrição quanto ao comprimento dos cabelos ou da barba. Entretanto, ambos deverão ser compatíveis com a postura e a apresentação profissional exigidas de um policial civil.\n• § 1º. Não serão admitidos cortes, penteados ou estilos considerados exagerados ou incompatíveis com a apresentação institucional, incluindo, mas não se limitando a, moicanos e dreadlocks." },
+        { title: "II", titleName: "Da Apresentação Pessoal", art: "Art. 6º", text: "É permitido o uso de tatuagens, exceto aquelas localizadas na cabeça, no rosto e no pescoço. As tatuagens presentes nas demais partes do corpo não precisam ser ocultadas, mesmo quando estiverem visíveis devido ao modelo de uniforme utilizado." },
+        { title: "III", titleName: "Da Uniformização e Identificação", art: "Art. 7º", text: "Todo policial deverá estar devidamente identificado e uniformizado durante o exercício do serviço, exceto quando estiver participando de operações descaracterizadas." },
+        { title: "III", titleName: "Da Uniformização e Identificação", art: "Art. 8º", text: "O policial poderá utilizar o uniforme correspondente à sua unidade de lotação ou, alternativamente, o uniforme geral da Polícia Civil do Estado de São Paulo (PCESP)." },
+        { title: "III", titleName: "Da Uniformização e Identificação", art: "Art. 9º", text: "É obrigatório o uso do distintivo de identificação no uniforme, por meio do adesivo 206 ou de outro item correspondente aos modelos atualizados de distintivos da Polícia Civil do Estado de São Paulo." },
+        { title: "III", titleName: "Da Uniformização e Identificação", art: "Art. 10º", text: "É proibido o uso de máscaras durante o serviço, exceto nas unidades investigativas, como DEIC, DENARC, DHPP, entre outras, durante a realização de diligências.\n• § 1º. O uso de máscaras também será permitido em operações de alto risco, especialmente quando houver possibilidade de comprometimento da identificação do policial em razão de outras ocorrências ou circunstâncias relacionadas à operação.\n• § 2º. Em qualquer hipótese, o uso de máscaras deverá ser previamente autorizado pela autoridade competente, sendo esta o Delegado de Polícia ou o Investigador-Chefe responsável." },
+        { title: "IV", titleName: "Dos Procedimentos Operacionais", art: "Art. 11º", text: "O uso de veículos descaracterizados deverá ser restrito à realização de operações e diligências previamente planejadas, não sendo permitido seu uso individual ou para atendimento de ocorrências de baixo teor criminal.\n• § 1º. A utilização do veículo deverá estar vinculada ao interesse investigativo de determinado procedimento, sendo sua necessidade normalmente definida ou reconhecida pelo Delegado de Polícia ou Investigador-Chefe responsável pela condução do inquérito." },
+        { title: "IV", titleName: "Dos Procedimentos Operacionais", art: "Art. 12º", text: "O apoio às demais instituições policiais deverá ocorrer de maneira objetiva e fundamentada, não sendo permitido o deslocamento de unidades exclusivamente para compor efetivo ou participar de perseguições policiais sem justificativa operacional.\n• § 1º. O apoio poderá ocorrer nas seguintes situações:\n  I — Mediante solicitação de outra instituição policial por meio da frequência 197;\n  II — Mediante solicitação de apoio pelo sistema \"F10\", ocasião em que o comandante da unidade deverá analisar o mapa e verificar a distribuição das unidades da Polícia Militar, Guarda Municipal e Polícia Rodoviária Federal.\n• § 2º. Na hipótese prevista no inciso II, caso seja constatado que grande parte do efetivo das instituições mencionadas esteja fora de patrulhamento, a unidade poderá realizar o deslocamento para analisar a situação da perseguição e, caso identificada a necessidade, prestar o devido apoio operacional." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 13º", text: "O uso de rifles de assalto será restrito às funções e unidades expressamente autorizadas, observando-se os seguintes critérios:\n• I — Nas unidades de operações especiais (GARRA, GER, SAT, GOE e CERCO), o uso será permitido exclusivamente ao comandante da equipe e ao terceiro homem;\n• II — Nas unidades convencionais, como DECAP e DEIC, o uso será permitido exclusivamente ao Delegado de Polícia ou Investigador-Chefe que exerça função de chefia na unidade." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 14º", text: "O motorista da equipe e quinto homem, independentemente da unidade em que estiver lotado, deverá portar exclusivamente pistola, sendo vedado o uso de qualquer outro armamento durante o exercício dessa função." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 15º", text: "O terceiro e o quarto homem da equipe poderão utilizar submetralhadora ou escopeta, observadas as restrições específicas de porte estabelecidas neste regulamento e as autorizações correspondentes à unidade de lotação." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 16º", text: "Ficam estabelecidos os seguintes limites de munição para cada categoria de armamento:\n• I — Fuzil: 250 munições;\n• II — Pistola: 150 munições;\n• III — Submetralhadora: 250 munições;\n• IV — Escopeta: 100 munições." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 17º", text: "Os armamentos autorizados para utilização pelos policiais civis são exclusivamente os seguintes:\n• I — Pistola: Glock (permitida para qualquer agente e unidade).\n• II — Escopeta: Benelli M4 (permitida exclusivamente às unidades de operações especiais: GARRA, GER, SAT, GOE e CERCO).\n• III — Submetralhadora: APC 40 (permitida para qualquer agente e unidade).\n• IV — Rifle de assalto: IA2 (autorizado para qualquer agente e unidade, respeitadas as restrições de porte e função previstas no Art. 13º); ARAD e ParaFAL (permitidos exclusivamente às unidades de operações especiais: GARRA, GER, SAT, GOE e CERCO)." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 18º", text: "Fica expressamente proibida a utilização dos seguintes armamentos por qualquer policial civil ou unidade:\n• I — APX;\n• II — ARX;\n• III — SCAR-H;\n• IV — SCAR-L." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 19º", text: "Os acessórios de armamento poderão ser utilizados por qualquer policial civil, independentemente da unidade de lotação, exceto o silenciador, cujo uso será restrito às unidades de operações especiais (GARRA, GER, SAT, GOE e CERCO)." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 20º", text: "Fora do horário de serviço, o policial civil poderá portar exclusivamente uma pistola Glock, com o limite de 50 munições, não sendo permitido o porte de outros armamentos ou quantidades superiores de munição." },
+        { title: "VI", titleName: "Das Ausências e dos Afastamentos", art: "Art. 21º", text: "O policial civil poderá permanecer ausente de suas atividades por até 45 (quarenta e cinco) dias, desde que apresente uma justificativa plausível. Na ausência de justificativa, o limite máximo permitido será de 7 (sete) dias." },
+        { title: "VI", titleName: "Das Ausências e dos Afastamentos", art: "Art. 22º", text: "Quando houver justificativa plausível, caso a ausência ultrapasse o período de 45 (quarenta e cinco) dias, o policial civil será alocado à reserva, podendo retornar à instituição mantendo sua graduação anterior, desde que não ocupe cargo de chefia." },
+        { title: "VI", titleName: "Das Ausências e dos Afastamentos", art: "Art. 23º", text: "Na ausência de justificativa plausível, caso o policial ultrapasse o limite de 7 (sete) dias de ausência, será exonerado da instituição.\n• § 1º. O policial exonerado somente poderá retornar após o período mínimo de 30 (trinta) dias, por meio de novo edital de recrutamento ou transferência externa.\n• § 2º. Em caso de retorno, o policial será reintegrado à instituição na graduação de Agente Policial (3ª Classe), independentemente de sua graduação anterior." },
+        { title: "VII", titleName: "Dos Requisitos e da Capacitação Profissional", art: "Art. 24º", text: "É obrigatório que todo policial civil possua Carteira Nacional de Habilitação (CNH) na categoria B ou superior, devidamente válida e ativa." },
+        { title: "VII", titleName: "Dos Requisitos e da Capacitação Profissional", art: "Art. 25º", text: "A utilização de cada categoria de armamento estará condicionada à conclusão do respectivo curso de capacitação, conforme os seguintes critérios:\n• I — OP I: habilitação para utilização de revólver;\n• II — OP II: habilitação para utilização de espingarda;\n• III — OP III: habilitação para utilização de pistola;\n• IV — TAT I: habilitação para utilização de submetralhadora e escopeta tática;\n• V — TAT II: habilitação para utilização de rifles de assalto." },
+        { title: "VII", titleName: "Dos Requisitos e da Capacitação Profissional", art: "Art. 26º", text: "Para realizar os cursos de capacitação, o policial civil deverá possuir aprovação nos cursos que constituem os pré-requisitos da formação pretendida, respeitando a seguinte ordem:\n• I — OP I deverá ser concluído antes de OP II;\n• II — OP II deverá ser concluído antes de OP III;\n• III — Para realizar TAT I, será obrigatório possuir aprovação nos cursos OP I, OP II e OP III;\n• IV — Para realizar TAT II, será obrigatório possuir aprovação em todos os cursos anteriores, incluindo TAT I.\n• § 1º. Não será permitido realizar cursos de níveis posteriores sem a conclusão e aprovação nos respectivos cursos anteriores;\n• § 2º. A autorização para utilização dos armamentos estará diretamente vinculada à formação e à aprovação do policial civil nos cursos correspondentes." },
+        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Cap. 17 — Corporações (4 Regras)", text: "1. Ingresso apenas por processo seletivo in-character (IC) e aprovação da Staff; membros seguem o regulamento interno de cada corporação.\n2. O policial deve agir dentro da lei da cidade: abordagem com motivo, uso de força proporcional e respeito aos direitos do preso (advogado e ligação).\n3. Corrupção é permitida apenas como RP construído e com autorização da Staff; é totalmente proibido RP de corrupção envolvendo itens.\n4. Proibido usar viatura, arma ou equipamento da corporação fora de serviço." },
+        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Cap. 17 — Conduta e Patrulha (6 Regras)", text: "1. É totalmente proibido utilizar submetralhadoras e fuzil no P1 (motorista) dos veículos e nas motos.\n2. Após morrer, é proibido voltar ao local até o final da ação.\n3. É proibido policial do sexo masculino realizar revista em personagem do sexo feminino, devendo a revista ser conduzida por uma policial feminina.\n4. Perseguição (pinote) — viaturas: se o pneu da viatura furar, a viatura capotar ou acabar a gasolina durante um pinote, é proibido voltar ao pinote.\n5. Perseguição (pinote) — motos (QTA): uma unidade de motos é formada por 2 ou 3 motos; se uma cair durante o pinote, toda a unidade deve dar QTA (sair do pinote).\n6. Limite de motos: é proibido mais de uma unidade de motos no mesmo pinote." },
+        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Cap. 17 — Polícia nas Ações (6 Regras)", text: "1. Respeitar o limite máximo de policiais dentro da zona quente.\n2. Postura reativa: a polícia é reativa — proibido chegar atirando; o objetivo é render.\n3. Regra de disparo: só atirar se um bandido mirar no policial.\n4. Reféns: com refém, a negociação é obrigatória (fuga, recuo, tempo de vantagem).\n5. Reconhecimento: pode usar drone para verificar o local.\n6. Resgate de feridos: feridos do ilegal vão para SAMU, bombeiro ou hospital; policiais feridos são resgatados por outros policiais." },
+        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Cap. 16 — Regras de Ação", text: "• Não há limite de viaturas; o que conta é o número de policiais dentro da zona quente.\n• O ilegal pode atirar ao ver, dentro da zona quente, viatura com sirene ligada ou policiais a pé; mirar em policial libera o policial para atirar.\n• Proibido o uso de capacetes em ações fechadas. Loot é permitido somente para envolvidos (vedado loot de policiais).\n• Não existe refém NPC — refém é sempre player e não pode ser comparsa nem da mesma facção; em caso de falha no controle do refém, a polícia pode neutralizar os bandidos.\n• Todos do ilegal são presos com pena reduzida por ser ação; recomenda-se gravar e manter o clipe por 3 dias.\n• Controle da cidade: ações pequenas máx. 6/dia (intervalo 60 min); ações grandes máx. 2/dia (1x cada local); dia vira às 6h e nenhuma ação nos 30 min após restart." },
+        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Cap. 18 — Tabela de Roubos", text: "• Lojinha / Ammu-Nation (Pequena): 2 ou 3 bandidos | Máx. 3 (c/2) ou 4 (c/3) policiais na zona | Mín. 6 em serviço | Zona quente 80m | Cofre 8 min | Helicóptero proibido | Até 1 refém (só player) | Armamento: Pistola (ambas as partes).\n• Fleeca (Grande): 6, 7 ou 8 bandidos | Máx. 8 (c/6), 9 (c/7) ou 10 (c/8) policiais | Mín. 15 em serviço | Zona quente 150m | Cofre 15 min | Helicóptero permitido | Refém só player.\n• Joalheria (Grande): 6 bandidos | Máx. 8 policiais | Mín. 15 em serviço | Zona quente 150m | Cofre 15 min | Helicóptero permitido | Até 3 reféns (só player) | Armamento: Submetralhadora ou fuzil.\n• Banco de Santos (Grande): 8 bandidos | Máx. 10 policiais | Mín. 15 em serviço | Zona quente 180m | Cofre 25 min | Helicóptero permitido | Refém só player.\n• Banco Central (Grande): 10 bandidos | Máx. 12 policiais | Mín. 18 em serviço | Zona quente 200m | Cofre 25 min | Helicóptero permitido | Até 4 reféns (só player) | Armamento: Fuzil." },
+        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Cap. 10 — Jurídico", text: "• A Polícia Civil não pode se recusar a colaborar com os advogados nem privar o detento de um advogado, sob pena de investigação pela Corregedoria.\n• Na presença de um advogado, o réu tem o direito de reduzir a pena e a multa em até 30%.\n• Processos podem ser abertos mediante provas e testemunhas; é proibido todo tipo de corrupção ou envolvimento ilegal dentro do Jurídico." },
+        { title: "VIII", titleName: "Livro de Regras — Cidade Paulista RP", art: "Caps. 13 & 15 — Trânsito, Comunidades e Sequestro", text: "• Cap. 13 (Veículos e Direção): direção realista obrigatória; após colisão forte, o personagem fica ferido/atordoado e o veículo precisa de mecânico (proibido seguir fuga normalmente); fuga de moto em shopping, metrô ou áreas internas é proibida; proibido guardar veículo durante ação/perseguição.\n• Cap. 15 (Comunidades e Rua): polícia pode patrulhar comunidades abertamente; proibido loot de policiais; em resgate durante pinote, a polícia pode realizar disparos não letais no pneu do veículo.\n• Cap. 15 (Sequestros): duração máxima de 40 minutos; proibido sequestrar policial em serviço sem motivo construído.\n• Caps. 02, 05 e 08: proibido roubar viaturas/servidores em serviço caracterizados; proibido usar roupas que imitem uniforme policial; respeitar Amor à Vida (não reagir com 2 policiais apontando para a cabeça); proibido Cop Baiting; entrega de iFood não justifica fuga de abordagem." }
       ];
 
       const DEFAULT_COURSES = [
@@ -1363,6 +1379,7 @@
           aiWorkerUrl: "https://acadepol.leovitorjipa.workers.dev",
           aiAutoTranscribe: true,
           customDocTypes: ["Curso de Direção Tática", "Exame Psicotécnico"],
+          requiredOnboardingDocs: { cnh: true, rg: true, exame_medico: true },
           courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
           quizzes: JSON.parse(JSON.stringify(DEFAULT_QUIZZES)),
           completedLessons: [],
@@ -1875,7 +1892,7 @@
               <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">${escapeHtml(a.art)}</span>
               <span class="text-xs font-semibold text-slate-300">Título ${escapeHtml(a.title)} — ${escapeHtml(a.titleName)}</span>
             </div>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(a.text)}</p>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(a.text)}</p>
           `;
           listEl.appendChild(card);
         });
@@ -2371,16 +2388,28 @@
         `;
       }
 
-      function getOnboardingItems() {
+      function getAllOnboardingCatalog() {
         const base = [
-          { key: "cnh", label: "CNH (Categoria B+ Ativa — Art. 24º)", desc: "Anexe foto ou arquivo legível da sua Carteira Nacional de Habilitação." },
-          { key: "rg", label: "RG / Documento de Identificação", desc: "Anexe documento oficial de identificação com foto." },
-          { key: "exame_medico", label: "Exame Médico & Psicotécnico", desc: "Anexe o atestado de aptidão física e psicológica para ingresso." }
+          { key: "cnh", label: "CNH (Categoria B+ Ativa — Art. 24º)", desc: "Anexe foto ou arquivo legível da sua Carteira Nacional de Habilitação.", defaultReq: true },
+          { key: "rg", label: "RG / Documento de Identificação", desc: "Anexe documento oficial de identificação com foto.", defaultReq: true },
+          { key: "exame_medico", label: "Exame Médico & Psicotécnico", desc: "Anexe o atestado de aptidão física e psicológica para ingresso.", defaultReq: true }
         ];
         (state.customDocTypes || []).forEach((t) => {
-          base.push({ key: "custom_" + t, label: t, desc: "Documento/exame complementar exigido pela Administração ACADEPOL." });
+          base.push({ key: "custom_" + t, label: t, desc: "Documento/exame complementar exigido pela Administração ACADEPOL.", defaultReq: false });
         });
         return base;
+      }
+
+      function isOnboardingDocRequired(item) {
+        const map = state.requiredOnboardingDocs;
+        if (map && typeof map === "object" && Object.prototype.hasOwnProperty.call(map, item.key)) {
+          return Boolean(map[item.key]);
+        }
+        return Boolean(item.defaultReq);
+      }
+
+      function getOnboardingItems() {
+        return getAllOnboardingCatalog().filter((item) => isOnboardingDocRequired(item));
       }
 
       function renderOnboarding() {
@@ -2576,6 +2605,36 @@
           });
           list.appendChild(pill);
         });
+
+        const reqList = document.getElementById("admin-required-docs-list");
+        if (reqList) {
+          reqList.innerHTML = "";
+          getAllOnboardingCatalog().forEach((item) => {
+            const checked = isOnboardingDocRequired(item);
+            const lbl = document.createElement("label");
+            lbl.className = "flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 cursor-pointer hover:border-amber-500/40";
+            lbl.innerHTML = `
+              <span class="truncate">${escapeHtml(item.label)}</span>
+              <input type="checkbox" ${checked ? "checked" : ""} class="chk-req-onb accent-amber-500 shrink-0" />
+            `;
+            lbl.querySelector(".chk-req-onb").addEventListener("change", (ev) => {
+              if (!state.requiredOnboardingDocs || typeof state.requiredOnboardingDocs !== "object") {
+                state.requiredOnboardingDocs = { cnh: true, rg: true, exame_medico: true };
+              }
+              state.requiredOnboardingDocs[item.key] = ev.target.checked;
+              if (db && state.accountRole === "admin") {
+                db.collection("acadepol_config").doc("doc_types").set({
+                  types: state.customDocTypes,
+                  requiredMap: state.requiredOnboardingDocs
+                }, { merge: true }).catch(() => {});
+              }
+              saveState();
+              renderOnboarding();
+              showToast(ev.target.checked ? `"${item.label}" agora é exigido no ingresso.` : `"${item.label}" desabilitado do ingresso.`);
+            });
+            reqList.appendChild(lbl);
+          });
+        }
       }
 
       function renderAll() {
@@ -3491,8 +3550,12 @@
                 }
               }).catch(() => {});
               db.collection("acadepol_config").doc("doc_types").get().then((dSnap) => {
-                if (dSnap.exists && Array.isArray(dSnap.data().types)) {
-                  state.customDocTypes = dSnap.data().types;
+                if (dSnap.exists) {
+                  const dd = dSnap.data();
+                  if (Array.isArray(dd.types)) state.customDocTypes = dd.types;
+                  if (dd.requiredMap && typeof dd.requiredMap === "object") {
+                    state.requiredOnboardingDocs = dd.requiredMap;
+                  }
                   renderAll();
                 }
               }).catch(() => {});
