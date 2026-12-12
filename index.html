@@ -92,11 +92,6 @@
       </div>
 
       <div class="p-6 space-y-5">
-        <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
-          <button id="auth-tab-login" type="button" class="py-2 rounded-md text-xs font-bold bg-amber-500 text-slate-950 transition-colors">Entrar</button>
-          <button id="auth-tab-register" type="button" class="py-2 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors">Solicitar Acesso</button>
-        </div>
-
         <div id="auth-error-box" class="hidden rounded-lg bg-rose-950/60 border border-rose-500/50 p-3 text-xs text-rose-200"></div>
 
         <!-- Form Login -->
@@ -119,37 +114,8 @@
           </div>
         </form>
 
-        <!-- Form Cadastro -->
-        <form id="form-register" class="hidden space-y-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Nome Completo / Patente</label>
-            <input id="reg-name" type="text" required placeholder="Ex: Ag. Victor Schmutz" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Classe / Cargo</label>
-              <input id="reg-badge" type="text" required placeholder="Ex: 3ª Classe" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Unidade</label>
-              <input id="reg-unit" type="text" required placeholder="Ex: DEIC / GARRA" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">E-mail</label>
-            <input id="reg-email" type="email" required placeholder="agente@pcesp.gov.br" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Senha (mín. 6 caracteres)</label>
-            <input id="reg-password" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
-          </div>
-          <button id="btn-register-submit" type="submit" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2">
-            <i class="fa-solid fa-user-plus"></i> Enviar Solicitação de Acesso
-          </button>
-        </form>
-
         <p class="text-[11px] text-center text-slate-500 font-mono">
-          Acesso exclusivo para e-mails @pcesp.gov.br • Aprovação ACADEPOL.
+          Acesso restrito a policiais cadastrados pela Administração (@pcesp.gov.br).
         </p>
       </div>
     </div>
@@ -248,8 +214,14 @@
         <button data-tab="certificates" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap">
           <i class="fa-solid fa-award"></i> Habilitações &amp; Certificados
         </button>
-        <button data-tab="instructor" id="nav-tab-instructor" class="nav-tab hidden px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap text-amber-400">
-          <i class="fa-solid fa-sliders"></i> Gestão ACADEPOL
+        <button data-tab="ficha" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap">
+          <i class="fa-solid fa-id-card-clip"></i> Ficha Cadastral
+        </button>
+        <button data-tab="instructor" id="nav-tab-instructor" class="nav-tab hidden px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap text-blue-400">
+          <i class="fa-solid fa-chalkboard-user"></i> Painel do Instrutor
+        </button>
+        <button data-tab="admin" id="nav-tab-admin" class="nav-tab hidden px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap text-amber-400">
+          <i class="fa-solid fa-user-shield"></i> Painel Administrativo
         </button>
       </nav>
     </div>
@@ -271,8 +243,14 @@
       <button data-tab="certificates" class="nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2.5">
         <i class="fa-solid fa-award w-4"></i> Habilitações &amp; Certificados
       </button>
-      <button data-tab="instructor" id="nav-tab-instructor-mobile" class="nav-tab-mobile hidden w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2.5 text-amber-400">
-        <i class="fa-solid fa-sliders w-4"></i> Gestão ACADEPOL
+      <button data-tab="ficha" class="nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2.5">
+        <i class="fa-solid fa-id-card-clip w-4"></i> Ficha Cadastral
+      </button>
+      <button data-tab="instructor" id="nav-tab-instructor-mobile" class="nav-tab-mobile hidden w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2.5 text-blue-400">
+        <i class="fa-solid fa-chalkboard-user w-4"></i> Painel do Instrutor
+      </button>
+      <button data-tab="admin" id="nav-tab-admin-mobile" class="nav-tab-mobile hidden w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2.5 text-amber-400">
+        <i class="fa-solid fa-user-shield w-4"></i> Painel Administrativo
       </button>
     </div>
   </header>
@@ -538,14 +516,52 @@
       <div id="certificates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- ABA: GESTÃO ACADEPOL (INSTRUTOR) -->
+    <!-- ABA: FICHA CADASTRAL DO ALUNO (SOMENTE LEITURA PARA NÃO-ADMINS) -->
+    <section id="view-ficha" class="view-section hidden space-y-6">
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-id-card-clip text-amber-400"></i> Ficha Cadastral &amp; Situação Documental
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Dados funcionais e registros documentais mantidos exclusivamente pela Administração ACADEPOL.</p>
+        </div>
+        <span class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-400">
+          <i class="fa-solid fa-lock mr-1 text-amber-400"></i> Edição restrita ao Administrador
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Dados Funcionais -->
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Identificação Funcional</h3>
+          <div class="space-y-2.5 text-xs">
+            <div><span class="text-slate-500 block">Nome / Patente</span><strong id="ficha-name" class="text-white text-sm">--</strong></div>
+            <div><span class="text-slate-500 block">Cargo / Classe</span><strong id="ficha-badge" class="text-amber-400 font-mono">--</strong></div>
+            <div><span class="text-slate-500 block">Divisão / Unidade</span><strong id="ficha-unit" class="text-slate-200">--</strong></div>
+            <div><span class="text-slate-500 block">E-mail Funcional</span><strong id="ficha-email" class="text-slate-300 font-mono">--</strong></div>
+          </div>
+        </div>
+
+        <!-- Documentação Obrigatória -->
+        <div class="lg:col-span-2 rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+          <h3 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Situação Documental</h3>
+          <div id="ficha-docs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div class="pt-2 border-t border-slate-800 space-y-2">
+            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Outras Habilitações &amp; Registros</h4>
+            <div id="ficha-custom-docs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA: PAINEL DO INSTRUTOR (CONTEÚDOS, PROVAS & HOMOLOGAÇÃO PEDAGÓGICA) -->
     <section id="view-instructor" class="view-section hidden space-y-6">
-      <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 flex items-center justify-between gap-3">
+      <div class="rounded-xl bg-blue-500/10 border border-blue-500/30 p-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <i class="fa-solid fa-shield-halved text-amber-400 text-xl"></i>
+          <i class="fa-solid fa-chalkboard-user text-blue-400 text-xl"></i>
           <div>
-            <h2 class="text-sm font-bold text-amber-300">Painel de Coordenação ACADEPOL (Modo Instrutor)</h2>
-            <p class="text-xs text-slate-300">Crie novos módulos de instrução, adicione questões ao banco de simulados ou libere habilitações diretamente.</p>
+            <h2 class="text-sm font-bold text-blue-300">Painel do Instrutor — Conteúdos, Provas &amp; Simulados</h2>
+            <p class="text-xs text-slate-300">Crie novos módulos de ensino, adicione questões às avaliações e homologue conclusões de cursos.</p>
           </div>
         </div>
       </div>
@@ -626,14 +642,84 @@
         </div>
       </div>
 
-      <!-- Administração de Contas & Segurança (Master Admin / Firestore) -->
+    </section>
+
+    <!-- ABA: PAINEL ADMINISTRATIVO (EXCLUSIVO ADMINISTRADORES) -->
+    <section id="view-admin" class="view-section hidden space-y-6">
+      <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 flex items-center gap-3">
+        <i class="fa-solid fa-user-shield text-amber-400 text-xl"></i>
+        <div>
+          <h2 class="text-sm font-bold text-amber-300">Painel Administrativo — Gestão de Efetivo, Documentação &amp; Segurança</h2>
+          <p class="text-xs text-slate-300">Cadastre e-mails de policiais, edite cargos/divisões, gerencie fichas documentais e audite acessos.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Cadastrar Novo Policial -->
+        <form id="form-admin-create-user" class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-amber-400"></i> Cadastrar Novo Policial (E-mail Institucional)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Nome / Patente</label>
+              <input id="adm-new-name" type="text" required placeholder="Ex: Inv. Carlos Silva" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Cargo / Classe</label>
+              <input id="adm-new-badge" type="text" required placeholder="Ex: 2ª Classe" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Divisão / Unidade</label>
+              <input id="adm-new-unit" type="text" required placeholder="Ex: DEIC / GARRA" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Permissão Inicial</label>
+              <select id="adm-new-role" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500">
+                <option value="aluno">Aluno</option>
+                <option value="instrutor">Instrutor</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">E-mail (@pcesp.gov.br)</label>
+              <input id="adm-new-email" type="email" required placeholder="policial@pcesp.gov.br" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Senha Provisória (mín. 6)</label>
+              <input id="adm-new-pass" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+          <button id="btn-adm-create-user" type="submit" class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors">
+            Cadastrar Policial no Sistema
+          </button>
+        </form>
+
+        <!-- Criar Tipos de Documentos / Outras Habilitações -->
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-folder-plus text-blue-400"></i> Criar Documentos / Outras Habilitações
+          </h3>
+          <p class="text-xs text-slate-400">Adicione campos extras para compor a Ficha Cadastral dos alunos (ex.: Direção Tática, Psicotécnico, Porte de Fuzil).</p>
+          <form id="form-add-doc-type" class="flex gap-2">
+            <input id="new-doc-type-name" type="text" required placeholder="Nome da habilitação ou documento..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shrink-0">Adicionar</button>
+          </form>
+          <div id="admin-doc-types-list" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Lista de Policiais + Logs -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
           <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-users-gear text-amber-400"></i> Controle de Contas &amp; Aprovações
+            <i class="fa-solid fa-users-gear text-amber-400"></i> Efetivo Cadastrado (Editar Ficha &amp; Permissões)
           </h3>
-          <p class="text-xs text-slate-400">Aprove novos cadastros, promova a Instrutor ou bloqueie acessos em tempo real.</p>
-          <div id="admin-users-list" class="space-y-2 max-h-72 overflow-y-auto scrollbar-thin pr-1">
+          <div id="admin-users-list" class="space-y-2 max-h-80 overflow-y-auto scrollbar-thin pr-1">
             <p class="text-xs text-slate-500">Carregando usuários do Firestore...</p>
           </div>
         </div>
@@ -642,8 +728,7 @@
           <h3 class="text-sm font-bold text-white flex items-center gap-2">
             <i class="fa-solid fa-shield-virus text-rose-400"></i> Logs de Acesso &amp; Alertas de Segurança
           </h3>
-          <p class="text-xs text-slate-400">Últimos logins registrados e divergências geográficas detectadas.</p>
-          <div id="admin-logs-list" class="space-y-2 max-h-72 overflow-y-auto scrollbar-thin pr-1">
+          <div id="admin-logs-list" class="space-y-2 max-h-80 overflow-y-auto scrollbar-thin pr-1">
             <p class="text-xs text-slate-500">Carregando registros de acesso...</p>
           </div>
         </div>
@@ -752,6 +837,100 @@
       <div class="flex justify-end gap-2 pt-2">
         <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
           Salvar Identificação
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: ADMIN EDITAR POLICIAL & FICHA DOCUMENTAL -->
+  <div id="modal-admin-edit-user" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-admin-edit-user" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-pen text-amber-400"></i> Editar Policial &amp; Ficha Documental
+        </h3>
+        <button id="btn-close-admin-edit" type="button" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 scrollbar-thin">
+        <input id="edit-u-uid" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nome / Patente</label>
+            <input id="edit-u-name" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Cargo / Classe</label>
+            <input id="edit-u-badge" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Divisão / Unidade</label>
+            <input id="edit-u-unit" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">E-mail (Referência)</label>
+            <input id="edit-u-email" type="text" readonly class="w-full px-3 py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-xs text-slate-400 font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Permissão no Sistema</label>
+            <select id="edit-u-role" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+              <option value="aluno">Aluno</option>
+              <option value="instrutor">Instrutor</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Status da Conta</label>
+            <select id="edit-u-status" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+              <option value="aprovado">Aprovado / Ativo</option>
+              <option value="pendente">Pendente</option>
+              <option value="bloqueado">Bloqueado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 space-y-3">
+          <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Situação Documental do Aluno</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Porte de Arma</label>
+              <select id="edit-doc-porte" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="Regular / Ativo">Regular / Ativo</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Suspenso">Suspenso</option>
+                <option value="Não Possui">Não Possui</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">CNH (Art. 24º)</label>
+              <select id="edit-doc-cnh" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="Cat. B+ Válida">Cat. B+ Válida</option>
+                <option value="Vencida">Vencida</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Não Possui">Não Possui</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Documento de Identificação (RG/CPF)</label>
+              <select id="edit-doc-id" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="Verificado">Verificado</option>
+                <option value="Pendente">Pendente</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Funcional / Distintivo 206</label>
+              <select id="edit-doc-funcional" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                <option value="Emitida / Regular">Emitida / Regular</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Recolhida">Recolhida</option>
+              </select>
+            </div>
+          </div>
+          <div id="edit-custom-docs-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-800 flex justify-end gap-2">
+        <button type="submit" class="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
+          Salvar Alterações da Ficha
         </button>
       </div>
     </form>
@@ -973,7 +1152,16 @@
         const fallback = {
           role: "aluno",
           activeTab: "overview",
-          officer: { name: "Ag. Victor Schmutz", badge: "3ª Classe", unit: "DEIC / PCESP" },
+          accountRole: "aluno",
+          officer: { name: "Ag. PCESP", badge: "3ª Classe", unit: "PCESP", email: "" },
+          docs: {
+            porte: "Regular / Ativo",
+            cnh: "Cat. B+ Válida",
+            idDoc: "Verificado",
+            funcional: "Emitida / Regular",
+            custom: {}
+          },
+          customDocTypes: ["Curso de Direção Tática", "Exame Psicotécnico"],
           courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
           quizzes: JSON.parse(JSON.stringify(DEFAULT_QUIZZES)),
           completedLessons: [],
@@ -1059,6 +1247,9 @@
         if (tab === "instructor" && state.role !== "instrutor") {
           tab = "overview";
         }
+        if (tab === "admin" && state.accountRole !== "admin") {
+          tab = "overview";
+        }
         state.activeTab = tab;
         if (!silent) saveState();
 
@@ -1082,8 +1273,11 @@
         state.role = role;
         if (!silent) saveState();
         const isInst = role === "instrutor";
+        const isAdm = state.accountRole === "admin";
         document.getElementById("nav-tab-instructor").classList.toggle("hidden", !isInst);
         document.getElementById("nav-tab-instructor-mobile").classList.toggle("hidden", !isInst);
+        document.getElementById("nav-tab-admin").classList.toggle("hidden", !isAdm);
+        document.getElementById("nav-tab-admin-mobile").classList.toggle("hidden", !isAdm);
 
         const btnAluno = document.getElementById("btn-role-aluno");
         const btnInst = document.getElementById("btn-role-instrutor");
@@ -1513,6 +1707,79 @@
         });
       }
 
+      function getDocStatusBadgeClass(val) {
+        const v = (val || "").toLowerCase();
+        if (v.includes("regular") || v.includes("válida") || v.includes("verificado") || v.includes("apto")) {
+          return "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
+        }
+        if (v.includes("suspenso") || v.includes("vencida") || v.includes("recolhida") || v.includes("vencido")) {
+          return "bg-rose-500/15 text-rose-400 border-rose-500/30";
+        }
+        return "bg-amber-500/15 text-amber-400 border-amber-500/30";
+      }
+
+      function renderFicha() {
+        document.getElementById("ficha-name").textContent = state.officer.name || "--";
+        document.getElementById("ficha-badge").textContent = state.officer.badge || "--";
+        document.getElementById("ficha-unit").textContent = state.officer.unit || "--";
+        document.getElementById("ficha-email").textContent = (currentUser && currentUser.email) || state.officer.email || "--";
+
+        const docs = state.docs || {};
+        const coreDocs = [
+          { label: "Porte de Arma", val: docs.porte || "Pendente", icon: "fa-gun" },
+          { label: "CNH (Art. 24º)", val: docs.cnh || "Pendente", icon: "fa-id-card" },
+          { label: "Documento de Identificação", val: docs.idDoc || "Pendente", icon: "fa-address-card" },
+          { label: "Funcional / Distintivo 206", val: docs.funcional || "Pendente", icon: "fa-shield-halved" }
+        ];
+        const docsGrid = document.getElementById("ficha-docs-grid");
+        docsGrid.innerHTML = coreDocs.map((d) => `
+          <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs text-slate-300">
+              <i class="fa-solid ${d.icon} text-amber-400"></i>
+              <span>${escapeHtml(d.label)}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono border ${getDocStatusBadgeClass(d.val)}">${escapeHtml(d.val)}</span>
+          </div>
+        `).join("");
+
+        const customGrid = document.getElementById("ficha-custom-docs-grid");
+        const types = state.customDocTypes || [];
+        if (types.length === 0) {
+          customGrid.innerHTML = `<p class="text-xs text-slate-500 col-span-full">Nenhuma habilitação adicional cadastrada pela Administração.</p>`;
+        } else {
+          customGrid.innerHTML = types.map((t) => {
+            const val = (docs.custom && docs.custom[t]) || "Pendente";
+            return `
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                <span class="text-slate-300">${escapeHtml(t)}</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono border ${getDocStatusBadgeClass(val)}">${escapeHtml(val)}</span>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      function renderDocTypesAdmin() {
+        const list = document.getElementById("admin-doc-types-list");
+        if (!list) return;
+        list.innerHTML = "";
+        (state.customDocTypes || []).forEach((t, idx) => {
+          const pill = document.createElement("span");
+          pill.className = "inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200";
+          pill.innerHTML = `<span>${escapeHtml(t)}</span><button type="button" class="btn-del-doctype text-rose-400 hover:text-rose-300"><i class="fa-solid fa-xmark"></i></button>`;
+          pill.querySelector(".btn-del-doctype").addEventListener("click", () => {
+            state.customDocTypes.splice(idx, 1);
+            if (db && state.accountRole === "admin") {
+              db.collection("acadepol_config").doc("doc_types").set({ types: state.customDocTypes }, { merge: true }).catch(() => {});
+            }
+            renderDocTypesAdmin();
+            renderFicha();
+            showToast("Tipo de documento removido.", "warn");
+          });
+          list.appendChild(pill);
+        });
+      }
+
       function renderAll() {
         renderHeader();
         renderOverview();
@@ -1520,7 +1787,9 @@
         renderQuizzes();
         renderManual();
         renderCertificates();
+        renderFicha();
         renderInstructorPanel();
+        renderDocTypesAdmin();
       }
 
       // Eventos de Navegação e Perfil
@@ -1568,8 +1837,13 @@
         window.print();
       });
 
-      // Modal Perfil
+      // Modal Perfil (Edição exclusiva para Administradores; alunos vão para Ficha Cadastral)
       document.getElementById("btn-profile-modal").addEventListener("click", () => {
+        if (state.accountRole !== "admin") {
+          setActiveTab("ficha");
+          showToast("Somente Administradores podem alterar dados funcionais.", "warn");
+          return;
+        }
         document.getElementById("input-officer-name").value = state.officer.name;
         document.getElementById("input-officer-badge").value = state.officer.badge;
         document.getElementById("input-officer-unit").value = state.officer.unit;
@@ -1580,6 +1854,10 @@
       });
       document.getElementById("form-profile").addEventListener("submit", (e) => {
         e.preventDefault();
+        if (state.accountRole !== "admin") {
+          showToast("Ação restrita a Administradores.", "error");
+          return;
+        }
         state.officer.name = document.getElementById("input-officer-name").value.trim() || "Ag. PCESP";
         state.officer.badge = document.getElementById("input-officer-badge").value.trim() || "3ª Classe";
         state.officer.unit = document.getElementById("input-officer-unit").value.trim() || "PCESP";
@@ -1673,20 +1951,7 @@
         document.getElementById("auth-error-box").classList.add("hidden");
       }
 
-      document.getElementById("auth-tab-login").addEventListener("click", () => {
-        clearAuthError();
-        document.getElementById("form-login").classList.remove("hidden");
-        document.getElementById("form-register").classList.add("hidden");
-        document.getElementById("auth-tab-login").className = "py-2 rounded-md text-xs font-bold bg-amber-500 text-slate-950 transition-colors";
-        document.getElementById("auth-tab-register").className = "py-2 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors";
-      });
-      document.getElementById("auth-tab-register").addEventListener("click", () => {
-        clearAuthError();
-        document.getElementById("form-login").classList.add("hidden");
-        document.getElementById("form-register").classList.remove("hidden");
-        document.getElementById("auth-tab-register").className = "py-2 rounded-md text-xs font-bold bg-amber-500 text-slate-950 transition-colors";
-        document.getElementById("auth-tab-login").className = "py-2 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors";
-      });
+
 
       document.getElementById("btn-forgot-password").addEventListener("click", async () => {
         clearAuthError();
@@ -1742,51 +2007,152 @@
         }
       });
 
-      document.getElementById("form-register").addEventListener("submit", async (e) => {
+      // Admin: Cadastrar Novo Policial usando instância secundária do Firebase Auth
+      document.getElementById("form-admin-create-user").addEventListener("submit", async (e) => {
         e.preventDefault();
-        clearAuthError();
-        if (!auth || !db) {
-          showAuthError("Serviço Firebase indisponível neste ambiente.");
-          return;
-        }
-        const name = document.getElementById("reg-name").value.trim();
-        const badge = document.getElementById("reg-badge").value.trim();
-        const unit = document.getElementById("reg-unit").value.trim();
-        const email = document.getElementById("reg-email").value.trim().toLowerCase();
-        const pass = document.getElementById("reg-password").value;
-        if (!isAllowedInstitutionalEmail(email)) {
-          showAuthError("Cadastro permitido apenas com e-mail institucional @pcesp.gov.br.");
-          return;
-        }
-        const isMaster = email === MASTER_ADMIN_EMAIL.toLowerCase();
+        if (state.accountRole !== "admin" || !db) return;
+        const name = document.getElementById("adm-new-name").value.trim();
+        const badge = document.getElementById("adm-new-badge").value.trim();
+        const unit = document.getElementById("adm-new-unit").value.trim();
+        const role = document.getElementById("adm-new-role").value;
+        const email = document.getElementById("adm-new-email").value.trim().toLowerCase();
+        const pass = document.getElementById("adm-new-pass").value;
 
+        if (!isAllowedInstitutionalEmail(email)) {
+          showToast("Use um e-mail institucional @pcesp.gov.br.", "error");
+          return;
+        }
+        const btn = document.getElementById("btn-adm-create-user");
+        btn.disabled = true;
+        btn.textContent = "Cadastrando...";
         try {
-          const cred = await auth.createUserWithEmailAndPassword(email, pass);
+          let secApp = firebase.apps.find((a) => a.name === "adminWorker");
+          if (!secApp) secApp = firebase.initializeApp(firebaseConfig, "adminWorker");
+          const secAuth = secApp.auth();
+          const cred = await secAuth.createUserWithEmailAndPassword(email, pass);
           await db.collection("users").doc(cred.user.uid).set({
             email,
-            officer: { name, badge, unit },
-            role: isMaster ? "admin" : "aluno",
-            status: isMaster ? "aprovado" : "pendente",
+            officer: { name, badge, unit, email },
+            role,
+            status: "aprovado",
+            docs: {
+              porte: "Pendente",
+              cnh: "Cat. B+ Válida",
+              idDoc: "Verificado",
+              funcional: "Emitida / Regular",
+              custom: {}
+            },
             completedLessons: [],
             passedCourses: {},
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
-          showToast(isMaster ? "Conta Master Admin criada!" : "Solicitação enviada! Aguarde aprovação.");
+          await secAuth.signOut();
+          e.target.reset();
+          showToast(`Policial ${name} cadastrado com sucesso!`);
         } catch (err) {
-          const code = (err && err.code) || "";
-          if (code === "auth/operation-not-allowed") {
-            showAuthError("Cadastro por E-mail/Senha não está ativado no Firebase (Authentication → Sign-in method).");
-          } else if (code === "auth/email-already-in-use") {
-            showAuthError("Este e-mail já está cadastrado. Use a aba 'Entrar'.");
-          } else if (code === "permission-denied" || (err.message && err.message.includes("permissions"))) {
-            showAuthError("Conta criada no Auth, mas o Firestore bloqueou a gravação (verifique as Regras do Firestore).");
-          } else {
-            showAuthError("Erro ao cadastrar (" + (code || err.message || "verifique os dados") + ").");
-          }
+          showToast("Erro ao cadastrar: " + ((err && err.code) || (err && err.message) || "verifique os dados"), "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Cadastrar Policial no Sistema";
         }
       });
 
-      function doLogout() {
+      // Admin: Adicionar tipo de documento / outra habilitação
+      document.getElementById("form-add-doc-type").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (state.accountRole !== "admin") return;
+        const val = document.getElementById("new-doc-type-name").value.trim();
+        if (!val) return;
+        if (!state.customDocTypes.includes(val)) {
+          state.customDocTypes.push(val);
+          if (db) {
+            db.collection("acadepol_config").doc("doc_types").set({ types: state.customDocTypes }, { merge: true }).catch(() => {});
+          }
+          renderDocTypesAdmin();
+          renderFicha();
+          showToast(`Habilitação "${val}" adicionada.`);
+        }
+        e.target.reset();
+      });
+
+      // Modal Admin Editar Policial & Ficha Documental
+      document.getElementById("btn-close-admin-edit").addEventListener("click", () => {
+        document.getElementById("modal-admin-edit-user").classList.add("hidden");
+      });
+
+      function openAdminEditModal(uid, uData) {
+        document.getElementById("edit-u-uid").value = uid;
+        document.getElementById("edit-u-name").value = (uData.officer && uData.officer.name) || "";
+        document.getElementById("edit-u-badge").value = (uData.officer && uData.officer.badge) || "";
+        document.getElementById("edit-u-unit").value = (uData.officer && uData.officer.unit) || "";
+        document.getElementById("edit-u-email").value = uData.email || "";
+        document.getElementById("edit-u-role").value = uData.role || "aluno";
+        document.getElementById("edit-u-status").value = uData.status || "aprovado";
+
+        const docs = uData.docs || {};
+        document.getElementById("edit-doc-porte").value = docs.porte || "Pendente";
+        document.getElementById("edit-doc-cnh").value = docs.cnh || "Cat. B+ Válida";
+        document.getElementById("edit-doc-id").value = docs.idDoc || "Verificado";
+        document.getElementById("edit-doc-funcional").value = docs.funcional || "Emitida / Regular";
+
+        const customCont = document.getElementById("edit-custom-docs-container");
+        customCont.innerHTML = "";
+        (state.customDocTypes || []).forEach((t) => {
+          const curVal = (docs.custom && docs.custom[t]) || "Pendente";
+          const div = document.createElement("div");
+          div.innerHTML = `
+            <label class="block text-xs text-slate-400 mb-1">${escapeHtml(t)}</label>
+            <select data-custom-doc="${escapeHtml(t)}" class="edit-custom-doc-select w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+              <option value="Apto / Regular" ${curVal === "Apto / Regular" ? "selected" : ""}>Apto / Regular</option>
+              <option value="Pendente" ${curVal === "Pendente" ? "selected" : ""}>Pendente</option>
+              <option value="Vencido" ${curVal === "Vencido" ? "selected" : ""}>Vencido</option>
+              <option value="Não Possui" ${curVal === "Não Possui" ? "selected" : ""}>Não Possui</option>
+            </select>
+          `;
+          customCont.appendChild(div);
+        });
+
+        document.getElementById("modal-admin-edit-user").classList.remove("hidden");
+      }
+
+      document.getElementById("form-admin-edit-user").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (state.accountRole !== "admin" || !db) return;
+        const uid = document.getElementById("edit-u-uid").value;
+        const custom = {};
+        document.querySelectorAll(".edit-custom-doc-select").forEach((sel) => {
+          custom[sel.dataset.customDoc] = sel.value;
+        });
+
+        const payload = {
+          officer: {
+            name: document.getElementById("edit-u-name").value.trim(),
+            badge: document.getElementById("edit-u-badge").value.trim(),
+            unit: document.getElementById("edit-u-unit").value.trim(),
+            email: document.getElementById("edit-u-email").value.trim()
+          },
+          role: document.getElementById("edit-u-role").value,
+          status: document.getElementById("edit-u-status").value,
+          docs: {
+            porte: document.getElementById("edit-doc-porte").value,
+            cnh: document.getElementById("edit-doc-cnh").value,
+            idDoc: document.getElementById("edit-doc-id").value,
+            funcional: document.getElementById("edit-doc-funcional").value,
+            custom
+          },
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        try {
+          await db.collection("users").doc(uid).set(payload, { merge: true });
+          document.getElementById("modal-admin-edit-user").classList.add("hidden");
+          showToast("Ficha cadastral e dados funcionais atualizados!");
+        } catch (err) {
+          showToast("Erro ao salvar ficha do policial.", "error");
+        }
+      });
+
+            function doLogout() {
         if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
         if (unsubAdminUsers) { unsubAdminUsers(); unsubAdminUsers = null; }
         if (unsubAdminLogs) { unsubAdminLogs(); unsubAdminLogs = null; }
@@ -1860,22 +2226,14 @@
                 <p class="font-semibold text-white truncate">${escapeHtml(uName)}</p>
                 <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(u.email || "")} • ${escapeHtml(uRole)} • <span class="${uStatus === "aprovado" ? "text-emerald-400" : uStatus === "bloqueado" ? "text-rose-400" : "text-amber-400"}">${escapeHtml(uStatus)}</span></p>
               </div>
-              ${isMaster ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Master Admin</span>` : `
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" class="btn-u-approve px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold">Aprovar</button>
-                <button type="button" class="btn-u-inst px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold">${uRole === "instrutor" ? "Rebaixar" : "Instrutor"}</button>
-                <button type="button" class="btn-u-block px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-semibold">${uStatus === "bloqueado" ? "Desbloquear" : "Bloquear"}</button>
-              </div>`}
+                <button type="button" class="btn-u-edit px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold">Editar / Ficha</button>
+                ${isMaster ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Master</span>` : `
+                <button type="button" class="btn-u-block px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-semibold">${uStatus === "bloqueado" ? "Desbloquear" : "Bloquear"}</button>`}
+              </div>
             `;
+            row.querySelector(".btn-u-edit").addEventListener("click", () => openAdminEditModal(uid, u));
             if (!isMaster) {
-              row.querySelector(".btn-u-approve").addEventListener("click", () => {
-                db.collection("users").doc(uid).set({ status: "aprovado" }, { merge: true });
-                showToast("Usuário aprovado.");
-              });
-              row.querySelector(".btn-u-inst").addEventListener("click", () => {
-                db.collection("users").doc(uid).set({ role: uRole === "instrutor" ? "aluno" : "instrutor", status: "aprovado" }, { merge: true });
-                showToast("Função atualizada.");
-              });
               row.querySelector(".btn-u-block").addEventListener("click", () => {
                 db.collection("users").doc(uid).set({ status: uStatus === "bloqueado" ? "aprovado" : "bloqueado" }, { merge: true });
                 showToast(uStatus === "bloqueado" ? "Usuário desbloqueado." : "Usuário bloqueado.", "warn");
@@ -1970,6 +2328,7 @@
 
             state.accountRole = isMaster ? "admin" : (data.role || "aluno");
             if (data.officer) state.officer = data.officer;
+            if (data.docs) state.docs = data.docs;
             if (Array.isArray(data.completedLessons)) state.completedLessons = data.completedLessons;
             if (data.passedCourses) state.passedCourses = data.passedCourses;
 
@@ -1990,6 +2349,12 @@
                   const cd = cSnap.data();
                   if (Array.isArray(cd.courses) && cd.courses.length) state.courses = cd.courses;
                   if (cd.quizzes) state.quizzes = cd.quizzes;
+                  renderAll();
+                }
+              }).catch(() => {});
+              db.collection("acadepol_config").doc("doc_types").get().then((dSnap) => {
+                if (dSnap.exists && Array.isArray(dSnap.data().types)) {
+                  state.customDocTypes = dSnap.data().types;
                   renderAll();
                 }
               }).catch(() => {});
