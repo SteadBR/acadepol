@@ -838,6 +838,33 @@
           </div>
         </div>
       </div>
+
+      <!-- Configuração IA (Cloudflare Worker) -->
+      <form id="form-ai-config" class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Leitura &amp; Transcrição Automática por IA (Cloudflare Worker)
+            </h3>
+            <p class="text-xs text-slate-400">A chave da Gemini API fica protegida no Cloudflare Worker (nunca exposta no HTML). Cole a URL do seu Worker abaixo.</p>
+          </div>
+          <span id="ai-worker-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-800 text-slate-400 border border-slate-700 shrink-0">Não configurado</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+          <div class="md:col-span-2">
+            <label class="block text-xs text-slate-400 mb-1">URL do Cloudflare Worker</label>
+            <input id="adm-ai-worker-url" type="url" placeholder="https://acadepol-ocr.seu-usuario.workers.dev" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 font-mono" />
+          </div>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer text-xs text-slate-200">
+            <input id="adm-ai-auto-transcribe" type="checkbox" checked class="accent-amber-500" />
+            <span>Transcrever ao enviar</span>
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors">Salvar Configuração IA</button>
+          <button id="btn-test-ai-worker" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition-colors">Testar Conexão</button>
+        </div>
+      </form>
     </section>
 
   </main>
@@ -1293,6 +1320,8 @@
             funcional: "Emitida / Regular",
             custom: {}
           },
+          aiWorkerUrl: "",
+          aiAutoTranscribe: true,
           customDocTypes: ["Curso de Direção Tática", "Exame Psicotécnico"],
           courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
           quizzes: JSON.parse(JSON.stringify(DEFAULT_QUIZZES)),
@@ -2136,6 +2165,51 @@
         });
       }
 
+      async function transcribeDocumentWithAI(docKey, docLabel, dataUrl, officerName) {
+        const workerUrl = (state.aiWorkerUrl || "").trim();
+        if (!workerUrl) {
+          return { ok: false, error: "Cloudflare Worker não configurado no Painel Administrativo." };
+        }
+        const match = String(dataUrl || "").match(/^data:([^;]+);base64,(.+)$/);
+        if (!match) {
+          return { ok: false, error: "Formato de anexo inválido para leitura pela IA." };
+        }
+        try {
+          const resp = await fetch(workerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              docType: docKey,
+              docLabel: docLabel || docKey,
+              mimeType: match[1],
+              base64Data: match[2],
+              officerName: officerName || ""
+            })
+          });
+          const json = await resp.json();
+          if (!resp.ok || !json.ok || !json.data) {
+            return { ok: false, error: (json && json.error) || "Falha ao transcrever documento." };
+          }
+          return { ok: true, data: json.data };
+        } catch (err) {
+          return { ok: false, error: "Erro de conexão com o Cloudflare Worker." };
+        }
+      }
+
+      function formatTranscriptionHtml(t) {
+        if (!t) return "";
+        return `
+          <div class="rounded-lg bg-slate-950/90 border border-slate-800 p-2.5 text-[11px] space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-amber-300"><i class="fa-solid fa-robot mr-1"></i>Transcrição Padronizada (IA)</span>
+              <span class="font-mono text-[10px] ${String(t.statusAptidao || "").includes("Regular") ? "text-emerald-400" : "text-amber-400"}">${escapeHtml(t.statusAptidao || "Analisado")}</span>
+            </div>
+            <p class="text-slate-200">${escapeHtml(t.resumoPadronizado || "")}</p>
+            <p class="text-[10px] font-mono text-slate-400">Nome: ${escapeHtml(t.nomeCompleto || "--")} • Reg.: ${escapeHtml(t.numeroRegistro || "--")} • Cat./Res.: ${escapeHtml(t.categoria || "--")} • Val.: ${escapeHtml(t.validade || "--")}</p>
+          </div>
+        `;
+      }
+
       function getOnboardingItems() {
         const base = [
           { key: "cnh", label: "CNH (Categoria B+ Ativa — Art. 24º)", desc: "Anexe foto ou arquivo legível da sua Carteira Nacional de Habilitação." },
@@ -2192,6 +2266,7 @@
               <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border shrink-0 ${stColor}">${escapeHtml(st)}</span>
             </div>
             ${sub.fileName ? `<p class="text-[11px] font-mono text-slate-300 truncate"><i class="fa-solid fa-paperclip mr-1 text-amber-400"></i>${escapeHtml(sub.fileName)}</p>` : ""}
+            ${sub.transcription ? formatTranscriptionHtml(sub.transcription) : ""}
             ${sub.note ? `<p class="text-[11px] text-amber-300 bg-amber-950/30 border border-amber-500/30 rounded p-2">Obs. Diretoria: ${escapeHtml(sub.note)}</p>` : ""}
             <div class="flex items-center justify-between gap-2 pt-1">
               <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white inline-flex items-center gap-1.5">
@@ -2211,19 +2286,27 @@
               return;
             }
             if (!state.submissions) state.submissions = {};
-            state.submissions[item.key] = {
+            const entry = {
               label: item.label,
               fileName: res.fileName,
               dataUrl: res.dataUrl,
               status: "Em Análise",
               updatedAt: new Date().toLocaleDateString("pt-BR")
             };
+            if (state.aiWorkerUrl && state.aiAutoTranscribe) {
+              showToast(`Lendo e padronizando ${item.label} com IA...`);
+              const aiRes = await transcribeDocumentWithAI(item.key, item.label, res.dataUrl, state.officer && state.officer.name);
+              if (aiRes.ok) {
+                entry.transcription = aiRes.data;
+              }
+            }
+            state.submissions[item.key] = entry;
             if (db && currentUser) {
               await db.collection("users").doc(currentUser.uid).set({ submissions: state.submissions }, { merge: true }).catch(() => {});
             }
             saveState();
             renderOnboarding();
-            showToast(`${item.label} enviado para análise da Diretoria de Ensino!`);
+            showToast(entry.transcription ? `${item.label} transcrito pela IA e enviado para a Diretoria!` : `${item.label} enviado para análise da Diretoria de Ensino!`);
           });
           list.appendChild(card);
         });
@@ -2596,6 +2679,53 @@
       });
 
       // Admin: Adicionar tipo de documento / outra habilitação
+      document.getElementById("form-ai-config").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const url = document.getElementById("adm-ai-worker-url").value.trim().replace(/\/+$/, "");
+        const auto = document.getElementById("adm-ai-auto-transcribe").checked;
+        state.aiWorkerUrl = url;
+        state.aiAutoTranscribe = auto;
+        if (db) {
+          await db.collection("acadepol_config").doc("ai_ocr").set({
+            workerUrl: url,
+            autoTranscribe: auto,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        }
+        saveState();
+        const badgeEl = document.getElementById("ai-worker-status-badge");
+        if (badgeEl) {
+          badgeEl.textContent = url ? "Configurado" : "Não configurado";
+          badgeEl.className = url
+            ? "px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0"
+            : "px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-800 text-slate-400 border border-slate-700 shrink-0";
+        }
+        showToast("Configuração do Cloudflare Worker salva!");
+      });
+
+      document.getElementById("btn-test-ai-worker").addEventListener("click", async () => {
+        const url = document.getElementById("adm-ai-worker-url").value.trim().replace(/\/+$/, "");
+        if (!url) {
+          showToast("Informe a URL do Cloudflare Worker primeiro.", "warn");
+          return;
+        }
+        try {
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ping: true })
+          });
+          const json = await resp.json();
+          if (resp.ok && json.ok) {
+            showToast("Conexão com Cloudflare Worker OK!");
+          } else {
+            showToast(json.error || "Worker respondeu com erro.", "error");
+          }
+        } catch (err) {
+          showToast("Não foi possível conectar ao Worker.", "error");
+        }
+      });
+
       document.getElementById("form-add-doc-type").addEventListener("submit", (e) => {
         e.preventDefault();
         if (state.accountRole !== "admin") return;
@@ -2873,16 +3003,20 @@
                     const s = subs[k];
                     const st = s.status || "Em Análise";
                     return `
-                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs">
-                        <div class="min-w-0 space-y-0.5">
-                          <p class="font-semibold text-slate-200">${escapeHtml(s.label || k)}</p>
-                          <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(s.fileName || "Arquivo")} • <span class="${st === "Aprovado" ? "text-emerald-400" : st === "Reprovado" ? "text-rose-400" : "text-amber-400"}">${escapeHtml(st)}</span></p>
+                      <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs space-y-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div class="min-w-0 space-y-0.5">
+                            <p class="font-semibold text-slate-200">${escapeHtml(s.label || k)}</p>
+                            <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(s.fileName || "Arquivo")} • <span class="${st === "Aprovado" ? "text-emerald-400" : st === "Reprovado" ? "text-rose-400" : "text-amber-400"}">${escapeHtml(st)}</span></p>
+                          </div>
+                          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                            ${s.dataUrl ? `<a href="${s.dataUrl}" target="_blank" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-blue-300">Ver Anexo</a>` : ""}
+                            ${s.dataUrl ? `<button type="button" data-sub-key="${escapeHtml(k)}" class="btn-sub-ai px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[11px] font-semibold"><i class="fa-solid fa-robot mr-1"></i>Transcrever c/ IA</button>` : ""}
+                            <button type="button" data-sub-key="${escapeHtml(k)}" data-action="Aprovado" class="btn-sub-decision px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold">Aprovar</button>
+                            <button type="button" data-sub-key="${escapeHtml(k)}" data-action="Reprovado" class="btn-sub-decision px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-semibold">Reprovar</button>
+                          </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                          ${s.dataUrl ? `<a href="${s.dataUrl}" target="_blank" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-blue-300">Ver Anexo</a>` : ""}
-                          <button type="button" data-sub-key="${escapeHtml(k)}" data-action="Aprovado" class="btn-sub-decision px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold">Aprovar</button>
-                          <button type="button" data-sub-key="${escapeHtml(k)}" data-action="Reprovado" class="btn-sub-decision px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-semibold">Reprovar</button>
-                        </div>
+                        ${s.transcription ? formatTranscriptionHtml(s.transcription) : ""}
                       </div>
                     `;
                   }).join("");
@@ -2904,14 +3038,46 @@
                 db.collection("users").doc(uid).set({ enrollmentApproved: !released }, { merge: true });
                 showToast(!released ? `Acesso aos módulos liberado para ${uName}!` : `Módulos bloqueados para ${uName}.`, !released ? "ok" : "warn");
               });
+              dCard.querySelectorAll(".btn-sub-ai").forEach((b) => {
+                b.addEventListener("click", async () => {
+                  const key = b.dataset.subKey;
+                  const subItem = subs[key];
+                  if (!subItem || !subItem.dataUrl) return;
+                  b.disabled = true;
+                  b.textContent = "Lendo...";
+                  const aiRes = await transcribeDocumentWithAI(key, subItem.label || key, subItem.dataUrl, uName);
+                  b.disabled = false;
+                  b.innerHTML = '<i class="fa-solid fa-robot mr-1"></i>Transcrever c/ IA';
+                  if (!aiRes.ok) {
+                    showToast(aiRes.error, "error");
+                    return;
+                  }
+                  const updated = Object.assign({}, subs);
+                  updated[key] = Object.assign({}, updated[key], { transcription: aiRes.data });
+                  await db.collection("users").doc(uid).set({ submissions: updated }, { merge: true });
+                  showToast("Documento transcrito e padronizado com sucesso!");
+                });
+              });
               dCard.querySelectorAll(".btn-sub-decision").forEach((b) => {
-                b.addEventListener("click", () => {
+                b.addEventListener("click", async () => {
                   const key = b.dataset.subKey;
                   const act = b.dataset.action;
                   const updated = Object.assign({}, subs);
                   if (updated[key]) updated[key] = Object.assign({}, updated[key], { status: act });
-                  db.collection("users").doc(uid).set({ submissions: updated }, { merge: true });
-                  showToast(`Documento marcado como ${act}.`);
+                  const payload = { submissions: updated };
+                  if (act === "Aprovado" && updated[key] && updated[key].transcription) {
+                    const tr = updated[key].transcription;
+                    const stdVal = tr.resumoPadronizado || tr.statusAptidao || "Regular / Apto";
+                    const nextDocs = Object.assign({ custom: {} }, u.docs || {});
+                    nextDocs.custom = Object.assign({}, nextDocs.custom || {});
+                    if (key === "cnh") nextDocs.cnh = stdVal;
+                    else if (key === "rg") nextDocs.idDoc = stdVal;
+                    else if (key === "porte") nextDocs.porte = stdVal;
+                    else nextDocs.custom[updated[key].label || key] = stdVal;
+                    payload.docs = nextDocs;
+                  }
+                  await db.collection("users").doc(uid).set(payload, { merge: true });
+                  showToast(act === "Aprovado" && payload.docs ? "Documento aprovado e sincronizado na Ficha Cadastral!" : `Documento marcado como ${act}.`);
                 });
               });
               dirList.appendChild(dCard);
@@ -3050,6 +3216,24 @@
                 if (dSnap.exists && Array.isArray(dSnap.data().types)) {
                   state.customDocTypes = dSnap.data().types;
                   renderAll();
+                }
+              }).catch(() => {});
+              db.collection("acadepol_config").doc("ai_ocr").get().then((aiSnap) => {
+                if (aiSnap.exists) {
+                  const ad = aiSnap.data();
+                  state.aiWorkerUrl = ad.workerUrl || "";
+                  state.aiAutoTranscribe = ad.autoTranscribe !== false;
+                  const urlEl = document.getElementById("adm-ai-worker-url");
+                  const autoEl = document.getElementById("adm-ai-auto-transcribe");
+                  const badgeEl = document.getElementById("ai-worker-status-badge");
+                  if (urlEl) urlEl.value = state.aiWorkerUrl;
+                  if (autoEl) autoEl.checked = state.aiAutoTranscribe;
+                  if (badgeEl) {
+                    badgeEl.textContent = state.aiWorkerUrl ? "Configurado" : "Não configurado";
+                    badgeEl.className = state.aiWorkerUrl
+                      ? "px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0"
+                      : "px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-800 text-slate-400 border border-slate-700 shrink-0";
+                  }
                 }
               }).catch(() => {});
             }
