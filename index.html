@@ -97,8 +97,8 @@
         <!-- Form Login -->
         <form id="form-login" class="space-y-3.5">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">E-mail Institucional</label>
-            <input id="login-email" type="email" required placeholder="agente@pcesp.gov.br" class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <label class="block text-xs text-slate-400 mb-1">E-mail Institucional (@pcesp.gov.br) ou E-mail Real</label>
+            <input id="login-email" type="email" required placeholder="agente@pcesp.gov.br ou seu e-mail real" class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Senha</label>
@@ -814,13 +814,17 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs text-slate-400 mb-1">E-mail (@pcesp.gov.br)</label>
-              <input id="adm-new-email" type="email" required placeholder="policial@pcesp.gov.br" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+              <label class="block text-xs text-slate-400 mb-1">E-mail Real (Login e Recuperação)</label>
+              <input id="adm-new-auth-email" type="email" required placeholder="policial@gmail.com" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
             </div>
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Senha Provisória (mín. 6)</label>
-              <input id="adm-new-pass" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+              <label class="block text-xs text-slate-400 mb-1">E-mail Institucional RP (@pcesp.gov.br)</label>
+              <input id="adm-new-email" type="email" required placeholder="policial@pcesp.gov.br" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
             </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Senha Provisória (mín. 6 caracteres)</label>
+            <input id="adm-new-pass" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
           </div>
           <button id="btn-adm-create-user" type="submit" class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors">
             Cadastrar Policial no Sistema
@@ -1018,7 +1022,6 @@
       </div>
       <div class="p-5 overflow-y-auto space-y-4 scrollbar-thin">
         <input id="edit-u-uid" type="hidden" />
-        <input id="edit-u-auth-email" type="hidden" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Nome / Patente</label>
@@ -1031,6 +1034,10 @@
           <div>
             <label class="block text-xs text-slate-400 mb-1">Divisão / Unidade</label>
             <input id="edit-u-unit" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">E-mail Real (Recuperação de Senha)</label>
+            <input id="edit-u-auth-email" type="email" readonly class="w-full px-3 py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-xs text-slate-400 font-mono cursor-not-allowed" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">E-mail Institucional (RP)</label>
@@ -2757,10 +2764,7 @@
         }
         const email = document.getElementById("login-email").value.trim().toLowerCase();
         const pass = document.getElementById("login-password").value;
-        if (!isAllowedInstitutionalEmail(email)) {
-          showAuthError("Acesso restrito ao domínio institucional @pcesp.gov.br.");
-          return;
-        }
+
         const btn = document.getElementById("btn-login-submit");
         btn.disabled = true;
         btn.textContent = "Autenticando...";
@@ -2814,11 +2818,16 @@
         const badge = document.getElementById("adm-new-badge").value.trim();
         const unit = document.getElementById("adm-new-unit").value.trim();
         const role = document.getElementById("adm-new-role").value;
-        const email = document.getElementById("adm-new-email").value.trim().toLowerCase();
+        const authEmail = document.getElementById("adm-new-auth-email").value.trim().toLowerCase();
+        const rpEmail = document.getElementById("adm-new-email").value.trim().toLowerCase();
         const pass = document.getElementById("adm-new-pass").value;
 
-        if (!isAllowedInstitutionalEmail(email)) {
-          showToast("Use um e-mail institucional @pcesp.gov.br.", "error");
+        if (!authEmail || !authEmail.includes("@")) {
+          showToast("Informe o e-mail real válido para login e recuperação.", "error");
+          return;
+        }
+        if (!isAllowedInstitutionalEmail(rpEmail)) {
+          showToast("O e-mail institucional RP deve terminar em @pcesp.gov.br.", "error");
           return;
         }
         const btn = document.getElementById("btn-adm-create-user");
@@ -2828,10 +2837,10 @@
           let secApp = firebase.apps.find((a) => a.name === "adminWorker");
           if (!secApp) secApp = firebase.initializeApp(firebaseConfig, "adminWorker");
           const secAuth = secApp.auth();
-          const cred = await secAuth.createUserWithEmailAndPassword(email, pass);
+          const cred = await secAuth.createUserWithEmailAndPassword(authEmail, pass);
           await db.collection("users").doc(cred.user.uid).set({
-            email,
-            officer: { name, badge, unit, email },
+            email: authEmail,
+            officer: { name, badge, unit, email: rpEmail },
             role,
             status: "aprovado",
             docs: {
@@ -2845,6 +2854,9 @@
             passedCourses: {},
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
+          if (rpEmail && authEmail && rpEmail !== authEmail) {
+            await db.collection("email_aliases").doc(rpEmail).set({ authEmail, uid: cred.user.uid });
+          }
           await secAuth.signOut();
           e.target.reset();
           showToast(`Policial ${name} cadastrado com sucesso!`);
@@ -3375,11 +3387,7 @@
             document.getElementById("status-screen").classList.add("hidden");
             return;
           }
-          if (!isAllowedInstitutionalEmail(user.email)) {
-            showAuthError("Acesso restrito ao domínio institucional @pcesp.gov.br.");
-            doLogout();
-            return;
-          }
+
 
           const isMaster = (user.email || "").toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
           const userRef = db.collection("users").doc(user.uid);
