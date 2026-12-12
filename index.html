@@ -1114,6 +1114,9 @@
             <i class="fa-solid fa-file-import"></i> Importar Gabarito JSON
             <input id="input-import-gabarito" type="file" accept=".json,application/json" class="hidden" />
           </label>
+          <button id="btn-clear-catalog" type="button" class="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i> Zerar Catálogo (Começar do Zero)
+          </button>
           <span class="text-[11px] text-slate-400">Apenas Diretoria/Admin e o Cloudflare Worker conseguem ler este gabarito.</span>
         </div>
       </div>
@@ -1793,6 +1796,12 @@
       }
 
       function mergeDefaultCurriculum(targetState) {
+        if (targetState.catalogCleared) {
+          if (!Array.isArray(targetState.programs)) targetState.programs = [];
+          if (!Array.isArray(targetState.courses)) targetState.courses = [];
+          if (!targetState.quizzes || typeof targetState.quizzes !== "object") targetState.quizzes = {};
+          return;
+        }
         if (!Array.isArray(targetState.programs) || targetState.programs.length === 0) {
           targetState.programs = JSON.parse(JSON.stringify(DEFAULT_PROGRAMS));
         }
@@ -1848,6 +1857,7 @@
       function syncCurriculumToFirestore() {
         if (db && currentUser && (isAdminUser() || isDiretoriaRole(state.accountRole))) {
           db.collection("acadepol_config").doc("curriculum").set({
+            catalogCleared: Boolean(state.catalogCleared),
             programs: state.programs,
             courses: state.courses,
             quizzes: sanitizePublicQuizzes(state.quizzes),
@@ -3695,6 +3705,43 @@
         showToast("Questão adicionada e gabarito gravado na área segura.");
       });
 
+      const clearCatBtn = document.getElementById("btn-clear-catalog");
+      if (clearCatBtn) {
+        clearCatBtn.addEventListener("click", async () => {
+          if (!isAdminUser()) return;
+          if (clearCatBtn.dataset.confirming !== "1") {
+            clearCatBtn.dataset.confirming = "1";
+            clearCatBtn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Confirmar: Apagar Todos os Cursos?';
+            setTimeout(() => {
+              if (clearCatBtn && clearCatBtn.isConnected) {
+                clearCatBtn.dataset.confirming = "0";
+                clearCatBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Zerar Catálogo (Começar do Zero)';
+              }
+            }, 4500);
+            return;
+          }
+          clearCatBtn.dataset.confirming = "0";
+          clearCatBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Zerar Catálogo (Começar do Zero)';
+          state.catalogCleared = true;
+          state.programs = [];
+          state.courses = [];
+          state.quizzes = {};
+          state.activeProgramId = null;
+          state.activeCourseId = null;
+          state.activeQuizCourseId = null;
+          saveState();
+          syncCurriculumToFirestore();
+          if (db) {
+            db.collection("acadepol_secure").doc("quizzes_gabarito").set({
+              gabarito: {},
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).catch(() => {});
+          }
+          renderAll();
+          showToast("Catálogo zerado! Todos os cursos e gabaritos antigos foram removidos.", "warn");
+        });
+      }
+
       const importGabEl = document.getElementById("input-import-gabarito");
       if (importGabEl) {
         importGabEl.addEventListener("change", async (e) => {
@@ -5170,9 +5217,17 @@
               db.collection("acadepol_config").doc("curriculum").get().then((cSnap) => {
                 if (cSnap.exists) {
                   const cd = cSnap.data();
-                  if (Array.isArray(cd.programs) && cd.programs.length) state.programs = cd.programs;
-                  if (Array.isArray(cd.courses) && cd.courses.length) state.courses = cd.courses;
-                  if (cd.quizzes) state.quizzes = cd.quizzes;
+                  state.catalogCleared = Boolean(cd.catalogCleared);
+                  if (cd.catalogCleared) {
+                    state.programs = Array.isArray(cd.programs) ? cd.programs : [];
+                    state.courses = Array.isArray(cd.courses) ? cd.courses : [];
+                    state.quizzes = cd.quizzes || {};
+                  } else {
+                    if (Array.isArray(cd.programs) && cd.programs.length) state.programs = cd.programs;
+                    if (Array.isArray(cd.courses) && cd.courses.length) state.courses = cd.courses;
+                    if (cd.quizzes) state.quizzes = cd.quizzes;
+                  }
+                  saveState();
                   renderAll();
                 }
               }).catch(() => {});
