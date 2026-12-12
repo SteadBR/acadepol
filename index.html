@@ -1097,6 +1097,26 @@
           <button id="btn-test-mail-webhook" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition-colors">Enviar E-mail Teste</button>
         </div>
       </form>
+
+      <!-- Segurança de Provas & Gabarito Protegido -->
+      <div class="rounded-xl bg-slate-900 border border-emerald-500/30 p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-lock text-emerald-400"></i> Segurança de Provas &amp; Gabarito Protegido (Servidor)
+            </h3>
+            <p class="text-xs text-slate-400">Os gabaritos não ficam mais no HTML público do GitHub. Importe o arquivo <code class="text-amber-300">gabarito_inicial_firestore.json</code> para a coleção protegida <code class="text-emerald-300">acadepol_secure/quizzes_gabarito</code> (corrigida pelo Cloudflare Worker).</p>
+          </div>
+          <span id="gabarito-secure-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700 shrink-0">Verificando...</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-file-import"></i> Importar Gabarito JSON
+            <input id="input-import-gabarito" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <span class="text-[11px] text-slate-400">Apenas Diretoria/Admin e o Cloudflare Worker conseguem ler este gabarito.</span>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -1693,38 +1713,38 @@
 
       const DEFAULT_QUIZZES = {
         op1: [
-          { q: "Qual é a exigência de habilitação de trânsito prevista no Art. 24º para todo policial civil?", options: ["CNH categoria B ou superior válida e ativa", "CNH categoria A apenas", "Não há exigência de CNH", "CNH categoria D obrigatória"], ans: 0, ref: "Art. 24º do Manual de Diretrizes" },
-          { q: "Segundo o Art. 26º, qual curso deve ser concluído antes de realizar o OP II?", options: ["OP I", "OP III", "TAT I", "DOC I"], ans: 0, ref: "Art. 26º, I do Manual de Diretrizes" }
+          { q: "Qual é a exigência de habilitação de trânsito prevista no Art. 24º para todo policial civil?", options: ["CNH categoria B ou superior válida e ativa", "CNH categoria A apenas", "Não há exigência de CNH", "CNH categoria D obrigatória"] },
+          { q: "Segundo o Art. 26º, qual curso deve ser concluído antes de realizar o OP II?", options: ["OP I", "OP III", "TAT I", "DOC I"] }
         ],
         op2: [
-          { q: "Qual é o limite máximo de munição permitido para escopeta segundo o Art. 16º?", options: ["100 munições", "150 munições", "250 munições", "50 munições"], ans: 0, ref: "Art. 16º, IV do Manual de Diretrizes" },
-          { q: "Quais integrantes da equipe podem utilizar escopeta ou submetralhadora (Art. 15º)?", options: ["3º e 4º homem da equipe", "Motorista e 5º homem", "Apenas o motorista", "Qualquer integrante sem restrição"], ans: 0, ref: "Art. 15º do Manual de Diretrizes" }
+          { q: "Qual é o limite máximo de munição permitido para escopeta segundo o Art. 16º?", options: ["100 munições", "150 munições", "250 munições", "50 munições"] },
+          { q: "Quais integrantes da equipe podem utilizar escopeta ou submetralhadora (Art. 15º)?", options: ["3º e 4º homem da equipe", "Motorista e 5º homem", "Apenas o motorista", "Qualquer integrante sem restrição"] }
         ],
         op3: [
-          { q: "Fora do horário de serviço, qual armamento e limite de munição são permitidos (Art. 20º)?", options: ["Pistola Glock com limite de 50 munições", "Qualquer pistola com 150 munições", "APC 40 com 100 munições", "Nenhum armamento é permitido"], ans: 0, ref: "Art. 20º do Manual de Diretrizes" },
-          { q: "Qual destes armamentos é expressamente PROIBIDO pelo Art. 18º?", options: ["APX", "Glock", "APC 40", "IA2"], ans: 0, ref: "Art. 18º, I do Manual de Diretrizes" }
+          { q: "Fora do horário de serviço, qual armamento e limite de munição são permitidos (Art. 20º)?", options: ["Pistola Glock com limite de 50 munições", "Qualquer pistola com 150 munições", "APC 40 com 100 munições", "Nenhum armamento é permitido"] },
+          { q: "Qual destes armamentos é expressamente PROIBIDO pelo Art. 18º?", options: ["APX", "Glock", "APC 40", "IA2"] }
         ],
         tat1: [
-          { q: "A escopeta Benelli M4 é permitida para:", options: ["Exclusivamente unidades de operações especiais (GARRA, GER, SAT, GOE e CERCO)", "Qualquer agente e unidade", "Apenas DECAP e DEIC", "Motorista e 5º homem"], ans: 0, ref: "Art. 17º, II do Manual de Diretrizes" },
-          { q: "Qual é o limite de munição para submetralhadora (Art. 16º) e onde o silenciador é permitido (Art. 19º)?", options: ["250 munições; silenciador restrito a operações especiais", "150 munições; silenciador livre para todos", "100 munições; silenciador proibido a todos", "250 munições; silenciador livre em delegacias"], ans: 0, ref: "Arts. 16º, III e 19º do Manual de Diretrizes" }
+          { q: "A escopeta Benelli M4 é permitida para:", options: ["Exclusivamente unidades de operações especiais (GARRA, GER, SAT, GOE e CERCO)", "Qualquer agente e unidade", "Apenas DECAP e DEIC", "Motorista e 5º homem"] },
+          { q: "Qual é o limite de munição para submetralhadora (Art. 16º) e onde o silenciador é permitido (Art. 19º)?", options: ["250 munições; silenciador restrito a operações especiais", "150 munições; silenciador livre para todos", "100 munições; silenciador proibido a todos", "250 munições; silenciador livre em delegacias"] }
         ],
         tat2: [
-          { q: "Em unidades convencionais (DECAP e DEIC), quem pode utilizar rifle de assalto (Art. 13º, II)?", options: ["Exclusivamente Delegado de Polícia ou Investigador-Chefe em chefia", "Qualquer agente com TAT II", "Motorista da viatura", "3º e 4º homem"], ans: 0, ref: "Art. 13º, II do Manual de Diretrizes" },
-          { q: "Quais rifles de assalto são exclusivos das unidades de operações especiais (Art. 17º, IV)?", options: ["ARAD e ParaFAL", "IA2 e SCAR-L", "SCAR-H e ARX", "Glock e APC 40"], ans: 0, ref: "Art. 17º, IV do Manual de Diretrizes" }
+          { q: "Em unidades convencionais (DECAP e DEIC), quem pode utilizar rifle de assalto (Art. 13º, II)?", options: ["Exclusivamente Delegado de Polícia ou Investigador-Chefe em chefia", "Qualquer agente com TAT II", "Motorista da viatura", "3º e 4º homem"] },
+          { q: "Quais rifles de assalto são exclusivos das unidades de operações especiais (Art. 17º, IV)?", options: ["ARAD e ParaFAL", "IA2 e SCAR-L", "SCAR-H e ARX", "Glock e APC 40"] }
         ],
         doutrina1: [
-          { q: "Sobre tatuagens e cabelos (Arts. 4º–6º), é correto afirmar:", options: ["Tatuagens são proibidas na cabeça, rosto e pescoço; cabelos só em tons naturais", "Tatuagens são totalmente proibidas no corpo", "Cabelos azuis ou verdes são permitidos", "Moicanos e dreadlocks são liberados"], ans: 0, ref: "Arts. 4º, 5º e 6º do Manual de Diretrizes" },
-          { q: "Qual a consequência de ultrapassar 7 dias de ausência sem justificativa (Art. 23º)?", options: ["Exoneração, com retorno mínimo após 30 dias como Agente Policial 3ª Classe", "Alocação imediata à reserva", "Suspensão de 3 dias", "Advertência verbal apenas"], ans: 0, ref: "Art. 23º do Manual de Diretrizes" }
+          { q: "Sobre tatuagens e cabelos (Arts. 4º–6º), é correto afirmar:", options: ["Tatuagens são proibidas na cabeça, rosto e pescoço; cabelos só em tons naturais", "Tatuagens são totalmente proibidas no corpo", "Cabelos azuis ou verdes são permitidos", "Moicanos e dreadlocks são liberados"] },
+          { q: "Qual a consequência de ultrapassar 7 dias de ausência sem justificativa (Art. 23º)?", options: ["Exoneração, com retorno mínimo após 30 dias como Agente Policial 3ª Classe", "Alocação imediata à reserva", "Suspensão de 3 dias", "Advertência verbal apenas"] }
         ],
         inv1: [
-          { q: "Quando um documento no Painel PCESP é marcado como Sigiloso ou Segredo de Justiça, o que deve constar no expediente?", options: ["Tarja destacada de sigilo e justificativa legal ao final", "Apenas o nome do escrivão", "Ocultação do número do IPL", "Envio sem protocolo"], ans: 0, ref: "Procedimento Operacional do Painel PCESP" },
-          { q: "Para solicitar apoio a outras instituições via sistema F10 (Art. 12º), o comandante deve:", options: ["Analisar o mapa e verificar o efetivo da PM, GCM e PRF", "Deslocar todas as viaturas sem checagem", "Usar apenas viatura descaracterizada individual", "Ignorar a frequência 197"], ans: 0, ref: "Art. 12º, § 1º e § 2º do Manual de Diretrizes" }
+          { q: "Quando um documento no Painel PCESP é marcado como Sigiloso ou Segredo de Justiça, o que deve constar no expediente?", options: ["Tarja destacada de sigilo e justificativa legal ao final", "Apenas o nome do escrivão", "Ocultação do número do IPL", "Envio sem protocolo"] },
+          { q: "Para solicitar apoio a outras instituições via sistema F10 (Art. 12º), o comandante deve:", options: ["Analisar o mapa e verificar o efetivo da PM, GCM e PRF", "Deslocar todas as viaturas sem checagem", "Usar apenas viatura descaracterizada individual", "Ignorar a frequência 197"] }
         ],
         acao1: [
-          { q: "Durante uma perseguição (pinote), se uma moto da unidade (2 ou 3 motos) cair, qual é a regra do Cap. 17?", options: ["Toda a unidade de motos deve dar QTA (sair do pinote)", "Apenas a moto que caiu sai e as outras continuam", "Outras duas unidades de motos assumem o lugar", "O policial da moto que caiu pode pegar viatura e voltar"], ans: 0, ref: "Cap. 17 — Regras da Polícia (Cidade Paulista RP)" },
-          { q: "Qual a postura obrigatória da polícia ao chegar em uma ação (Cap. 17)?", options: ["Postura reativa: não chegar atirando, buscar render e só atirar se o bandido mirar no policial", "Chegar atirando para conter o perímetro", "Disparar imediatamente ao avistar qualquer suspeito armado", "Ignorar negociação mesmo com refém"], ans: 0, ref: "Cap. 17 — Regras da Polícia (Cidade Paulista RP)" },
-          { q: "Em roubos a Lojinha e Ammu-Nation (Cap. 18), qual é o armamento permitido e a regra do helicóptero?", options: ["Apenas Pistola para ambas as partes e helicóptero proibido", "Submetralhadora liberada e helicóptero permitido", "Fuzil permitido para o comandante da equipe", "Escopeta e helicóptero liberados"], ans: 0, ref: "Cap. 18 — Regras de Roubos (Cidade Paulista RP)" },
-          { q: "Segundo o Cap. 10 (Jurídico), qual a consequência se a Polícia Civil se recusar a colaborar com advogados e qual a redução máxima de pena?", options: ["Investigação pela Corregedoria; redução de pena e multa de até 30% com advogado", "Advertência simples; redução fixa de 10%", "Nenhuma punição; redução de 50%", "Multa administrativa; sem redução de pena"], ans: 0, ref: "Cap. 10 — Jurídico (Cidade Paulista RP)" }
+          { q: "Durante uma perseguição (pinote), se uma moto da unidade (2 ou 3 motos) cair, qual é a regra do Cap. 17?", options: ["Toda a unidade de motos deve dar QTA (sair do pinote)", "Apenas a moto que caiu sai e as outras continuam", "Outras duas unidades de motos assumem o lugar", "O policial da moto que caiu pode pegar viatura e voltar"] },
+          { q: "Qual a postura obrigatória da polícia ao chegar em uma ação (Cap. 17)?", options: ["Postura reativa: não chegar atirando, buscar render e só atirar se o bandido mirar no policial", "Chegar atirando para conter o perímetro", "Disparar imediatamente ao avistar qualquer suspeito armado", "Ignorar negociação mesmo com refém"] },
+          { q: "Em roubos a Lojinha e Ammu-Nation (Cap. 18), qual é o armamento permitido e a regra do helicóptero?", options: ["Apenas Pistola para ambas as partes e helicóptero proibido", "Submetralhadora liberada e helicóptero permitido", "Fuzil permitido para o comandante da equipe", "Escopeta e helicóptero liberados"] },
+          { q: "Segundo o Cap. 10 (Jurídico), qual a consequência se a Polícia Civil se recusar a colaborar com advogados e qual a redução máxima de pena?", options: ["Investigação pela Corregedoria; redução de pena e multa de até 30% com advogado", "Advertência simples; redução fixa de 10%", "Nenhuma punição; redução de 50%", "Multa administrativa; sem redução de pena"] }
         ]
       };
 
@@ -1814,12 +1834,23 @@
         }
       }
 
+      function sanitizePublicQuizzes(qMap) {
+        const clean = {};
+        Object.keys(qMap || {}).forEach((cid) => {
+          clean[cid] = (qMap[cid] || []).map((item) => ({
+            q: item.q,
+            options: Array.isArray(item.options) ? item.options : []
+          }));
+        });
+        return clean;
+      }
+
       function syncCurriculumToFirestore() {
         if (db && currentUser && (isAdminUser() || isDiretoriaRole(state.accountRole))) {
           db.collection("acadepol_config").doc("curriculum").set({
             programs: state.programs,
             courses: state.courses,
-            quizzes: state.quizzes,
+            quizzes: sanitizePublicQuizzes(state.quizzes),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true }).catch(() => {});
         }
@@ -2365,61 +2396,94 @@
         document.getElementById("active-quiz-panel").scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
-      function submitQuiz() {
+      async function submitQuiz() {
         const courseId = state.activeQuizCourseId;
         const questions = state.quizzes[courseId] || [];
         if (!courseId || questions.length === 0) return;
 
-        let correct = 0;
         const boxes = document.querySelectorAll("#quiz-questions-container > div");
+        const answers = [];
         for (let i = 0; i < questions.length; i++) {
           const checked = document.querySelector(`input[name="q-${i}"]:checked`);
           if (!checked) {
             showToast(`Responda a questão ${i + 1} antes de finalizar.`, "warn");
             return;
           }
+          answers.push(Number(checked.value));
         }
 
-        questions.forEach((item, idx) => {
-          const checked = document.querySelector(`input[name="q-${idx}"]:checked`);
-          const val = Number(checked.value);
-          const fb = boxes[idx].querySelector(".q-feedback");
-          fb.classList.remove("hidden");
-          if (val === item.ans) {
-            correct++;
-            fb.className = "q-feedback text-xs font-mono pt-1 text-emerald-400";
-            fb.textContent = `Correto! Base: ${item.ref}`;
-          } else {
-            fb.className = "q-feedback text-xs font-mono pt-1 text-rose-400";
-            fb.textContent = `Incorreto. Resposta: "${item.options[item.ans]}" (${item.ref})`;
+        const workerUrl = (aiConfig.workerUrl || "").trim();
+        if (!workerUrl || !currentUser) {
+          showToast("Correção segura indisponível: verifique sua sessão e o Cloudflare Worker.", "error");
+          return;
+        }
+
+        const btnSubmit = document.getElementById("btn-submit-quiz");
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Corrigindo no servidor...";
+
+        try {
+          const idToken = await currentUser.getIdToken();
+          const resp = await fetch(workerUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "grade_quiz",
+              courseId,
+              answers,
+              idToken
+            })
+          });
+          const resJson = await resp.json();
+          if (!resp.ok || !resJson.ok) {
+            showToast(resJson.error || "Erro ao corrigir avaliação no servidor.", "error");
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = "Finalizar Avaliação";
+            return;
           }
-        });
 
-        const score = Math.round((correct / questions.length) * 100);
-        const passed = score >= 70;
-        const banner = document.getElementById("quiz-result-banner");
-        banner.classList.remove("hidden");
+          const { score, correct, total, passed, protocol, feedback } = resJson;
+          questions.forEach((item, idx) => {
+            const fbItem = (feedback && feedback[idx]) || {};
+            const fb = boxes[idx].querySelector(".q-feedback");
+            fb.classList.remove("hidden");
+            if (fbItem.isCorrect) {
+              fb.className = "q-feedback text-xs font-mono pt-1 text-emerald-400";
+              fb.textContent = `Correto! Base: ${fbItem.ref || "Manual ACADEPOL"}`;
+            } else {
+              const rightText = item.options[fbItem.correctIndex] || "--";
+              fb.className = "q-feedback text-xs font-mono pt-1 text-rose-400";
+              fb.textContent = `Incorreto. Resposta: "${rightText}" (${fbItem.ref || "Manual ACADEPOL"})`;
+            }
+          });
 
-        if (passed) {
-          const num = String(Object.keys(state.passedCourses).length + 1).padStart(3, "0");
-          const protocol = `CERT-${num}/2026 - ACADEPOL/PCESP`;
-          state.passedCourses[courseId] = {
-            score,
-            date: new Date().toLocaleDateString("pt-BR"),
-            protocol: state.passedCourses[courseId]?.protocol || protocol
-          };
-          saveState();
-          banner.className = "rounded-lg p-4 border bg-emerald-950/40 border-emerald-500/50 text-emerald-200 text-xs sm:text-sm";
-          banner.innerHTML = `<strong>Aprovado com ${score}% (${correct}/${questions.length})!</strong> Sua habilitação foi registrada e o próximo nível da trilha foi desbloqueado.`;
-          showToast("Avaliação aprovada! Habilitação registrada.");
-        } else {
-          banner.className = "rounded-lg p-4 border bg-rose-950/40 border-rose-500/50 text-rose-200 text-xs sm:text-sm";
-          banner.innerHTML = `<strong>Nota: ${score}% (${correct}/${questions.length}).</strong> É necessário atingir pelo menos 70% para aprovação. Revise as aulas e tente novamente.`;
-          showToast("Nota abaixo de 70%. Revise o conteúdo e tente novamente.", "warn");
+          const banner = document.getElementById("quiz-result-banner");
+          banner.classList.remove("hidden");
+          if (passed) {
+            state.passedCourses[courseId] = {
+              score,
+              date: new Date().toLocaleDateString("pt-BR"),
+              protocol: (state.passedCourses[courseId] && state.passedCourses[courseId].protocol) || protocol
+            };
+            saveState();
+            banner.className = "rounded-lg p-4 border bg-emerald-950/40 border-emerald-500/50 text-emerald-200 text-xs sm:text-sm";
+            banner.innerHTML = `<strong>Aprovado com ${score}% (${correct}/${total})!</strong> Sua habilitação foi registrada pelo servidor e o próximo nível foi desbloqueado.`;
+            showToast("Avaliação aprovada e validada pelo servidor!");
+          } else {
+            banner.className = "rounded-lg p-4 border bg-rose-950/40 border-rose-500/50 text-rose-200 text-xs sm:text-sm";
+            banner.innerHTML = `<strong>Nota: ${score}% (${correct}/${total}).</strong> É necessário atingir pelo menos 70% para aprovação. Revise as aulas e tente novamente.`;
+            showToast("Nota abaixo de 70%. Revise o conteúdo e tente novamente.", "warn");
+          }
+
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Finalizar Avaliação";
+          btnSubmit.classList.add("hidden");
+          renderAll();
+        } catch (err) {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Finalizar Avaliação";
+          showToast("Falha de comunicação com o servidor de correção.", "error");
         }
-
-        document.getElementById("btn-submit-quiz").classList.add("hidden");
-        renderAll();
       }
 
       let activeManualSource = "drive";
@@ -3596,7 +3660,7 @@
         showToast(`Curso ${code} publicado com sucesso!`);
       });
 
-      document.getElementById("form-new-question").addEventListener("submit", (e) => {
+      document.getElementById("form-new-question").addEventListener("submit", async (e) => {
         e.preventDefault();
         const courseId = document.getElementById("new-q-course").value;
         const q = document.getElementById("new-q-prompt").value.trim();
@@ -3609,13 +3673,53 @@
         const ref = document.getElementById("new-q-ref").value.trim();
 
         if (!state.quizzes[courseId]) state.quizzes[courseId] = [];
-        state.quizzes[courseId].push({ q, options, ans: 0, ref });
+        state.quizzes[courseId].push({ q, options });
         saveState();
         syncCurriculumToFirestore();
+
+        if (db && currentUser && (isAdminUser() || isDiretoriaRole(state.accountRole))) {
+          try {
+            const secRef = db.collection("acadepol_secure").doc("quizzes_gabarito");
+            const secSnap = await secRef.get();
+            const curGab = (secSnap.exists && secSnap.data().gabarito) || {};
+            if (!Array.isArray(curGab[courseId])) curGab[courseId] = [];
+            curGab[courseId].push({ ans: 0, ref });
+            await secRef.set({ gabarito: curGab, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          } catch (err) {
+            showToast("Questão salva, mas verifique as regras de acadepol_secure.", "warn");
+          }
+        }
+
         e.target.reset();
         renderAll();
-        showToast("Questão adicionada ao simulado.");
+        showToast("Questão adicionada e gabarito gravado na área segura.");
       });
+
+      const importGabEl = document.getElementById("input-import-gabarito");
+      if (importGabEl) {
+        importGabEl.addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !db || !isAdminUser()) return;
+          try {
+            const raw = await file.text();
+            const parsed = JSON.parse(raw);
+            const gabObj = parsed.gabarito || parsed;
+            await db.collection("acadepol_secure").doc("quizzes_gabarito").set({
+              gabarito: gabObj,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+            const badge = document.getElementById("gabarito-secure-badge");
+            if (badge) {
+              badge.textContent = "Gabarito Protegido Ativo";
+              badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0";
+            }
+            showToast("Gabarito seguro importado para acadepol_secure!");
+          } catch (err) {
+            showToast("Erro ao importar JSON de gabarito.", "error");
+          }
+          e.target.value = "";
+        });
+      }
 
       // Autenticação & Controle de Acesso
       function showAuthError(msg) {
