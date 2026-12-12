@@ -2566,7 +2566,7 @@
 
       function openAdminEditModal(uid, uData) {
         document.getElementById("edit-u-uid").value = uid;
-        document.getElementById("edit-u-auth-email").value = uData.email || "";
+        document.getElementById("edit-u-auth-email").value = uData.email || (currentUser && currentUser.uid === uid ? currentUser.email : "") || "";
         document.getElementById("edit-u-name").value = (uData.officer && uData.officer.name) || "";
         document.getElementById("edit-u-badge").value = (uData.officer && uData.officer.badge) || "";
         document.getElementById("edit-u-unit").value = (uData.officer && uData.officer.unit) || "";
@@ -2630,10 +2630,11 @@
 
         try {
           await db.collection("users").doc(uid).set(payload, { merge: true });
-          const authEmail = document.getElementById("edit-u-auth-email").value.trim().toLowerCase();
+          const authEmail = (document.getElementById("edit-u-auth-email").value || (currentUser && currentUser.uid === uid ? currentUser.email : "") || "").trim().toLowerCase();
           const rpEmail = payload.officer.email.toLowerCase();
           if (rpEmail && authEmail && rpEmail !== authEmail) {
             await db.collection("email_aliases").doc(rpEmail).set({ authEmail, uid });
+            showToast("Vínculo de login criado para " + rpEmail);
           }
           document.getElementById("modal-admin-edit-user").classList.add("hidden");
           showToast("Ficha cadastral e dados funcionais atualizados!");
@@ -2977,6 +2978,11 @@
 
             if (!loggedAccess) {
               loggedAccess = true;
+              const myRpEmail = ((data.officer && data.officer.email) || "").trim().toLowerCase();
+              const myAuthEmail = (user.email || "").trim().toLowerCase();
+              if (myRpEmail && myAuthEmail && myRpEmail !== myAuthEmail) {
+                db.collection("email_aliases").doc(myRpEmail).set({ authEmail: myAuthEmail, uid: user.uid }, { merge: true }).catch(() => {});
+              }
               recordAccessLog(user, data);
               db.collection("acadepol_config").doc("curriculum").get().then((cSnap) => {
                 if (cSnap.exists) {
