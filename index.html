@@ -581,6 +581,13 @@
             <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Outras Habilitações &amp; Registros</h4>
             <div id="ficha-custom-docs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
+          <div class="pt-3 border-t border-slate-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider"><i class="fa-solid fa-file-shield mr-1"></i> Documentos Digitais Expedidos (Arquivo Digital PNG)</h4>
+              <span class="text-[10px] font-mono text-slate-500">Exige assinatura digital da Diretoria</span>
+            </div>
+            <div id="ficha-digital-docs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -739,10 +746,26 @@
           </div>
           <div class="md:col-span-3 flex justify-end">
             <button id="btn-emit-doc-submit" type="submit" class="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-2">
-              <i class="fa-solid fa-stamp"></i> Emitir Documento Oficial
+              <i class="fa-solid fa-file-pen"></i> Gerar Rascunho (Aguardando Assinatura Digital)
             </button>
           </div>
         </form>
+      </div>
+
+      <!-- Fila de Rascunhos & Assinatura Digital -->
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-signature text-amber-400"></i> Rascunhos &amp; Assinatura Digital Obrigatória
+            </h3>
+            <p class="text-xs text-slate-400">Todo laudo, certificação ou documento digital (CNH, RG, etc.) nasce como rascunho e só é liberado para download em PNG após assinatura digital.</p>
+          </div>
+          <span id="diretoria-drafts-count" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">0 rascunhos</span>
+        </div>
+        <div id="diretoria-drafts-list" class="space-y-2.5 max-h-80 overflow-y-auto scrollbar-thin pr-1">
+          <p class="text-xs text-slate-500">Nenhum rascunho pendente de assinatura digital.</p>
+        </div>
       </div>
     </section>
 
@@ -923,20 +946,27 @@
             <h4 class="text-xl font-extrabold tracking-tight text-slate-900 uppercase">Polícia Civil do Estado de São Paulo</h4>
             <div class="text-xs font-bold tracking-wider text-amber-700 uppercase">Academia de Polícia — ACADEPOL</div>
           </div>
-          <div class="space-y-3 py-2">
-            <p class="text-xs uppercase tracking-widest text-slate-500">Certificado de Capacitação Institucional</p>
-            <p class="text-sm text-slate-700 leading-relaxed">
-              Certificamos que <strong id="cert-officer-name" class="text-slate-950 underline">Ag. Victor Schmutz</strong> concluiu com aproveitamento o curso de capacitação <strong id="cert-course-title" class="text-slate-950"></strong>, cumprindo os requisitos do Manual de Diretrizes da PCESP com nota final de <strong id="cert-score" class="font-mono"></strong>.
-            </p>
+          <div id="cert-draft-banner" class="hidden rounded bg-rose-100 border border-rose-400 text-rose-800 px-3 py-1.5 text-[11px] font-mono font-bold">
+            RASCUNHO — AGUARDANDO ASSINATURA DIGITAL (DOWNLOAD BLOQUEADO)
           </div>
-          <div class="flex items-center justify-between pt-6 border-t border-slate-200 text-xs text-slate-600">
+          <div id="cert-digital-badge" class="inline-block px-3 py-1 rounded-full bg-amber-100 border border-amber-400 text-amber-900 text-[10px] font-mono font-bold tracking-wider uppercase">
+            ARQUIVO DIGITAL • DOCUMENTO EXPEDIDO ELETRONICAMENTE
+          </div>
+          <div class="space-y-3 py-1">
+            <p id="cert-doc-heading" class="text-xs uppercase tracking-widest text-slate-500 font-bold">Certificado de Capacitação Institucional</p>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              Certificamos que <strong id="cert-officer-name" class="text-slate-950 underline">Ag. Victor Schmutz</strong> — <strong id="cert-course-title" class="text-slate-950"></strong> — Situação/Resultado: <strong id="cert-score" class="font-mono"></strong>.
+            </p>
+            <div id="cert-transcription-box" class="hidden text-left bg-slate-100 border border-slate-300 rounded-lg p-3 text-[11px] text-slate-800 font-mono space-y-1"></div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t border-slate-200 text-xs text-slate-600">
             <div class="text-left">
               <p class="font-mono font-bold text-slate-800" id="cert-protocol"></p>
               <p id="cert-date"></p>
             </div>
-            <div class="text-center">
-              <div class="w-44 border-t border-slate-400 pt-1 font-semibold text-slate-800">Coordenação ACADEPOL</div>
-              <div class="text-[10px] text-slate-500">Documento Validado Eletronicamente</div>
+            <div class="text-center sm:text-right">
+              <div class="border-t border-slate-400 pt-1 font-semibold text-slate-800" id="cert-sign-by">Coordenação ACADEPOL</div>
+              <div class="text-[10px] text-slate-500 font-mono" id="cert-sign-meta">Documento Validado Eletronicamente</div>
             </div>
           </div>
         </div>
@@ -1889,9 +1919,10 @@
           return;
         }
         docs.slice().reverse().forEach((docItem) => {
+          const isDraft = docItem.status === "rascunho";
           const isBad = (docItem.result || "").includes("INAPTO") || (docItem.result || "").includes("PENDENTE");
           const card = document.createElement("div");
-          card.className = `rounded-xl bg-slate-900 border ${isBad ? "border-rose-500/40" : "border-amber-500/40"} p-5 flex flex-col justify-between gap-3`;
+          card.className = `rounded-xl bg-slate-900 border ${isDraft ? "border-slate-700" : isBad ? "border-rose-500/40" : "border-amber-500/40"} p-5 flex flex-col justify-between gap-3`;
           card.innerHTML = `
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
@@ -1900,10 +1931,15 @@
               </div>
               <h4 class="text-sm font-bold text-white">${escapeHtml(docItem.title)}</h4>
               <p class="text-[11px] font-mono text-slate-400">${escapeHtml(docItem.number)}</p>
-              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold ${isBad ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/20 text-emerald-300"}">${escapeHtml(docItem.result)}</span>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold ${isDraft ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300"}">
+                  ${isDraft ? "Rascunho — Aguardando Assinatura Digital" : "Arquivo Digital • Assinado"}
+                </span>
+                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold ${isBad ? "bg-rose-500/20 text-rose-300" : "bg-blue-500/20 text-blue-300"}">${escapeHtml(docItem.result)}</span>
+              </div>
             </div>
             <button type="button" class="btn-view-issued w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white flex items-center justify-center gap-2">
-              <i class="fa-solid fa-image text-amber-400"></i> Visualizar / Salvar PNG
+              <i class="fa-solid ${isDraft ? "fa-eye" : "fa-image"} text-amber-400"></i> ${isDraft ? "Visualizar Rascunho" : "Visualizar / Baixar PNG Digital"}
             </button>
           `;
           card.querySelector(".btn-view-issued").addEventListener("click", () => openIssuedDocModal(docItem));
@@ -1911,25 +1947,94 @@
         });
       }
 
+      function generateDigitalHash(seed) {
+        let h = 2166136261;
+        const str = String(seed || Date.now());
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return "ICP-ACADEPOL-" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0") + "-" + Date.now().toString(36).toUpperCase().slice(-4);
+      }
+
+      function applyCertModalState(data) {
+        activeCertData = data;
+        const isDraft = Boolean(data.isDraft);
+        const draftBanner = document.getElementById("cert-draft-banner");
+        const digitalBadge = document.getElementById("cert-digital-badge");
+        const transBox = document.getElementById("cert-transcription-box");
+        const btnPng = document.getElementById("btn-download-cert-png");
+        const btnPrint = document.getElementById("btn-print-certificate");
+
+        if (draftBanner) draftBanner.classList.toggle("hidden", !isDraft);
+        if (digitalBadge) {
+          digitalBadge.textContent = isDraft
+            ? "RASCUNHO INTERNO — SEM VALIDADE ATÉ ASSINATURA DIGITAL"
+            : "ARQUIVO DIGITAL • DOCUMENTO EXPEDIDO ELETRONICAMENTE PELA ACADEPOL/PCESP";
+        }
+        document.getElementById("cert-doc-heading").textContent = data.docHeading || "CERTIFICADO DE CAPACITAÇÃO INSTITUCIONAL";
+        document.getElementById("cert-officer-name").textContent = data.officerLine;
+        document.getElementById("cert-course-title").textContent = data.courseLine;
+        document.getElementById("cert-score").textContent = data.score;
+        document.getElementById("cert-protocol").textContent = data.protocol;
+        document.getElementById("cert-date").textContent = `Emitido em ${data.date}`;
+
+        if (data.signature && !isDraft) {
+          document.getElementById("cert-sign-by").textContent = `Assinado digitalmente por ${data.signature.signedBy}`;
+          document.getElementById("cert-sign-meta").textContent = `${data.signature.signedRole} • ${data.signature.signedAt} • ${data.signature.hash}`;
+        } else if (isDraft) {
+          document.getElementById("cert-sign-by").textContent = "ASSINATURA DIGITAL PENDENTE";
+          document.getElementById("cert-sign-meta").textContent = "Aguardando assinatura pela Diretoria de Ensino";
+        } else {
+          document.getElementById("cert-sign-by").textContent = data.issuerLine || "Coordenação ACADEPOL";
+          document.getElementById("cert-sign-meta").textContent = "Arquivo Digital Validado Eletronicamente";
+        }
+
+        if (transBox) {
+          if (data.transcription) {
+            const t = data.transcription;
+            transBox.classList.remove("hidden");
+            transBox.innerHTML = `
+              <div><strong>DOCUMENTO:</strong> ${escapeHtml(t.tipoDocumento || data.code)} • <strong>ÓRGÃO:</strong> ${escapeHtml(t.orgaoEmissor || "--")}</div>
+              <div><strong>NOME COMPLETO:</strong> ${escapeHtml(t.nomeCompleto || data.officerName)} • <strong>NASC.:</strong> ${escapeHtml(t.dataNascimento || "--")}</div>
+              <div><strong>REGISTRO:</strong> ${escapeHtml(t.numeroRegistro || "--")} • <strong>CPF:</strong> ${escapeHtml(t.cpf || "--")}</div>
+              <div><strong>CAT./RESULTADO:</strong> ${escapeHtml(t.categoria || "--")} • <strong>EMISSÃO:</strong> ${escapeHtml(t.dataEmissao || "--")} • <strong>VALIDADE:</strong> ${escapeHtml(t.validade || "--")}</div>
+            `;
+          } else {
+            transBox.classList.add("hidden");
+            transBox.innerHTML = "";
+          }
+        }
+
+        if (btnPng) {
+          btnPng.disabled = isDraft;
+          btnPng.classList.toggle("opacity-40", isDraft);
+          btnPng.classList.toggle("cursor-not-allowed", isDraft);
+        }
+        if (btnPrint) {
+          btnPrint.disabled = isDraft;
+          btnPrint.classList.toggle("opacity-40", isDraft);
+          btnPrint.classList.toggle("cursor-not-allowed", isDraft);
+        }
+        document.getElementById("modal-certificate").classList.remove("hidden");
+      }
+
       function openIssuedDocModal(docItem) {
         const officerLine = docItem.officerLine || `${state.officer.name} (${state.officer.badge} - ${state.officer.unit})`;
-        activeCertData = {
+        applyCertModalState({
           code: docItem.type,
           officerLine,
           officerName: docItem.officerName || state.officer.name,
-          courseLine: `${docItem.title} — Parecer: ${docItem.result}${docItem.notes ? " (" + docItem.notes + ")" : ""}`,
+          courseLine: `${docItem.title}${docItem.notes ? " (" + docItem.notes + ")" : ""}`,
           score: docItem.result,
           protocol: docItem.number,
           date: docItem.date,
-          docHeading: docItem.type.toUpperCase() + " OFICIAL",
-          issuerLine: docItem.issuer || "Coordenação ACADEPOL"
-        };
-        document.getElementById("cert-officer-name").textContent = officerLine;
-        document.getElementById("cert-course-title").textContent = activeCertData.courseLine;
-        document.getElementById("cert-score").textContent = docItem.result;
-        document.getElementById("cert-protocol").textContent = docItem.number;
-        document.getElementById("cert-date").textContent = `Emitido em ${docItem.date}`;
-        document.getElementById("modal-certificate").classList.remove("hidden");
+          docHeading: (docItem.type || "DOCUMENTO").toUpperCase() + " — ARQUIVO DIGITAL",
+          issuerLine: docItem.issuer || "Coordenação ACADEPOL",
+          isDraft: docItem.status === "rascunho",
+          signature: docItem.signature || null,
+          transcription: docItem.transcription || null
+        });
       }
 
       let activeCertData = null;
@@ -1937,21 +2042,25 @@
       function openCertificateModal(course, cert) {
         const officerLine = `${state.officer.name} (${state.officer.badge} - ${state.officer.unit})`;
         const courseLine = `${course.code} — ${course.title}`;
-        activeCertData = {
+        applyCertModalState({
           code: course.code,
           officerLine,
           officerName: state.officer.name,
           courseLine,
           score: `${cert.score}%`,
           protocol: cert.protocol,
-          date: cert.date
-        };
-        document.getElementById("cert-officer-name").textContent = officerLine;
-        document.getElementById("cert-course-title").textContent = courseLine;
-        document.getElementById("cert-score").textContent = `${cert.score}%`;
-        document.getElementById("cert-protocol").textContent = cert.protocol;
-        document.getElementById("cert-date").textContent = `Emitido em ${cert.date}`;
-        document.getElementById("modal-certificate").classList.remove("hidden");
+          date: cert.date,
+          docHeading: "CERTIFICADO DE CAPACITAÇÃO — ARQUIVO DIGITAL",
+          issuerLine: "Coordenação ACADEPOL",
+          isDraft: false,
+          signature: {
+            signedBy: "Coordenação ACADEPOL",
+            signedRole: "Diretoria de Ensino • PCESP",
+            signedAt: cert.date,
+            hash: cert.protocol
+          },
+          transcription: null
+        });
       }
 
       function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
@@ -1974,6 +2083,10 @@
 
       function downloadCertificatePng() {
         if (!activeCertData) return;
+        if (activeCertData.isDraft) {
+          showToast("Rascunho bloqueado: exige assinatura digital da Diretoria de Ensino.", "warn");
+          return;
+        }
         const canvas = document.createElement("canvas");
         canvas.width = 1600;
         canvas.height = 1050;
@@ -2034,16 +2147,46 @@
         ctx.lineTo(1440, 368);
         ctx.stroke();
 
-        // Título Certificado
-        ctx.fillStyle = "#475569";
-        ctx.font = "700 22px sans-serif";
-        ctx.fillText("CERTIFICADO DE CAPACITAÇÃO INSTITUCIONAL", 800, 435);
+        // Selo explícito de Arquivo Digital
+        ctx.fillStyle = "#fef3c7";
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 2;
+        ctx.fillRect(460, 386, 680, 38);
+        ctx.strokeRect(460, 386, 680, 38);
+        ctx.fillStyle = "#92400e";
+        ctx.font = "700 17px monospace";
+        ctx.fillText("ARQUIVO DIGITAL • DOCUMENTO EXPEDIDO ELETRONICAMENTE", 800, 411);
+
+        // Título do Documento
+        ctx.fillStyle = "#334155";
+        ctx.font = "700 24px sans-serif";
+        ctx.fillText(activeCertData.docHeading || "CERTIFICADO DE CAPACITAÇÃO — ARQUIVO DIGITAL", 800, 466);
 
         // Corpo do texto
         ctx.fillStyle = "#1e293b";
-        ctx.font = "400 28px sans-serif";
-        const bodyText = `Certificamos que ${activeCertData.officerLine} concluiu com aproveitamento o curso de capacitação ${activeCertData.courseLine}, cumprindo os requisitos do Manual de Diretrizes da PCESP com nota final de ${activeCertData.score}.`;
-        wrapCanvasText(ctx, bodyText, 800, 520, 1200, 48);
+        ctx.font = "400 25px sans-serif";
+        const bodyText = `Policial / Aluno: ${activeCertData.officerLine}. Registro: ${activeCertData.courseLine}. Situação / Resultado: ${activeCertData.score}.`;
+        const nextY = wrapCanvasText(ctx, bodyText, 800, 522, 1240, 40);
+
+        // Dados transcritos padronizados (CNH, RG, Exames) quando houver
+        if (activeCertData.transcription) {
+          const t = activeCertData.transcription;
+          const boxY = Math.max(610, nextY + 34);
+          ctx.fillStyle = "#f8fafc";
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 2;
+          ctx.fillRect(160, boxY, 1280, 148);
+          ctx.strokeRect(160, boxY, 1280, 148);
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "700 18px monospace";
+          ctx.fillText(`DOCUMENTO: ${t.tipoDocumento || "--"}  |  ÓRGÃO: ${t.orgaoEmissor || "--"}  |  STATUS: ${t.statusAptidao || "--"}`, 190, boxY + 36);
+          ctx.font = "400 18px monospace";
+          ctx.fillText(`NOME COMPLETO: ${t.nomeCompleto || activeCertData.officerName}   |   NASCIMENTO: ${t.dataNascimento || "--"}`, 190, boxY + 72);
+          ctx.fillText(`REGISTRO: ${t.numeroRegistro || "--"}   |   CPF: ${t.cpf || "--"}   |   CAT./RES.: ${t.categoria || "--"}`, 190, boxY + 106);
+          ctx.fillText(`EMISSÃO: ${t.dataEmissao || "--"}   |   VALIDADE: ${t.validade || "--"}`, 190, boxY + 136);
+          ctx.textAlign = "center";
+        }
 
         // Rodapé
         ctx.strokeStyle = "#cbd5e1";
@@ -2066,12 +2209,13 @@
         ctx.moveTo(1080, 875);
         ctx.lineTo(1440, 875);
         ctx.stroke();
+        const sig = activeCertData.signature || {};
         ctx.fillStyle = "#0f172a";
-        ctx.font = "700 22px sans-serif";
-        ctx.fillText("Coordenação ACADEPOL", 1260, 908);
-        ctx.fillStyle = "#64748b";
-        ctx.font = "400 17px sans-serif";
-        ctx.fillText("Documento Validado Eletronicamente", 1260, 936);
+        ctx.font = "700 20px sans-serif";
+        ctx.fillText(sig.signedBy ? `Assinado digitalmente: ${sig.signedBy}` : (activeCertData.issuerLine || "Coordenação ACADEPOL"), 1250, 906);
+        ctx.fillStyle = "#475569";
+        ctx.font = "400 15px monospace";
+        ctx.fillText(sig.hash ? `${sig.signedRole || "Diretoria"} • ${sig.signedAt || ""} • ${sig.hash}` : "Arquivo Digital Validado Eletronicamente", 1250, 934);
 
         const safeName = (`Certificado_${activeCertData.code}_${activeCertData.officerName}`)
           .replace(/[\/:*?"<>|\s]+/g, "_");
@@ -2205,7 +2349,8 @@
               <span class="font-mono text-[10px] ${String(t.statusAptidao || "").includes("Regular") ? "text-emerald-400" : "text-amber-400"}">${escapeHtml(t.statusAptidao || "Analisado")}</span>
             </div>
             <p class="text-slate-200">${escapeHtml(t.resumoPadronizado || "")}</p>
-            <p class="text-[10px] font-mono text-slate-400">Nome: ${escapeHtml(t.nomeCompleto || "--")} • Reg.: ${escapeHtml(t.numeroRegistro || "--")} • Cat./Res.: ${escapeHtml(t.categoria || "--")} • Val.: ${escapeHtml(t.validade || "--")}</p>
+            <p class="text-[10px] font-mono text-slate-400">Nome: ${escapeHtml(t.nomeCompleto || "--")} • Nasc.: ${escapeHtml(t.dataNascimento || "--")} • Reg.: ${escapeHtml(t.numeroRegistro || "--")} • CPF: ${escapeHtml(t.cpf || "--")}</p>
+            <p class="text-[10px] font-mono text-slate-500">Cat./Res.: ${escapeHtml(t.categoria || "--")} • Emissão: ${escapeHtml(t.dataEmissao || "--")} • Val.: ${escapeHtml(t.validade || "--")} • Órgão: ${escapeHtml(t.orgaoEmissor || "--")}</p>
           </div>
         `;
       }
@@ -2350,6 +2495,39 @@
               </div>
             `;
           }).join("");
+        }
+
+        const digitalList = document.getElementById("ficha-digital-docs-list");
+        if (digitalList) {
+          const allIssued = (state.issuedDocs || []).slice().reverse();
+          if (allIssued.length === 0) {
+            digitalList.innerHTML = `<p class="text-xs text-slate-500 col-span-full">Nenhum documento digital expedido para sua ficha ainda.</p>`;
+          } else {
+            digitalList.innerHTML = "";
+            allIssued.forEach((docItem) => {
+              const isDraft = docItem.status === "rascunho";
+              const card = document.createElement("div");
+              card.className = `p-3 rounded-lg bg-slate-950 border ${isDraft ? "border-slate-800" : "border-amber-500/40"} flex flex-col justify-between gap-2 text-xs`;
+              card.innerHTML = `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-white">${escapeHtml(docItem.title)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${isDraft ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300"}">${isDraft ? "Rascunho" : "Arquivo Digital"}</span>
+                  </div>
+                  <p class="text-[10px] font-mono text-slate-400">${escapeHtml(docItem.number)} • ${escapeHtml(docItem.date)}</p>
+                </div>
+                <button type="button" class="btn-ficha-dl-png w-full py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 ${isDraft ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"}">
+                  <i class="fa-solid ${isDraft ? "fa-lock" : "fa-download"}"></i>
+                  <span>${isDraft ? "Aguardando Assinatura Digital" : "Baixar PNG (Arquivo Digital)"}</span>
+                </button>
+              `;
+              card.querySelector(".btn-ficha-dl-png").addEventListener("click", () => {
+                openIssuedDocModal(docItem);
+                if (!isDraft) downloadCertificatePng();
+              });
+              digitalList.appendChild(card);
+            });
+          }
         }
       }
 
@@ -2924,6 +3102,7 @@
           result: document.getElementById("emit-doc-result").value,
           notes: document.getElementById("emit-doc-notes").value.trim(),
           date: new Date().toLocaleDateString("pt-BR"),
+          status: "rascunho",
           issuer: state.officer.name,
           officerName: (targetUser.officer && targetUser.officer.name) || targetUser.email || "Policial",
           officerLine: targetUser.officer ? `${targetUser.officer.name} (${targetUser.officer.badge} - ${targetUser.officer.unit})` : (targetUser.email || "Policial")
@@ -2935,10 +3114,10 @@
           await db.collection("users").doc(targetUid).set({ issuedDocs: existing }, { merge: true });
           e.target.reset();
           updateEmitDocNumberSuggestion();
-          showToast(`${docItem.type} emitido para ${docItem.officerName}!`);
+          showToast(`Rascunho de ${docItem.type} gerado! Assine digitalmente na fila abaixo para liberar.`);
           openIssuedDocModal(docItem);
         } catch (err) {
-          showToast("Erro ao emitir documento no Firestore.", "error");
+          showToast("Erro ao gerar rascunho no Firestore.", "error");
         }
       });
 
@@ -2953,6 +3132,9 @@
           if (list) list.innerHTML = "";
           const dirList = document.getElementById("diretoria-submissions-list");
           if (dirList) dirList.innerHTML = "";
+          const draftsList = document.getElementById("diretoria-drafts-list");
+          if (draftsList) draftsList.innerHTML = "";
+          let draftsCount = 0;
           snap.forEach((doc) => {
             const u = doc.data();
             const uid = doc.id;
@@ -3065,24 +3247,95 @@
                   const updated = Object.assign({}, subs);
                   if (updated[key]) updated[key] = Object.assign({}, updated[key], { status: act });
                   const payload = { submissions: updated };
-                  if (act === "Aprovado" && updated[key] && updated[key].transcription) {
-                    const tr = updated[key].transcription;
-                    const stdVal = tr.resumoPadronizado || tr.statusAptidao || "Regular / Apto";
-                    const nextDocs = Object.assign({ custom: {} }, u.docs || {});
-                    nextDocs.custom = Object.assign({}, nextDocs.custom || {});
-                    if (key === "cnh") nextDocs.cnh = stdVal;
-                    else if (key === "rg") nextDocs.idDoc = stdVal;
-                    else if (key === "porte") nextDocs.porte = stdVal;
-                    else nextDocs.custom[updated[key].label || key] = stdVal;
-                    payload.docs = nextDocs;
+                  if (act === "Aprovado" && updated[key]) {
+                    const tr = updated[key].transcription || null;
+                    if (tr) {
+                      const stdVal = tr.resumoPadronizado || tr.statusAptidao || "Regular / Apto";
+                      const nextDocs = Object.assign({ custom: {} }, u.docs || {});
+                      nextDocs.custom = Object.assign({}, nextDocs.custom || {});
+                      if (key === "cnh") nextDocs.cnh = stdVal;
+                      else if (key === "rg") nextDocs.idDoc = stdVal;
+                      else if (key === "porte") nextDocs.porte = stdVal;
+                      else nextDocs.custom[updated[key].label || key] = stdVal;
+                      payload.docs = nextDocs;
+                    }
+                    const curIssued = Array.isArray(u.issuedDocs) ? u.issuedDocs.slice() : [];
+                    const seq = String(curIssued.length + 1).padStart(3, "0");
+                    const yr = new Date().getFullYear();
+                    const digDoc = {
+                      id: "dig-" + key + "-" + Date.now(),
+                      kind: "documento_digital",
+                      sourceSubKey: key,
+                      type: "Documento Digital",
+                      number: `DOC-DIG Nº ${seq}/${yr} - ACADEPOL/PCESP`,
+                      title: `${updated[key].label || key} — Arquivo Digital`,
+                      result: (tr && tr.statusAptidao) || "APTO / HOMOLOGADO",
+                      notes: (tr && tr.resumoPadronizado) || "Documento conferido e homologado pela Diretoria de Ensino.",
+                      date: new Date().toLocaleDateString("pt-BR"),
+                      status: "rascunho",
+                      issuer: state.officer.name,
+                      officerName: uName,
+                      officerLine: u.officer ? `${u.officer.name} (${u.officer.badge} - ${u.officer.unit})` : uName,
+                      transcription: tr
+                    };
+                    curIssued.push(digDoc);
+                    payload.issuedDocs = curIssued;
                   }
                   await db.collection("users").doc(uid).set(payload, { merge: true });
-                  showToast(act === "Aprovado" && payload.docs ? "Documento aprovado e sincronizado na Ficha Cadastral!" : `Documento marcado como ${act}.`);
+                  showToast(act === "Aprovado" ? "Aprovado! Rascunho do Documento Digital gerado para assinatura." : `Documento marcado como ${act}.`);
                 });
               });
               dirList.appendChild(dCard);
             }
+
+            // Renderizar rascunhos pendentes de assinatura digital deste usuário
+            if (draftsList && Array.isArray(u.issuedDocs)) {
+              u.issuedDocs.forEach((docItem) => {
+                if (docItem.status !== "rascunho") return;
+                draftsCount++;
+                const drRow = document.createElement("div");
+                drRow.className = "p-3 rounded-xl bg-slate-950 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs";
+                drRow.innerHTML = `
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold">RASCUNHO</span>
+                      <span class="font-bold text-white truncate">${escapeHtml(docItem.title)}</span>
+                    </div>
+                    <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(uName)} • ${escapeHtml(docItem.number)}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" class="btn-preview-draft px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold">Visualizar</button>
+                    <button type="button" class="btn-sign-draft px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1.5">
+                      <i class="fa-solid fa-signature"></i> Assinar Digitalmente
+                    </button>
+                  </div>
+                `;
+                drRow.querySelector(".btn-preview-draft").addEventListener("click", () => openIssuedDocModal(docItem));
+                drRow.querySelector(".btn-sign-draft").addEventListener("click", async () => {
+                  const updatedDocs = (u.issuedDocs || []).map((d) => {
+                    if (d.id !== docItem.id) return d;
+                    return Object.assign({}, d, {
+                      status: "assinado",
+                      signature: {
+                        signedBy: state.officer.name || "Diretoria ACADEPOL",
+                        signedRole: getRoleLabel(state.accountRole),
+                        signedAt: new Date().toLocaleString("pt-BR"),
+                        hash: generateDigitalHash(docItem.id + "|" + uName)
+                      }
+                    });
+                  });
+                  await db.collection("users").doc(uid).set({ issuedDocs: updatedDocs }, { merge: true });
+                  showToast(`Documento assinado digitalmente e liberado para ${uName}!`);
+                });
+                draftsList.appendChild(drRow);
+              });
+            }
           });
+          const dcEl = document.getElementById("diretoria-drafts-count");
+          if (dcEl) dcEl.textContent = `${draftsCount} rascunho(s)`;
+          if (draftsList && draftsCount === 0) {
+            draftsList.innerHTML = `<p class="text-xs text-slate-500">Nenhum rascunho pendente de assinatura digital.</p>`;
+          }
           if (emitSelect && prevEmitVal && cachedUsersMap[prevEmitVal]) {
             emitSelect.value = prevEmitVal;
           }
