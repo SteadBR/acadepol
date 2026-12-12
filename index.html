@@ -1815,7 +1815,7 @@
       }
 
       function syncCurriculumToFirestore() {
-        if (db && currentUser && (state.accountRole === "admin" || state.accountRole === "instrutor")) {
+        if (db && currentUser && (isAdminUser() || isDiretoriaRole(state.accountRole))) {
           db.collection("acadepol_config").doc("curriculum").set({
             programs: state.programs,
             courses: state.courses,
@@ -1868,6 +1868,10 @@
         return COORDINATOR_ROLES.includes(r);
       }
 
+      function isAdminUser() {
+        return state.accountRole === "admin" || Boolean(state.isMasterAdmin);
+      }
+
       function getRoleLabel(r) {
         const map = {
           aluno: "Aluno",
@@ -1878,6 +1882,18 @@
           admin: "Administrador Master"
         };
         return map[r] || "Aluno";
+      }
+
+      function getCombinedCargoLabel(role, badge) {
+        const roleLabel = getRoleLabel(role);
+        const badgeStr = (badge || "").trim();
+        if (!role || role === "aluno") {
+          return badgeStr || "Aluno";
+        }
+        if (badgeStr && badgeStr.toLowerCase() !== roleLabel.toLowerCase()) {
+          return `${roleLabel} • ${badgeStr}`;
+        }
+        return roleLabel;
       }
 
       function isModulesUnlocked() {
@@ -1898,7 +1914,7 @@
         if (tab === "instructor" && state.role !== "instrutor") {
           tab = "overview";
         }
-        if (tab === "admin" && state.accountRole !== "admin") {
+        if (tab === "admin" && !isAdminUser()) {
           tab = "overview";
         }
         state.activeTab = tab;
@@ -1926,7 +1942,7 @@
         state.role = role;
         if (!silent) saveState();
         const isInst = role === "instrutor";
-        const isAdm = state.accountRole === "admin";
+        const isAdm = isAdminUser();
         document.getElementById("nav-tab-instructor").classList.toggle("hidden", !isInst);
         document.getElementById("nav-tab-instructor-mobile").classList.toggle("hidden", !isInst);
         document.getElementById("nav-tab-admin").classList.toggle("hidden", !isAdm);
@@ -1956,7 +1972,7 @@
 
       function renderHeader() {
         document.getElementById("header-officer-name").textContent = state.officer.name;
-        document.getElementById("header-officer-badge").textContent = state.officer.badge;
+        document.getElementById("header-officer-badge").textContent = getCombinedCargoLabel(state.accountRole, state.officer.badge);
       }
 
       function getProgramProgress(program) {
@@ -2546,26 +2562,31 @@
         }
         docs.slice().reverse().forEach((docItem) => {
           const isDraft = docItem.status === "rascunho";
-          const isBad = (docItem.result || "").includes("INAPTO") || (docItem.result || "").includes("PENDENTE");
+          const isRevoked = docItem.status === "revogado";
+          const rv = docItem.revocation || {};
+          const hideJust = Boolean(rv.sigilo) && !isDiretoriaRole(state.accountRole);
+          const isBad = isRevoked || (docItem.result || "").includes("INAPTO") || (docItem.result || "").includes("PENDENTE");
           const card = document.createElement("div");
-          card.className = `rounded-xl bg-slate-900 border ${isDraft ? "border-slate-700" : isBad ? "border-rose-500/40" : "border-amber-500/40"} p-5 flex flex-col justify-between gap-3`;
+          card.className = `relative overflow-hidden rounded-xl bg-slate-900 border ${isRevoked ? "border-rose-500/70" : isDraft ? "border-slate-700" : isBad ? "border-rose-500/40" : "border-amber-500/40"} p-5 flex flex-col justify-between gap-3`;
           card.innerHTML = `
+            ${isRevoked ? `<div class="pointer-events-none select-none absolute -right-8 top-4 rotate-[32deg] bg-rose-600/90 text-white text-[10px] font-black tracking-widest px-9 py-0.5 shadow">REVOGADO</div>` : ""}
             <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-mono font-bold text-amber-400">${escapeHtml(docItem.type)}</span>
+              <div class="flex items-center justify-between gap-2 pr-6">
+                <span class="text-[11px] font-mono font-bold ${isRevoked ? "text-rose-400" : "text-amber-400"}">${escapeHtml(docItem.type)}</span>
                 <span class="text-[11px] font-mono text-slate-400">${escapeHtml(docItem.date)}</span>
               </div>
               <h4 class="text-sm font-bold text-white">${escapeHtml(docItem.title)}</h4>
               <p class="text-[11px] font-mono text-slate-400">${escapeHtml(docItem.number)}</p>
               <div class="flex flex-wrap gap-1.5">
-                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold ${isDraft ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300"}">
-                  ${isDraft ? "Rascunho — Aguardando Assinatura Digital" : "Arquivo Digital • Assinado"}
+                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold ${isRevoked ? "bg-rose-500/20 text-rose-300 border border-rose-500/40" : isDraft ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300"}">
+                  ${isRevoked ? "REVOGADO • Sem Validade" : isDraft ? "Rascunho — Aguardando Assinatura Digital" : "Arquivo Digital • Assinado"}
                 </span>
                 <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold ${isBad ? "bg-rose-500/20 text-rose-300" : "bg-blue-500/20 text-blue-300"}">${escapeHtml(docItem.result)}</span>
               </div>
+              ${isRevoked ? `<p class="text-[11px] text-rose-300 bg-rose-950/50 border border-rose-900/60 rounded-lg p-2">${hideJust ? '<i class="fa-solid fa-lock mr-1"></i>Revogado sob Segredo / Sigilo Institucional.' : `<strong>Base Legal:</strong> ${escapeHtml(rv.legalBasis || "--")} — ${escapeHtml(rv.justification || "--")}`}</p>` : ""}
             </div>
-            <button type="button" class="btn-view-issued w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white flex items-center justify-center gap-2">
-              <i class="fa-solid ${isDraft ? "fa-eye" : "fa-image"} text-amber-400"></i> ${isDraft ? "Visualizar Rascunho" : "Visualizar / Baixar PNG Digital"}
+            <button type="button" class="btn-view-issued w-full py-2 rounded-lg ${isRevoked ? "bg-rose-950/70 hover:bg-rose-900/80 border border-rose-500/40 text-rose-200" : "bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white"} text-xs font-semibold flex items-center justify-center gap-2">
+              <i class="fa-solid ${isRevoked ? "fa-ban text-rose-400" : isDraft ? "fa-eye text-amber-400" : "fa-image text-amber-400"}"></i> ${isRevoked ? "Visualizar Documento Revogado" : isDraft ? "Visualizar Rascunho" : "Visualizar / Baixar PNG Digital"}
             </button>
           `;
           card.querySelector(".btn-view-issued").addEventListener("click", () => openIssuedDocModal(docItem));
@@ -3260,7 +3281,7 @@
 
       function renderFicha() {
         document.getElementById("ficha-name").textContent = state.officer.name || "--";
-        document.getElementById("ficha-badge").textContent = state.officer.badge || "--";
+        document.getElementById("ficha-badge").textContent = getCombinedCargoLabel(state.accountRole, state.officer.badge) || "--";
         document.getElementById("ficha-unit").textContent = state.officer.unit || "--";
         document.getElementById("ficha-email").textContent = state.officer.email || (currentUser && currentUser.email) || "--";
 
@@ -3357,7 +3378,7 @@
           pill.innerHTML = `<span>${escapeHtml(t)}</span><button type="button" class="btn-del-doctype text-rose-400 hover:text-rose-300"><i class="fa-solid fa-xmark"></i></button>`;
           pill.querySelector(".btn-del-doctype").addEventListener("click", () => {
             state.customDocTypes.splice(idx, 1);
-            if (db && state.accountRole === "admin") {
+            if (db && isAdminUser()) {
               db.collection("acadepol_config").doc("doc_types").set({ types: state.customDocTypes }, { merge: true }).catch(() => {});
             }
             renderDocTypesAdmin();
@@ -3383,7 +3404,7 @@
                 state.requiredOnboardingDocs = { cnh: true, rg: true, exame_medico: true };
               }
               state.requiredOnboardingDocs[item.key] = ev.target.checked;
-              if (db && state.accountRole === "admin") {
+              if (db && isAdminUser()) {
                 db.collection("acadepol_config").doc("doc_types").set({
                   types: state.customDocTypes,
                   requiredMap: state.requiredOnboardingDocs
@@ -3483,7 +3504,7 @@
 
       // Modal Perfil (Edição exclusiva para Administradores; alunos vão para Ficha Cadastral)
       document.getElementById("btn-profile-modal").addEventListener("click", () => {
-        if (state.accountRole !== "admin") {
+        if (!isAdminUser()) {
           setActiveTab("ficha");
           showToast("Somente Administradores podem alterar dados funcionais.", "warn");
           return;
@@ -3498,7 +3519,7 @@
       });
       document.getElementById("form-profile").addEventListener("submit", (e) => {
         e.preventDefault();
-        if (state.accountRole !== "admin") {
+        if (!isAdminUser()) {
           showToast("Ação restrita a Administradores.", "error");
           return;
         }
@@ -3768,7 +3789,7 @@
       // Admin: Cadastrar Novo Policial usando instância secundária do Firebase Auth
       document.getElementById("form-admin-create-user").addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (state.accountRole !== "admin" || !db) return;
+        if (!isAdminUser() || !db) return;
         const name = document.getElementById("adm-new-name").value.trim();
         const badge = document.getElementById("adm-new-badge").value.trim();
         const unit = document.getElementById("adm-new-unit").value.trim();
@@ -3873,7 +3894,7 @@
 
       document.getElementById("form-add-doc-type").addEventListener("submit", (e) => {
         e.preventDefault();
-        if (state.accountRole !== "admin") return;
+        if (!isAdminUser()) return;
         const val = document.getElementById("new-doc-type-name").value.trim();
         if (!val) return;
         if (!state.customDocTypes.includes(val)) {
@@ -3946,7 +3967,7 @@
 
       document.getElementById("form-mail-config").addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (state.accountRole !== "admin") return;
+        if (!isAdminUser()) return;
         const url = document.getElementById("adm-mail-webhook-url").value.trim();
         state.mailWebhookUrl = url;
         if (db) {
@@ -4010,7 +4031,7 @@
 
       document.getElementById("form-approve-enrollment").addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (state.accountRole !== "admin" || !db) return;
+        if (!isAdminUser() || !db) return;
         const reqId = document.getElementById("apr-req-id").value;
         const name = document.getElementById("apr-name").value.trim();
         const rg = document.getElementById("apr-rg").value.trim();
@@ -4158,7 +4179,7 @@
       });
 
       document.getElementById("btn-admin-send-reset").addEventListener("click", async () => {
-        if (state.accountRole !== "admin" || !auth) return;
+        if (!isAdminUser() || !auth) return;
         const targetEmail = (document.getElementById("edit-u-auth-email").value || document.getElementById("edit-u-email").value || "").trim().toLowerCase();
         if (!targetEmail || !targetEmail.includes("@")) {
           showToast("Este policial não possui um e-mail real cadastrado para redefinição.", "error");
@@ -4215,7 +4236,7 @@
 
       document.getElementById("form-admin-edit-user").addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (state.accountRole !== "admin" || !db) return;
+        if (!isAdminUser() || !db) return;
         const uid = document.getElementById("edit-u-uid").value;
         const custom = {};
         document.querySelectorAll(".edit-custom-doc-select").forEach((sel) => {
@@ -4532,7 +4553,7 @@
         let enrollCount = 0;
         let issuedCount = 0;
         const canRevoke = isCoordinatorOrAbove(state.accountRole);
-        const isAdm = state.accountRole === "admin";
+        const isAdm = isAdminUser();
 
         Object.entries(cachedUsersMap).forEach(([uid, u]) => {
           if (!matchesDirSearch(uid, u)) return;
@@ -4829,7 +4850,7 @@
             row.innerHTML = `
               <div class="min-w-0">
                 <p class="font-semibold text-white truncate">${escapeHtml(uName)}</p>
-                <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(u.email || "")} • ${escapeHtml(uRole)} • <span class="${uStatus === "aprovado" ? "text-emerald-400" : uStatus === "bloqueado" ? "text-rose-400" : "text-amber-400"}">${escapeHtml(uStatus)}</span></p>
+                <p class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(u.email || "")} • ${escapeHtml(getCombinedCargoLabel(uRole, u.officer && u.officer.badge))} • <span class="${uStatus === "aprovado" ? "text-emerald-400" : uStatus === "bloqueado" ? "text-rose-400" : "text-amber-400"}">${escapeHtml(uStatus)}</span></p>
                 ${(u.officer && (u.officer.rg || u.officer.discord)) ? `<p class="text-[10px] font-mono text-slate-500 truncate">${u.officer.rg ? "RG: " + escapeHtml(u.officer.rg) : ""}${u.officer.rg && u.officer.discord ? " • " : ""}${u.officer.discord ? "Discord: " + escapeHtml(u.officer.discord) : ""}</p>` : ""}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -4978,7 +4999,7 @@
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
             }).catch(() => {});
           } else if (isMaster && snap.data().status !== "aprovado") {
-            await userRef.set({ status: "aprovado", role: "admin" }, { merge: true }).catch(() => {});
+            await userRef.set({ status: "aprovado" }, { merge: true }).catch(() => {});
           }
 
           let loggedAccess = false;
@@ -5007,7 +5028,8 @@
             document.getElementById("auth-screen").classList.add("hidden");
             document.getElementById("status-screen").classList.add("hidden");
 
-            state.accountRole = isMaster ? "admin" : (data.role || "aluno");
+            state.isMasterAdmin = isMaster;
+            state.accountRole = data.role || (isMaster ? "admin" : "aluno");
             state.enrollmentApproved = Boolean(data.enrollmentApproved);
             state.assignedCourseId = data.assignedCourseId || "";
             state.assignedCourseTitle = data.assignedCourseTitle || "";
@@ -5018,7 +5040,7 @@
             if (Array.isArray(data.completedLessons)) state.completedLessons = data.completedLessons;
             if (data.passedCourses) state.passedCourses = data.passedCourses;
 
-            const canManage = isDiretoriaRole(state.accountRole);
+            const canManage = isDiretoriaRole(state.accountRole) || Boolean(state.isMasterAdmin);
             document.getElementById("role-switcher-box").classList.toggle("hidden", !canManage);
             if (!initialRoleApplied) {
               initialRoleApplied = true;
