@@ -1975,7 +1975,7 @@
 
             const canManage = state.accountRole === "admin" || state.accountRole === "instrutor";
             document.getElementById("role-switcher-box").classList.toggle("hidden", !canManage);
-            setRole(canManage ? (state.role || "instrutor") : "aluno", true);
+            setRole(canManage ? "instrutor" : "aluno", true);
             setActiveTab(state.activeTab || "overview", true);
 
             if (canManage) {
