@@ -115,7 +115,7 @@
         </form>
 
         <p class="text-[11px] text-center text-slate-500 font-mono">
-          Acesso restrito a policiais cadastrados pela Administração (@pcesp.gov.br).
+          Acesso exclusivo para e-mails @pcesp.gov.br • Aprovação ACADEPOL.
         </p>
       </div>
     </div>
@@ -2390,8 +2390,6 @@
         document.getElementById("auth-error-box").classList.add("hidden");
       }
 
-
-
       function maskEmail(email) {
         const parts = String(email || "").split("@");
         if (parts.length !== 2) return "***";
@@ -2479,7 +2477,7 @@
           } else if (code === "auth/unauthorized-domain") {
             showAuthError("Domínio não autorizado no Firebase (Authentication → Settings → Domínios autorizados).");
           } else if (code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/wrong-password") {
-            showAuthError("E-mail ou senha incorretos (ou conta ainda não criada em 'Solicitar Acesso').");
+            showAuthError("E-mail ou senha incorretos (ou conta ainda não cadastrada pelo Administrador).");
           } else if (code === "firestore/permission-denied-alias") {
             showAuthError("O Firestore bloqueou a leitura de email_aliases. Atualize as Regras do Firestore.");
           } else {
