@@ -507,6 +507,16 @@
       </div>
 
       <div id="certificates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div class="pt-4 border-t border-slate-800 space-y-3">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-file-shield text-amber-400"></i> Laudos, Certificações &amp; Habilitações Oficiais Emitidos
+          </h3>
+          <p class="text-xs text-slate-400">Documentos expedidos diretamente pelos instrutores e coordenação da ACADEPOL para sua ficha.</p>
+        </div>
+        <div id="issued-docs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
     </section>
 
     <!-- ABA: FICHA CADASTRAL DO ALUNO (SOMENTE LEITURA PARA NÃO-ADMINS) -->
@@ -635,6 +645,62 @@
         </div>
       </div>
 
+      <!-- Emissão de Laudos, Certificações e Habilitações -->
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-file-signature text-amber-400"></i> Emitir Laudo, Certificação ou Habilitação
+            </h3>
+            <p class="text-xs text-slate-400">Expeça documentos oficiais numerados diretamente para a ficha do policial (disponível para download em PNG/PDF).</p>
+          </div>
+        </div>
+
+        <form id="form-emit-doc" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Policial Destinatário</label>
+            <select id="emit-target-uid" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500">
+              <option value="">Carregando policiais...</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Tipo de Documento</label>
+            <select id="emit-doc-type" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500">
+              <option value="Laudo Técnico">Laudo Técnico / Avaliação de Tiro</option>
+              <option value="Laudo Psicológico">Laudo Psicológico / Aptidão</option>
+              <option value="Certificação">Certificação de Curso / Especialização</option>
+              <option value="Habilitação">Habilitação de Armamento / Tática</option>
+              <option value="Credencial">Credencial / Porte Institucional</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Numeração (Cronológica / Editável)</label>
+            <input id="emit-doc-number" type="text" required placeholder="LAUDO Nº 001/2026 - ACADEPOL" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs text-slate-400 mb-1">Título / Especificação</label>
+            <input id="emit-doc-title" type="text" required placeholder="Ex: Laudo de Aptidão para Emprego de Rifle IA2 (TAT II)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Parecer / Resultado</label>
+            <select id="emit-doc-result" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500">
+              <option value="APTO / HABILITADO">APTO / HABILITADO</option>
+              <option value="APROVADO COM DISTINÇÃO">APROVADO COM DISTINÇÃO</option>
+              <option value="INAPTO / RESTRITO">INAPTO / RESTRITO</option>
+              <option value="PENDENTE DE REAVALIAÇÃO">PENDENTE DE REAVALIAÇÃO</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs text-slate-400 mb-1">Observações / Fundamentação</label>
+            <textarea id="emit-doc-notes" rows="2" placeholder="Base legal (ex: Arts. 25º e 26º do Manual de Diretrizes) e observações do instrutor..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+          <div class="md:col-span-3 flex justify-end">
+            <button id="btn-emit-doc-submit" type="submit" class="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-2">
+              <i class="fa-solid fa-stamp"></i> Emitir Documento Oficial
+            </button>
+          </div>
+        </form>
+      </div>
     </section>
 
     <!-- ABA: PAINEL ADMINISTRATIVO (EXCLUSIVO ADMINISTRADORES) -->
@@ -1151,6 +1217,7 @@
           quizzes: JSON.parse(JSON.stringify(DEFAULT_QUIZZES)),
           completedLessons: [],
           passedCourses: {},
+          issuedDocs: [],
           activeCourseId: null,
           activeQuizCourseId: null
         };
@@ -1614,7 +1681,8 @@
         const passedIds = Object.keys(state.passedCourses);
 
         if (passedIds.length === 0) {
-          grid.innerHTML = `<div class="col-span-full rounded-xl bg-slate-900 border border-slate-800 p-8 text-center text-xs text-slate-400">Você ainda não possui habilitações emitidas. Conclua uma avaliação na aba <strong>Provas &amp; Simulados</strong> com nota mínima de 70%.</div>`;
+          grid.innerHTML = `<div class="col-span-full rounded-xl bg-slate-900 border border-slate-800 p-8 text-center text-xs text-slate-400">Você ainda não possui certificados de simulados. Conclua uma avaliação na aba <strong>Provas &amp; Simulados</strong> com nota mínima de 70%.</div>`;
+          renderIssuedDocs();
           return;
         }
 
@@ -1642,6 +1710,60 @@
           card.querySelector(".btn-view-cert").addEventListener("click", () => openCertificateModal(course, cert));
           grid.appendChild(card);
         });
+        renderIssuedDocs();
+      }
+
+      function renderIssuedDocs() {
+        const grid = document.getElementById("issued-docs-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        const docs = state.issuedDocs || [];
+        if (docs.length === 0) {
+          grid.innerHTML = `<div class="col-span-full rounded-xl bg-slate-900 border border-slate-800 p-6 text-center text-xs text-slate-500">Nenhum laudo, certificação ou habilitação avulsa emitida para sua ficha até o momento.</div>`;
+          return;
+        }
+        docs.slice().reverse().forEach((docItem) => {
+          const isBad = (docItem.result || "").includes("INAPTO") || (docItem.result || "").includes("PENDENTE");
+          const card = document.createElement("div");
+          card.className = `rounded-xl bg-slate-900 border ${isBad ? "border-rose-500/40" : "border-amber-500/40"} p-5 flex flex-col justify-between gap-3`;
+          card.innerHTML = `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-mono font-bold text-amber-400">${escapeHtml(docItem.type)}</span>
+                <span class="text-[11px] font-mono text-slate-400">${escapeHtml(docItem.date)}</span>
+              </div>
+              <h4 class="text-sm font-bold text-white">${escapeHtml(docItem.title)}</h4>
+              <p class="text-[11px] font-mono text-slate-400">${escapeHtml(docItem.number)}</p>
+              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold ${isBad ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/20 text-emerald-300"}">${escapeHtml(docItem.result)}</span>
+            </div>
+            <button type="button" class="btn-view-issued w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white flex items-center justify-center gap-2">
+              <i class="fa-solid fa-image text-amber-400"></i> Visualizar / Salvar PNG
+            </button>
+          `;
+          card.querySelector(".btn-view-issued").addEventListener("click", () => openIssuedDocModal(docItem));
+          grid.appendChild(card);
+        });
+      }
+
+      function openIssuedDocModal(docItem) {
+        const officerLine = docItem.officerLine || `${state.officer.name} (${state.officer.badge} - ${state.officer.unit})`;
+        activeCertData = {
+          code: docItem.type,
+          officerLine,
+          officerName: docItem.officerName || state.officer.name,
+          courseLine: `${docItem.title} — Parecer: ${docItem.result}${docItem.notes ? " (" + docItem.notes + ")" : ""}`,
+          score: docItem.result,
+          protocol: docItem.number,
+          date: docItem.date,
+          docHeading: docItem.type.toUpperCase() + " OFICIAL",
+          issuerLine: docItem.issuer || "Coordenação ACADEPOL"
+        };
+        document.getElementById("cert-officer-name").textContent = officerLine;
+        document.getElementById("cert-course-title").textContent = activeCertData.courseLine;
+        document.getElementById("cert-score").textContent = docItem.result;
+        document.getElementById("cert-protocol").textContent = docItem.number;
+        document.getElementById("cert-date").textContent = `Emitido em ${docItem.date}`;
+        document.getElementById("modal-certificate").classList.remove("hidden");
       }
 
       let activeCertData = null;
@@ -2328,16 +2450,87 @@
         }
       }
 
+      let cachedUsersMap = {};
+
+      function updateEmitDocNumberSuggestion() {
+        const typeEl = document.getElementById("emit-doc-type");
+        const numEl = document.getElementById("emit-doc-number");
+        if (!typeEl || !numEl) return;
+        const prefixMap = {
+          "Laudo Técnico": "LAUDO",
+          "Laudo Psicológico": "LAUDO-PSI",
+          "Certificação": "CERT",
+          "Habilitação": "HAB",
+          "Credencial": "CRED"
+        };
+        const prefix = prefixMap[typeEl.value] || "DOC";
+        let total = 0;
+        Object.values(cachedUsersMap).forEach((u) => {
+          if (Array.isArray(u.issuedDocs)) total += u.issuedDocs.length;
+        });
+        const nextNum = String(total + 1).padStart(3, "0");
+        const year = new Date().getFullYear();
+        numEl.value = `${prefix} Nº ${nextNum}/${year} - ACADEPOL/PCESP`;
+      }
+
+      document.getElementById("emit-doc-type").addEventListener("change", updateEmitDocNumberSuggestion);
+
+      document.getElementById("form-emit-doc").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!db || (state.accountRole !== "admin" && state.accountRole !== "instrutor")) return;
+        const targetUid = document.getElementById("emit-target-uid").value;
+        const targetUser = cachedUsersMap[targetUid];
+        if (!targetUid || !targetUser) {
+          showToast("Selecione um policial destinatário válido.", "warn");
+          return;
+        }
+        const docItem = {
+          id: "doc-" + Date.now(),
+          type: document.getElementById("emit-doc-type").value,
+          number: document.getElementById("emit-doc-number").value.trim(),
+          title: document.getElementById("emit-doc-title").value.trim(),
+          result: document.getElementById("emit-doc-result").value,
+          notes: document.getElementById("emit-doc-notes").value.trim(),
+          date: new Date().toLocaleDateString("pt-BR"),
+          issuer: state.officer.name,
+          officerName: (targetUser.officer && targetUser.officer.name) || targetUser.email || "Policial",
+          officerLine: targetUser.officer ? `${targetUser.officer.name} (${targetUser.officer.badge} - ${targetUser.officer.unit})` : (targetUser.email || "Policial")
+        };
+
+        const existing = Array.isArray(targetUser.issuedDocs) ? targetUser.issuedDocs.slice() : [];
+        existing.push(docItem);
+        try {
+          await db.collection("users").doc(targetUid).set({ issuedDocs: existing }, { merge: true });
+          e.target.reset();
+          updateEmitDocNumberSuggestion();
+          showToast(`${docItem.type} emitido para ${docItem.officerName}!`);
+          openIssuedDocModal(docItem);
+        } catch (err) {
+          showToast("Erro ao emitir documento no Firestore.", "error");
+        }
+      });
+
       function attachAdminListeners() {
         if (!db || unsubAdminUsers) return;
         unsubAdminUsers = db.collection("users").onSnapshot((snap) => {
+          cachedUsersMap = {};
+          const emitSelect = document.getElementById("emit-target-uid");
+          const prevEmitVal = emitSelect ? emitSelect.value : "";
+          if (emitSelect) emitSelect.innerHTML = "";
           const list = document.getElementById("admin-users-list");
           if (!list) return;
           list.innerHTML = "";
           snap.forEach((doc) => {
             const u = doc.data();
             const uid = doc.id;
+            cachedUsersMap[uid] = u;
             const uName = (u.officer && u.officer.name) || u.email || uid;
+            if (emitSelect) {
+              const opt = document.createElement("option");
+              opt.value = uid;
+              opt.textContent = `${uName} (${(u.officer && u.officer.badge) || "Policial"})`;
+              emitSelect.appendChild(opt);
+            }
             const uStatus = u.status || "pendente";
             const uRole = u.role || "aluno";
             const isMaster = (u.email || "").toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
@@ -2364,6 +2557,10 @@
             }
             list.appendChild(row);
           });
+          if (emitSelect && prevEmitVal && cachedUsersMap[prevEmitVal]) {
+            emitSelect.value = prevEmitVal;
+          }
+          updateEmitDocNumberSuggestion();
         }, () => {});
 
         unsubAdminLogs = db.collection("access_logs").orderBy("timestamp", "desc").limit(15).onSnapshot((snap) => {
@@ -2452,6 +2649,7 @@
             state.accountRole = isMaster ? "admin" : (data.role || "aluno");
             if (data.officer) state.officer = data.officer;
             if (data.docs) state.docs = data.docs;
+            if (Array.isArray(data.issuedDocs)) state.issuedDocs = data.issuedDocs;
             if (Array.isArray(data.completedLessons)) state.completedLessons = data.completedLessons;
             if (data.passedCourses) state.passedCourses = data.passedCourses;
 
