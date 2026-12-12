@@ -133,20 +133,17 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">E-mail (Real — para acesso e recuperação)</label>
+            <label class="block text-xs text-slate-400 mb-1">E-mail (para receber seus dados de acesso)</label>
             <input id="reg-email" type="email" required placeholder="seuemail@gmail.com" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
           </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Senha (mín. 6 caracteres)</label>
-            <input id="reg-password" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
-          </div>
+          <div id="reg-success-box" class="hidden rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-3 py-2.5 text-xs text-emerald-300"></div>
           <button id="btn-register-submit" type="submit" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2">
             <i class="fa-solid fa-user-plus"></i> Enviar Matrícula
           </button>
         </form>
 
         <p class="text-[11px] text-center text-slate-500 font-mono">
-          Acesso exclusivo para e-mails @pcesp.gov.br • Aprovação ACADEPOL.
+          Matrícula sujeita à aprovação da ACADEPOL • Dados de acesso enviados por e-mail.
         </p>
       </div>
     </div>
@@ -803,7 +800,23 @@
         <i class="fa-solid fa-user-shield text-amber-400 text-xl"></i>
         <div>
           <h2 class="text-sm font-bold text-amber-300">Painel Administrativo — Gestão de Efetivo, Documentação &amp; Segurança</h2>
-          <p class="text-xs text-slate-300">Cadastre e-mails de policiais, edite cargos/divisões, gerencie fichas documentais e audite acessos.</p>
+          <p class="text-xs text-slate-300">Aprove matrículas, cadastre e-mails de policiais, edite cargos/divisões, gerencie fichas documentais e audite acessos.</p>
+        </div>
+      </div>
+
+      <!-- Matrículas Pendentes -->
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-id-card-clip text-amber-400"></i> Solicitações de Matrícula Pendentes
+            </h3>
+            <p class="text-xs text-slate-400">Ao aprovar, selecione o curso, a Delegacia e gere a senha de acesso para envio automático por e-mail.</p>
+          </div>
+          <span id="admin-enrollments-count" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">0 pendentes</span>
+        </div>
+        <div id="admin-enrollments-list" class="space-y-2 max-h-80 overflow-y-auto scrollbar-thin pr-1">
+          <p class="text-xs text-slate-500">Nenhuma solicitação de matrícula pendente.</p>
         </div>
       </div>
 
@@ -923,6 +936,27 @@
         <div class="flex flex-wrap gap-2">
           <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors">Salvar Configuração IA</button>
           <button id="btn-test-ai-worker" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition-colors">Testar Conexão</button>
+        </div>
+      </form>
+
+      <!-- Configuração Envio Automático de E-mail (Google Apps Script) -->
+      <form id="form-mail-config" class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-envelope-circle-check text-blue-400"></i> Envio Automático de E-mail de Matrícula (Google Apps Script)
+            </h3>
+            <p class="text-xs text-slate-400">Cole a URL do Web App do Google Apps Script (<code class="text-amber-300">apps_script_email_pcesp.gs</code>) para enviar login e senha automaticamente. Se vazio, abre o cliente de e-mail (<code class="text-slate-300">mailto:</code>) e copia os dados.</p>
+          </div>
+          <span id="mail-webhook-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-800 text-slate-400 border border-slate-700 shrink-0">Fallback mailto:</span>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">URL do Web App (Google Apps Script)</label>
+          <input id="adm-mail-webhook-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 font-mono" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors">Salvar URL de E-mail</button>
+          <button id="btn-test-mail-webhook" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition-colors">Enviar E-mail Teste</button>
         </div>
       </form>
     </section>
@@ -1138,9 +1172,86 @@
           <div id="edit-custom-docs-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
         </div>
       </div>
-      <div class="px-5 py-3.5 border-t border-slate-800 flex justify-end gap-2">
+      <div class="px-5 py-3.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <button id="btn-admin-send-reset" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-semibold text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-key"></i> Enviar Redefinição de Senha por E-mail
+        </button>
         <button type="submit" class="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
           Salvar Alterações da Ficha
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: APROVAR MATRÍCULA -->
+  <div id="modal-approve-enrollment" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-approve-enrollment" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-check text-emerald-400"></i> Aprovar Matrícula &amp; Gerar Acesso
+        </h3>
+        <button id="btn-close-approve-modal" type="button" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3 scrollbar-thin flex-1">
+        <input id="apr-req-id" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nome do Aluno</label>
+            <input id="apr-name" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">RG / Discord</label>
+            <input id="apr-rg-discord" type="text" readonly class="w-full px-3 py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-xs text-slate-400 font-mono" />
+            <input id="apr-rg" type="hidden" />
+            <input id="apr-discord" type="hidden" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Curso que o Aluno irá cursar</label>
+          <select id="apr-course" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Delegacia / Unidade</label>
+          <input id="apr-unit" type="text" list="pcesp-units-datalist" required placeholder="Ex: 1º DP, DEIC, GARRA, ACADEPOL..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          <datalist id="pcesp-units-datalist">
+            <option value="ACADEPOL"></option>
+            <option value="1º Distrito Policial (1º DP)"></option>
+            <option value="2º Distrito Policial (2º DP)"></option>
+            <option value="3º Distrito Policial (3º DP)"></option>
+            <option value="DEIC"></option>
+            <option value="DHPP"></option>
+            <option value="DENARC"></option>
+            <option value="GARRA / DOPE"></option>
+            <option value="GOE"></option>
+            <option value="SAT / Aerotático"></option>
+            <option value="Corregedoria PCESP"></option>
+            <option value="Delegacia Seccional"></option>
+          </datalist>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">E-mail de Acesso (Login e Envio)</label>
+            <input id="apr-email" type="email" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">E-mail RP (Opcional @pcesp.gov.br)</label>
+            <input id="apr-rp-email" type="email" placeholder="aluno@pcesp.gov.br" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Senha Gerada (mín. 6 caracteres — será enviada no e-mail)</label>
+          <div class="flex gap-2">
+            <input id="apr-password" type="text" minlength="6" required class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-amber-500/40 text-xs text-amber-300 font-mono focus:outline-none focus:border-amber-500" />
+            <button id="btn-apr-gen-pass" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700 shrink-0" title="Gerar nova senha">
+              <i class="fa-solid fa-shuffle mr-1"></i>Gerar
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-800 flex justify-end gap-2 shrink-0">
+        <button id="btn-apr-cancel" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">Cancelar</button>
+        <button id="btn-apr-submit" type="submit" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-paper-plane"></i> Aprovar e Enviar E-mail
         </button>
       </div>
     </form>
@@ -1187,6 +1298,7 @@
       let unsubUserDoc = null;
       let unsubAdminUsers = null;
       let unsubAdminLogs = null;
+      let unsubAdminEnrollments = null;
       let manualRoleOverride = null;
       let initialRoleApplied = false;
 
@@ -1414,6 +1526,7 @@
           },
           aiWorkerUrl: "https://acadepol.leovitorjipa.workers.dev",
           aiAutoTranscribe: true,
+          mailWebhookUrl: "",
           customDocTypes: ["Curso de Direção Tática", "Exame Psicotécnico"],
           requiredOnboardingDocs: { cnh: true, rg: true, exame_medico: true },
           courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
@@ -2924,7 +3037,9 @@
       document.getElementById("form-register").addEventListener("submit", async (e) => {
         e.preventDefault();
         clearAuthError();
-        if (!auth || !db) {
+        const successBox = document.getElementById("reg-success-box");
+        if (successBox) successBox.classList.add("hidden");
+        if (!db) {
           showAuthError("Serviço Firebase indisponível neste ambiente.");
           return;
         }
@@ -2932,46 +3047,32 @@
         const rg = document.getElementById("reg-rg").value.trim();
         const discord = document.getElementById("reg-discord").value.trim();
         const email = document.getElementById("reg-email").value.trim().toLowerCase();
-        const pass = document.getElementById("reg-password").value;
-        if (!email || !email.includes("@")) {
-          showAuthError("Informe um e-mail válido.");
+        if (!name || !rg || !discord || !email || !email.includes("@")) {
+          showAuthError("Preencha Nome, RG, Discord e um E-mail válido.");
           return;
         }
-        const isMaster = email === MASTER_ADMIN_EMAIL.toLowerCase();
         const btn = document.getElementById("btn-register-submit");
         btn.disabled = true;
         btn.textContent = "Enviando matrícula...";
         try {
-          const cred = await auth.createUserWithEmailAndPassword(email, pass);
-          await db.collection("users").doc(cred.user.uid).set({
+          await db.collection("enrollment_requests").add({
+            name,
+            rg,
+            discord,
             email,
-            officer: {
-              name,
-              rg,
-              discord,
-              badge: isMaster ? "Coordenação" : "Aluno / Matrícula",
-              unit: "ACADEPOL",
-              email: ""
-            },
-            role: isMaster ? "admin" : "aluno",
-            status: isMaster ? "aprovado" : "pendente",
-            enrollmentApproved: isMaster,
-            docs: {
-              porte: "Pendente",
-              cnh: "Pendente",
-              idDoc: rg ? `RG ${rg} (Em conferência)` : "Pendente",
-              funcional: "Pendente",
-              custom: {}
-            },
-            completedLessons: [],
-            passedCourses: {},
+            status: "pendente",
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
-          showToast(isMaster ? "Conta Master Admin criada!" : "Matrícula enviada! Aguarde aprovação.");
+          e.target.reset();
+          if (successBox) {
+            successBox.textContent = "Matrícula enviada com sucesso! Assim que a ACADEPOL aprovar, você receberá seu e-mail e senha de acesso em " + email + ".";
+            successBox.classList.remove("hidden");
+          }
+          showToast("Matrícula enviada! Aguarde a aprovação da ACADEPOL.");
         } catch (err) {
           const code = (err && err.code) || "";
-          if (code === "auth/email-already-in-use") {
-            showAuthError("Este e-mail já está cadastrado. Use a aba 'Entrar'.");
+          if (code === "permission-denied") {
+            showAuthError("Permissão negada no Firestore para enrollment_requests. Atualize as Regras do Firestore.");
           } else {
             showAuthError("Erro ao enviar matrícula (" + (code || err.message || "verifique os dados") + ").");
           }
@@ -3200,9 +3301,230 @@
         e.target.reset();
       });
 
+      function generateTempPassword(len = 10) {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#";
+        let out = "Pcesp@";
+        for (let i = 0; i < Math.max(4, len - 6); i++) {
+          out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+      }
+
+      async function sendCredentialsEmail(toEmail, subject, bodyText) {
+        const webhook = (state.mailWebhookUrl || "").trim();
+        if (webhook) {
+          try {
+            const resp = await fetch(webhook, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ to: toEmail, subject, body: bodyText })
+            });
+            if (resp.ok) {
+              const resJson = await resp.json().catch(() => ({ ok: true }));
+              if (resJson && resJson.ok !== false) {
+                return { sent: true, method: "webhook" };
+              }
+            }
+          } catch (err) {
+            // Fallback abaixo se o webhook falhar
+          }
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(`Para: ${toEmail}\nAssunto: ${subject}\n\n${bodyText}`);
+          }
+        } catch (e) {}
+        const mailtoUrl = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+        window.open(mailtoUrl, "_blank");
+        return { sent: false, method: "mailto" };
+      }
+
+      document.getElementById("form-mail-config").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (state.accountRole !== "admin") return;
+        const url = document.getElementById("adm-mail-webhook-url").value.trim();
+        state.mailWebhookUrl = url;
+        if (db) {
+          await db.collection("acadepol_config").doc("mail_config").set({
+            webhookUrl: url,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        }
+        const badgeEl = document.getElementById("mail-webhook-status-badge");
+        if (badgeEl) {
+          badgeEl.textContent = url ? "Automático Ativo" : "Fallback mailto:";
+          badgeEl.className = url
+            ? "px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0"
+            : "px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-800 text-slate-400 border border-slate-700 shrink-0";
+        }
+        showToast("Configuração de envio de e-mail salva!");
+      });
+
+      document.getElementById("btn-test-mail-webhook").addEventListener("click", async () => {
+        const url = document.getElementById("adm-mail-webhook-url").value.trim();
+        if (!url) {
+          showToast("Informe a URL do Google Apps Script primeiro.", "warn");
+          return;
+        }
+        state.mailWebhookUrl = url;
+        const target = (currentUser && currentUser.email) || MASTER_ADMIN_EMAIL;
+        const res = await sendCredentialsEmail(target, "[ACADEPOL • PCESP] Teste de Envio Automático", "Teste de integração de e-mail da plataforma ACADEPOL • PCESP realizado com sucesso.");
+        if (res.sent) {
+          showToast("E-mail de teste enviado para " + maskEmail(target));
+        } else {
+          showToast("Não foi possível enviar via Web App; fallback mailto: acionado.", "warn");
+        }
+      });
+
+      function openApproveEnrollmentModal(reqId, reqData) {
+        document.getElementById("apr-req-id").value = reqId;
+        document.getElementById("apr-name").value = reqData.name || "";
+        document.getElementById("apr-rg").value = reqData.rg || "";
+        document.getElementById("apr-discord").value = reqData.discord || "";
+        document.getElementById("apr-rg-discord").value = `${reqData.rg || "-"} | ${reqData.discord || "-"}`;
+        document.getElementById("apr-email").value = reqData.email || "";
+        document.getElementById("apr-rp-email").value = "";
+        document.getElementById("apr-unit").value = "";
+        document.getElementById("apr-password").value = generateTempPassword(10);
+
+        const cSel = document.getElementById("apr-course");
+        cSel.innerHTML = (state.courses || []).map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`).join("");
+        document.getElementById("modal-approve-enrollment").classList.remove("hidden");
+      }
+
+      document.getElementById("btn-close-approve-modal").addEventListener("click", () => {
+        document.getElementById("modal-approve-enrollment").classList.add("hidden");
+      });
+      document.getElementById("btn-apr-cancel").addEventListener("click", () => {
+        document.getElementById("modal-approve-enrollment").classList.add("hidden");
+      });
+      document.getElementById("btn-apr-gen-pass").addEventListener("click", () => {
+        document.getElementById("apr-password").value = generateTempPassword(10);
+      });
+
+      document.getElementById("form-approve-enrollment").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (state.accountRole !== "admin" || !db) return;
+        const reqId = document.getElementById("apr-req-id").value;
+        const name = document.getElementById("apr-name").value.trim();
+        const rg = document.getElementById("apr-rg").value.trim();
+        const discord = document.getElementById("apr-discord").value.trim();
+        const courseId = document.getElementById("apr-course").value;
+        const courseObj = (state.courses || []).find((c) => c.id === courseId);
+        const courseTitle = courseObj ? `${courseObj.code} — ${courseObj.title}` : courseId;
+        const unit = document.getElementById("apr-unit").value.trim();
+        const authEmail = document.getElementById("apr-email").value.trim().toLowerCase();
+        const rpEmail = document.getElementById("apr-rp-email").value.trim().toLowerCase();
+        const pass = document.getElementById("apr-password").value.trim();
+
+        if (!authEmail || !authEmail.includes("@") || pass.length < 6) {
+          showToast("Informe um e-mail válido e senha com no mínimo 6 caracteres.", "error");
+          return;
+        }
+        const btn = document.getElementById("btn-apr-submit");
+        btn.disabled = true;
+        btn.textContent = "Aprovando e criando conta...";
+        try {
+          let secApp = firebase.apps.find((a) => a.name === "adminWorker");
+          if (!secApp) secApp = firebase.initializeApp(firebaseConfig, "adminWorker");
+          const secAuth = secApp.auth();
+          const cred = await secAuth.createUserWithEmailAndPassword(authEmail, pass);
+          await db.collection("users").doc(cred.user.uid).set({
+            email: authEmail,
+            officer: {
+              name,
+              rg,
+              discord,
+              badge: "Aluno",
+              unit,
+              email: rpEmail || authEmail
+            },
+            assignedCourseId: courseId,
+            assignedCourseTitle: courseTitle,
+            role: "aluno",
+            status: "aprovado",
+            enrollmentApproved: true,
+            docs: {
+              porte: "Pendente",
+              cnh: "Pendente",
+              idDoc: rg ? `RG ${rg} (Verificado)` : "Pendente",
+              funcional: "Pendente",
+              custom: {}
+            },
+            completedLessons: [],
+            passedCourses: {},
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          if (rpEmail && authEmail && rpEmail !== authEmail) {
+            await db.collection("email_aliases").doc(rpEmail).set({ authEmail, uid: cred.user.uid });
+          }
+          await secAuth.signOut();
+
+          await db.collection("enrollment_requests").doc(reqId).set({
+            status: "aprovado",
+            uid: cred.user.uid,
+            assignedCourseId: courseId,
+            assignedCourseTitle: courseTitle,
+            assignedUnit: unit,
+            approvedBy: (currentUser && currentUser.email) || "",
+            approvedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+
+          const portalUrl = window.location.href.split("#")[0];
+          const subject = "[ACADEPOL • PCESP] Matrícula Aprovada — Seus Dados de Acesso";
+          const bodyText = [
+            `Olá, ${name}!`,
+            "",
+            "Sua matrícula na Academia de Polícia Civil (ACADEPOL • PCESP) foi APROVADA.",
+            "",
+            `Curso: ${courseTitle}`,
+            `Delegacia / Unidade: ${unit}`,
+            `Portal de Ensino: ${portalUrl}`,
+            "",
+            "DADOS DE ACESSO:",
+            `E-mail de Login: ${authEmail}`,
+            rpEmail ? `E-mail Institucional (RP): ${rpEmail}` : null,
+            `Senha Gerada: ${pass}`,
+            "",
+            "Observação: Caso deseje alterar sua senha posteriormente, utilize a opção 'Esqueci minha senha' na tela inicial ou solicite ao Administrador.",
+            "",
+            "Atenciosamente,",
+            "Diretoria de Ensino — ACADEPOL • PCESP"
+          ].filter((l) => l !== null).join("\\n");
+
+          const mailRes = await sendCredentialsEmail(authEmail, subject, bodyText);
+          document.getElementById("modal-approve-enrollment").classList.add("hidden");
+          if (mailRes.sent) {
+            showToast(`Matrícula de ${name} aprovada e e-mail enviado para ${maskEmail(authEmail)}!`);
+          } else {
+            showToast(`Matrícula de ${name} aprovada! E-mail aberto no seu app e texto copiado para a área de transferência.`, "warn");
+          }
+        } catch (err) {
+          showToast("Erro ao aprovar matrícula: " + ((err && err.code) || (err && err.message) || "verifique os dados"), "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Aprovar e Enviar E-mail';
+        }
+      });
+
       // Modal Admin Editar Policial & Ficha Documental
       document.getElementById("btn-close-admin-edit").addEventListener("click", () => {
         document.getElementById("modal-admin-edit-user").classList.add("hidden");
+      });
+
+      document.getElementById("btn-admin-send-reset").addEventListener("click", async () => {
+        if (state.accountRole !== "admin" || !auth) return;
+        const targetEmail = (document.getElementById("edit-u-auth-email").value || document.getElementById("edit-u-email").value || "").trim().toLowerCase();
+        if (!targetEmail || !targetEmail.includes("@")) {
+          showToast("Este policial não possui um e-mail real cadastrado para redefinição.", "error");
+          return;
+        }
+        try {
+          await auth.sendPasswordResetEmail(targetEmail);
+          showToast("E-mail de redefinição de senha enviado para " + maskEmail(targetEmail));
+        } catch (err) {
+          showToast("Erro ao enviar redefinição: " + ((err && err.code) || "erro"), "error");
+        }
       });
 
       function openAdminEditModal(uid, uData) {
@@ -3290,6 +3612,7 @@
         if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
         if (unsubAdminUsers) { unsubAdminUsers(); unsubAdminUsers = null; }
         if (unsubAdminLogs) { unsubAdminLogs(); unsubAdminLogs = null; }
+        if (unsubAdminEnrollments) { unsubAdminEnrollments(); unsubAdminEnrollments = null; }
         if (auth) auth.signOut().catch(() => {});
       }
 
@@ -3401,7 +3724,52 @@
       });
 
       function attachAdminListeners() {
-        if (!db || unsubAdminUsers) return;
+        if (!db) return;
+        if (!unsubAdminEnrollments) {
+          unsubAdminEnrollments = db.collection("enrollment_requests").where("status", "==", "pendente").onSnapshot((snap) => {
+            const list = document.getElementById("admin-enrollments-list");
+            const badge = document.getElementById("admin-enrollments-count");
+            if (!list) return;
+            const items = [];
+            snap.forEach((doc) => items.push({ id: doc.id, ...doc.data() }));
+            items.sort((a, b) => {
+              const ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+              const tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+              return tb - ta;
+            });
+            if (badge) badge.textContent = `${items.length} ${items.length === 1 ? "pendente" : "pendentes"}`;
+            if (items.length === 0) {
+              list.innerHTML = `<p class="text-xs text-slate-500">Nenhuma solicitação de matrícula pendente.</p>`;
+              return;
+            }
+            list.innerHTML = "";
+            items.forEach((req) => {
+              const row = document.createElement("div");
+              row.className = "p-3 rounded-lg bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs";
+              row.innerHTML = `
+                <div class="min-w-0 space-y-0.5">
+                  <p class="font-bold text-white truncate">${escapeHtml(req.name || "Sem nome")}</p>
+                  <p class="text-[11px] font-mono text-slate-400 truncate">E-mail: ${escapeHtml(req.email || "")} • RG: ${escapeHtml(req.rg || "-")} • Discord: ${escapeHtml(req.discord || "-")}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" class="btn-apr-open px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Aprovar Matrícula</button>
+                  <button type="button" class="btn-apr-reject px-2.5 py-1.5 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-semibold">Recusar</button>
+                </div>
+              `;
+              row.querySelector(".btn-apr-open").addEventListener("click", () => openApproveEnrollmentModal(req.id, req));
+              row.querySelector(".btn-apr-reject").addEventListener("click", async () => {
+                await db.collection("enrollment_requests").doc(req.id).set({
+                  status: "recusado",
+                  rejectedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                  rejectedBy: (currentUser && currentUser.email) || ""
+                }, { merge: true });
+                showToast("Matrícula recusada.", "warn");
+              });
+              list.appendChild(row);
+            });
+          }, () => {});
+        }
+        if (unsubAdminUsers) return;
         unsubAdminUsers = db.collection("users").onSnapshot((snap) => {
           cachedUsersMap = {};
           const emitSelect = document.getElementById("emit-target-uid");
@@ -3764,6 +4132,21 @@
                   if (badgeEl) {
                     badgeEl.textContent = state.aiWorkerUrl ? "Configurado" : "Não configurado";
                     badgeEl.className = state.aiWorkerUrl
+                      ? "px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0"
+                      : "px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-800 text-slate-400 border border-slate-700 shrink-0";
+                  }
+                }
+              }).catch(() => {});
+              db.collection("acadepol_config").doc("mail_config").get().then((mSnap) => {
+                if (mSnap.exists) {
+                  const md = mSnap.data();
+                  state.mailWebhookUrl = md.webhookUrl || "";
+                  const mEl = document.getElementById("adm-mail-webhook-url");
+                  const mBadge = document.getElementById("mail-webhook-status-badge");
+                  if (mEl) mEl.value = state.mailWebhookUrl;
+                  if (mBadge) {
+                    mBadge.textContent = state.mailWebhookUrl ? "Automático Ativo" : "Fallback mailto:";
+                    mBadge.className = state.mailWebhookUrl
                       ? "px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0"
                       : "px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-800 text-slate-400 border border-slate-700 shrink-0";
                   }
