@@ -3826,7 +3826,8 @@
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" class="btn-u-edit px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold">Editar / Ficha</button>
                 ${isMaster ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Master</span>` : `
-                <button type="button" class="btn-u-block px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-semibold">${uStatus === "bloqueado" ? "Desbloquear" : "Bloquear"}</button>`}
+                <button type="button" class="btn-u-block px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-[11px] font-semibold">${uStatus === "bloqueado" ? "Desbloquear" : "Bloquear"}</button>
+                <button type="button" class="btn-u-delete px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-semibold" title="Apagar cadastro"><i class="fa-solid fa-trash"></i></button>`}
               </div>
             `;
             row.querySelector(".btn-u-edit").addEventListener("click", () => openAdminEditModal(uid, u));
@@ -3834,6 +3835,30 @@
               row.querySelector(".btn-u-block").addEventListener("click", () => {
                 db.collection("users").doc(uid).set({ status: uStatus === "bloqueado" ? "aprovado" : "bloqueado" }, { merge: true });
                 showToast(uStatus === "bloqueado" ? "Usuário desbloqueado." : "Usuário bloqueado.", "warn");
+              });
+              const delBtn = row.querySelector(".btn-u-delete");
+              delBtn.addEventListener("click", async () => {
+                if (delBtn.dataset.confirming !== "1") {
+                  delBtn.dataset.confirming = "1";
+                  delBtn.innerHTML = "Confirmar?";
+                  setTimeout(() => {
+                    if (delBtn && delBtn.isConnected) {
+                      delBtn.dataset.confirming = "0";
+                      delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    }
+                  }, 4000);
+                  return;
+                }
+                try {
+                  await db.collection("users").doc(uid).delete();
+                  const rp = ((u.officer && u.officer.email) || "").trim().toLowerCase();
+                  if (rp) {
+                    db.collection("email_aliases").doc(rp).delete().catch(() => {});
+                  }
+                  showToast(`Cadastro de ${uName} apagado.`, "warn");
+                } catch (err) {
+                  showToast("Erro ao apagar cadastro (" + ((err && err.code) || "permissão negada") + ").", "error");
+                }
               });
             }
             if (list) list.appendChild(row);
