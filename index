@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACADEPOL • Plataforma de Ensino PCESP</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #020617;
+      color: #e2e8f0;
+    }
+    .tactical-grid {
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #print-certificate-area,
+      #print-certificate-area * {
+        visibility: visible !important;
+      }
+      #print-certificate-area {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 32px !important;
+        z-index: 9999 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 tactical-grid flex flex-col">
+
+  <!-- Cabeçalho Institucional (Estilo Quadro Investigativo PCESP) -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brasão + Identidade -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-lg bg-slate-950 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-inner">
+            <svg viewBox="0 0 64 64" class="w-7 h-7" aria-hidden="true">
+              <path d="M32 4 L54 12 V30 C54 45 43 55 32 60 C21 55 10 45 10 30 V12 Z" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+              <path d="M32 10 L48 16 V30 C48 41 40 49 32 53 C24 49 16 41 16 30 V16 Z" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+              <circle cx="32" cy="29" r="8" fill="none" stroke="#f59e0b" stroke-width="2"/>
+              <path d="M32 21 V37 M24 29 H40" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm sm:text-base font-bold tracking-tight text-white truncate">ACADEPOL • PCESP</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                Ensino &amp; Capacitação
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-mono truncate">Polícia Civil do Estado de São Paulo • Sistema Integrado</p>
+          </div>
+        </div>
+
+        <!-- Controles Direita -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Seletor de Perfil -->
+          <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5">
+            <button id="btn-role-aluno" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5">
+              <i class="fa-solid fa-user-shield text-[11px]"></i>
+              <span class="hidden sm:inline">Aluno</span>
+            </button>
+            <button id="btn-role-instrutor" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5">
+              <i class="fa-solid fa-chalkboard-user text-[11px]"></i>
+              <span class="hidden sm:inline">Instrutor</span>
+            </button>
+          </div>
+
+          <!-- Status CNH & Agente -->
+          <button id="btn-profile-modal" type="button" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-xs transition-colors">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="header-officer-name" class="font-medium text-slate-200">Ag. Victor Schmutz</span>
+            <span class="text-slate-500">|</span>
+            <span id="header-officer-badge" class="font-mono text-amber-400">3ª Classe</span>
+          </button>
+
+          <!-- Menu Mobile -->
+          <button id="btn-mobile-menu" type="button" class="md:hidden p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white" aria-label="Abrir menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegação Desktop -->
+      <nav id="desktop-nav" class="hidden md:flex items-center gap-1 pb-2 overflow-x-auto scrollbar-thin">
+        <button data-tab="overview" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap">
+          <i class="fa-solid fa-shield-halved"></i> Visão Geral
+        </button>
+        <button data-tab="courses" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap">
+          <i class="fa-solid fa-graduation-cap"></i> Cursos &amp; Trilhas
+        </button>
+        <button data-tab="quizzes" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap">
+          <i class="fa-solid fa-file-signature"></i> Provas &amp; Simulados
+        </button>
+        <button data-tab="manual" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap">
+          <i class="fa-solid fa-book-bookmark"></i> Manual de Diretrizes
+        </button>
+        <button data-tab="certificates" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap">
+          <i class="fa-solid fa-award"></i> Habilitações &amp; Certificados
+        </button>
+        <button data-tab="instructor" id="nav-tab-instructor" class="nav-tab hidden px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap text-amber-400">
+          <i class="fa-solid fa-sliders"></i> Gestão ACADEPOL
+        </button>
+      </nav>
+    </div>
+
+    <!-- Navegação Mobile Dropdown -->
+    <div id="mobile-nav" class="hidden md:hidden border-t border-slate-800 bg-slate-900 px-4 py-3 space-y-1">
+      <button data-tab="overview" class="nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2.5">
+        <i class="fa-solid fa-shield-halved w-4"></i> Visão Geral
+      </button>
+      <button data-tab="courses" class="nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2.5">
+        <i class="fa-solid fa-graduation-cap w-4"></i> Cursos &amp; Trilhas
+      </button>
+      <button data-tab="quizzes" class="nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2.5">
+        <i class="fa-solid fa-file-signature w-4"></i> Provas &amp; Simulados
+      </button>
+      <button data-tab="manual" class="nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2.5">
+        <i class="fa-solid fa-book-bookmark w-4"></i> Manual de Diretrizes
+      </button>
+      <button data-tab="certificates" class="nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2.5">
+        <i class="fa-solid fa-award w-4"></i> Habilitações &amp; Certificados
+      </button>
+      <button data-tab="instructor" id="nav-tab-instructor-mobile" class="nav-tab-mobile hidden w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2.5 text-amber-400">
+        <i class="fa-solid fa-sliders w-4"></i> Gestão ACADEPOL
+      </button>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ABA: VISÃO GERAL -->
+    <section id="view-overview" class="view-section space-y-6">
+      <!-- Banner Institucional -->
+      <div class="rounded-xl bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 border border-slate-800 p-5 sm:p-6 shadow-xl relative overflow-hidden">
+        <div class="absolute right-4 top-4 opacity-5 pointer-events-none">
+          <i class="fa-solid fa-shield-halved text-9xl text-amber-400"></i>
+        </div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                <i class="fa-solid fa-id-card mr-1"></i> CNH Cat. B+ Ativa (Art. 24º)
+              </span>
+              <span id="overview-role-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                Modo Aluno
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              Academia de Polícia Civil — Formação &amp; Capacitação Contínua
+            </h1>
+            <p class="text-sm text-slate-400 max-w-2xl">
+              Ambiente oficial de instrução técnica, doutrina operacional e habilitação de armamentos da PCESP, integrado às normas do Manual de Diretrizes e ao Painel Investigativo.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <button id="btn-quick-start-course" type="button" class="px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs sm:text-sm transition-colors flex items-center gap-2 shadow-lg shadow-amber-500/10">
+              <i class="fa-solid fa-play"></i> Continuar Capacitação
+            </button>
+            <button id="btn-quick-open-manual" type="button" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs sm:text-sm transition-colors flex items-center gap-2">
+              <i class="fa-solid fa-scale-balanced"></i> Consultar Manual
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Progresso Geral</p>
+            <p id="kpi-progress" class="text-2xl font-bold text-white font-mono mt-1">0%</p>
+            <p id="kpi-progress-sub" class="text-xs text-slate-500 mt-0.5">0 de 0 aulas concluídas</p>
+          </div>
+          <div class="w-11 h-11 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+            <i class="fa-solid fa-chart-line text-lg"></i>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Habilitações Ativas</p>
+            <p id="kpi-certs" class="text-2xl font-bold text-emerald-400 font-mono mt-1">0</p>
+            <p class="text-xs text-slate-500 mt-0.5">Cursos aprovados (≥ 70%)</p>
+          </div>
+          <div class="w-11 h-11 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i class="fa-solid fa-certificate text-lg"></i>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Média nas Provas</p>
+            <p id="kpi-avg" class="text-2xl font-bold text-amber-400 font-mono mt-1">--</p>
+            <p id="kpi-avg-sub" class="text-xs text-slate-500 mt-0.5">Nenhum simulado realizado</p>
+          </div>
+          <div class="w-11 h-11 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <i class="fa-solid fa-bullseye text-lg"></i>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Próxima Habilitação</p>
+            <p id="kpi-next" class="text-lg font-bold text-white font-mono mt-1 truncate">OP I</p>
+            <p id="kpi-next-sub" class="text-xs text-slate-500 mt-0.5">Capacitação de Armamento</p>
+          </div>
+          <div class="w-11 h-11 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+            <i class="fa-solid fa-crosshairs text-lg"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trilha Obrigatória de Armamento (Arts. 25 e 26) -->
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-diagram-project text-amber-400"></i>
+              Trilha de Habilitação em Armamento (Arts. 25º e 26º)
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              A aprovação em cada nível é pré-requisito obrigatório para desbloquear o curso subsequente.
+            </p>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400 bg-slate-950 px-2.5 py-1 rounded border border-slate-800">
+            Cadeia: OP I → OP II → OP III → TAT I → TAT II
+          </span>
+        </div>
+        <div id="armament-chain-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- Resumo de Regras Operacionais Rápidas -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-box-open text-blue-400"></i>
+            Limites de Munição &amp; Porte (Arts. 16º e 20º)
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+            <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+              <p class="text-[11px] text-slate-400">Pistola</p>
+              <p class="text-lg font-bold font-mono text-white">150</p>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+              <p class="text-[11px] text-slate-400">Escopeta</p>
+              <p class="text-lg font-bold font-mono text-white">100</p>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+              <p class="text-[11px] text-slate-400">Submetralhadora</p>
+              <p class="text-lg font-bold font-mono text-white">250</p>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+              <p class="text-[11px] text-slate-400">Fuzil</p>
+              <p class="text-lg font-bold font-mono text-white">250</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400">
+            <span class="text-amber-400 font-semibold">Fora de serviço:</span> exclusivo Pistola Glock com limite máximo de <span class="font-mono text-white">50 munições</span>.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-ban text-rose-400"></i>
+            Restrições Críticas de Conduta (Arts. 10º, 18º e 23º)
+          </h3>
+          <ul class="space-y-2 text-xs text-slate-300">
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-circle-xmark text-rose-400 mt-0.5"></i>
+              <span><strong>Armamentos Proibidos (Art. 18º):</strong> APX, ARX, SCAR-H e SCAR-L são expressamente vedados a qualquer policial ou unidade.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-mask text-amber-400 mt-0.5"></i>
+              <span><strong>Uso de Máscaras (Art. 10º):</strong> Permitido apenas em unidades investigativas (DEIC, DENARC, DHPP) ou alto risco com autorização do Delegado ou Investigador-Chefe.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-calendar-xmark text-blue-400 mt-0.5"></i>
+              <span><strong>Ausências (Art. 21º–23º):</strong> Máximo 45 dias com justificativa (reserva) ou 7 dias sem justificativa (exoneração com retorno após 30 dias na 3ª Classe).</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA: CURSOS & TRILHAS -->
+    <section id="view-courses" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Catálogo de Cursos &amp; Módulos</h2>
+          <p class="text-xs text-slate-400">Selecione um curso para estudar as aulas e liberar a avaliação correspondente.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+            <input id="course-search" type="text" placeholder="Buscar curso ou tema..." class="pl-8 pr-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500 w-48 sm:w-56" />
+          </div>
+          <select id="course-track-filter" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+            <option value="all">Todas as Trilhas</option>
+            <option value="armamento">Armamento &amp; Tática</option>
+            <option value="doutrina">Doutrina &amp; Manual</option>
+            <option value="investigacao">Investigação &amp; IPL</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ABA: PROVAS & SIMULADOS -->
+    <section id="view-quizzes" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Central de Provas &amp; Simulados</h2>
+          <p class="text-xs text-slate-400">Nota mínima para aprovação e emissão de habilitação: <span class="font-mono text-amber-400 font-semibold">70%</span>.</p>
+        </div>
+      </div>
+
+      <div id="quizzes-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Área Ativa de Prova -->
+      <div id="active-quiz-panel" class="hidden rounded-xl bg-slate-900 border border-amber-500/40 p-5 sm:p-6 space-y-5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <span id="quiz-badge-code" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30"></span>
+            <h3 id="quiz-active-title" class="text-lg font-bold text-white mt-1"></h3>
+          </div>
+          <button id="btn-cancel-quiz" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 self-start">
+            <i class="fa-solid fa-xmark mr-1"></i> Sair da Prova
+          </button>
+        </div>
+
+        <div id="quiz-questions-container" class="space-y-5"></div>
+
+        <div id="quiz-result-banner" class="hidden rounded-lg p-4 border"></div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+          <button id="btn-submit-quiz" type="button" class="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors flex items-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i> Finalizar e Corrigir Avaliação
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA: MANUAL DE DIRETRIZES -->
+    <section id="view-manual" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Manual de Diretrizes da PCESP</h2>
+          <p class="text-xs text-slate-400">Consulta rápida aos Títulos I a VII (Arts. 1º ao 26º) — desconhecimento não é justificativa (Art. 3º).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+            <input id="manual-search" type="text" placeholder="Pesquisar artigo, arma, regra..." class="pl-8 pr-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500 w-56 sm:w-64" />
+          </div>
+          <select id="manual-title-filter" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+            <option value="all">Todos os Títulos</option>
+            <option value="I">Título I — Disposições Preliminares</option>
+            <option value="II">Título II — Apresentação Pessoal</option>
+            <option value="III">Título III — Uniformização e Identificação</option>
+            <option value="IV">Título IV — Procedimentos Operacionais</option>
+            <option value="V">Título V — Armamentos e Equipamentos</option>
+            <option value="VI">Título VI — Ausências e Afastamentos</option>
+            <option value="VII">Título VII — Capacitação Profissional</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="manual-articles-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ABA: HABILITAÇÕES & CERTIFICADOS -->
+    <section id="view-certificates" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Minhas Habilitações &amp; Certificados</h2>
+          <p class="text-xs text-slate-400">Emita e imprima certificados institucionais dos cursos concluídos com aprovação.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-export-progress" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> Exportar JSON
+          </button>
+          <button id="btn-reset-progress" type="button" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-xs text-rose-300 border border-rose-800/60 flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left"></i> Resetar Progresso
+          </button>
+        </div>
+      </div>
+
+      <div id="certificates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ABA: GESTÃO ACADEPOL (INSTRUTOR) -->
+    <section id="view-instructor" class="view-section hidden space-y-6">
+      <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <i class="fa-solid fa-shield-halved text-amber-400 text-xl"></i>
+          <div>
+            <h2 class="text-sm font-bold text-amber-300">Painel de Coordenação ACADEPOL (Modo Instrutor)</h2>
+            <p class="text-xs text-slate-300">Crie novos módulos de instrução, adicione questões ao banco de simulados ou libere habilitações diretamente.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Formulário Novo Curso -->
+        <form id="form-new-course" class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-plus-circle text-amber-400"></i> Cadastrar Novo Módulo / Curso
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Código / Sigla</label>
+              <input id="new-course-code" type="text" required placeholder="Ex: INV II" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Trilha</label>
+              <select id="new-course-track" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500">
+                <option value="armamento">Armamento &amp; Tática</option>
+                <option value="doutrina">Doutrina &amp; Manual</option>
+                <option value="investigacao">Investigação &amp; IPL</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Título do Curso</label>
+            <input id="new-course-title" type="text" required placeholder="Ex: Interceptação Telemática e Análise de ERBs" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Resumo / Ementa</label>
+            <textarea id="new-course-desc" rows="2" required placeholder="Objetivos e base legal do módulo..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Conteúdo da Aula Inicial</label>
+            <textarea id="new-course-lesson" rows="3" required placeholder="Texto instrucional da primeira aula..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors">
+            Publicar Curso na Plataforma
+          </button>
+        </form>
+
+        <!-- Formulário Nova Questão + Controle Rápido de Habilitações -->
+        <div class="space-y-6">
+          <form id="form-new-question" class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-circle-question text-blue-400"></i> Adicionar Questão a Simulado
+            </h3>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Curso Vinculado</label>
+              <select id="new-q-course" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Enunciado da Questão</label>
+              <input id="new-q-prompt" type="text" required placeholder="Pergunta objetiva..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="new-q-opt0" type="text" required placeholder="Alternativa A (Correta)" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-emerald-700/60 text-xs text-white focus:outline-none" />
+              <input id="new-q-opt1" type="text" required placeholder="Alternativa B" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none" />
+              <input id="new-q-opt2" type="text" required placeholder="Alternativa C" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none" />
+              <input id="new-q-opt3" type="text" required placeholder="Alternativa D" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Fundamentação / Artigo</label>
+              <input id="new-q-ref" type="text" required placeholder="Ex: Art. 16º, I do Manual de Diretrizes" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <button type="submit" class="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors">
+              Adicionar Questão ao Simulado
+            </button>
+          </form>
+
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-user-check text-emerald-400"></i> Homologação Manual de Habilitações
+            </h3>
+            <p class="text-xs text-slate-400">Libere ou revogue aprovações para simular cenários ou homologar cursos práticos presenciais.</p>
+            <div id="instructor-homologation-list" class="space-y-2 max-h-52 overflow-y-auto scrollbar-thin pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: LEITOR DE CURSO / AULAS -->
+  <div id="modal-course" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-900">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="modal-course-code" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30"></span>
+            <span id="modal-course-track" class="text-[11px] font-mono text-slate-400"></span>
+          </div>
+          <h3 id="modal-course-title" class="text-base sm:text-lg font-bold text-white truncate mt-1"></h3>
+        </div>
+        <button id="btn-close-course-modal" type="button" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-4 scrollbar-thin">
+        <p id="modal-course-desc" class="text-xs sm:text-sm text-slate-300 bg-slate-950/70 border border-slate-800 rounded-lg p-3"></p>
+        <div id="modal-lessons-list" class="space-y-3"></div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-900 flex flex-wrap items-center justify-between gap-3">
+        <span id="modal-course-progress-text" class="text-xs font-mono text-slate-400"></span>
+        <button id="btn-go-to-course-quiz" type="button" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors flex items-center gap-2">
+          <i class="fa-solid fa-file-signature"></i> Realizar Avaliação do Curso
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CERTIFICADO INSTITUCIONAL (IMPRIMÍVEL) -->
+  <div id="modal-certificate" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <span class="text-xs font-mono text-amber-400 font-semibold">Visualização Oficial • ACADEPOL/PCESP</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-print-certificate" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-print"></i> Imprimir / Salvar PDF
+          </button>
+          <button id="btn-close-cert-modal" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-6 bg-slate-950">
+        <div id="print-certificate-area" class="bg-white text-slate-900 rounded-lg p-8 border-4 border-double border-slate-800 space-y-6 text-center">
+          <div class="flex flex-col items-center space-y-2 border-b-2 border-slate-200 pb-4">
+            <div class="text-xs font-mono uppercase tracking-widest text-slate-500">Secretaria da Segurança Pública • Estado de São Paulo</div>
+            <h4 class="text-xl font-extrabold tracking-tight text-slate-900 uppercase">Polícia Civil do Estado de São Paulo</h4>
+            <div class="text-xs font-bold tracking-wider text-amber-700 uppercase">Academia de Polícia — ACADEPOL</div>
+          </div>
+          <div class="space-y-3 py-2">
+            <p class="text-xs uppercase tracking-widest text-slate-500">Certificado de Capacitação Institucional</p>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              Certificamos que <strong id="cert-officer-name" class="text-slate-950 underline">Ag. Victor Schmutz</strong> concluiu com aproveitamento o curso de capacitação <strong id="cert-course-title" class="text-slate-950"></strong>, cumprindo os requisitos do Manual de Diretrizes da PCESP com nota final de <strong id="cert-score" class="font-mono"></strong>.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-6 border-t border-slate-200 text-xs text-slate-600">
+            <div class="text-left">
+              <p class="font-mono font-bold text-slate-800" id="cert-protocol"></p>
+              <p id="cert-date"></p>
+            </div>
+            <div class="text-center">
+              <div class="w-44 border-t border-slate-400 pt-1 font-semibold text-slate-800">Coordenação ACADEPOL</div>
+              <div class="text-[10px] text-slate-500">Documento Validado Eletronicamente</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERFIL DO POLICIAL -->
+  <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="form-profile" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-id-badge text-amber-400"></i> Identificação Funcional
+        </h3>
+        <button id="btn-close-profile-modal" type="button" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Nome / Patente</label>
+        <input id="input-officer-name" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Classe / Cargo</label>
+          <input id="input-officer-badge" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Unidade de Lotação</label>
+          <input id="input-officer-unit" type="text" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="submit" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
+          Salvar Identificação
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO DE RESET -->
+  <div id="modal-confirm-reset" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-rose-800/70 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <h3 class="text-sm font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-rose-400"></i> Confirmar Reset de Progresso
+      </h3>
+      <p class="text-xs text-slate-300">Todas as aulas concluídas, notas de simulados e habilitações locais serão apagadas. Deseja continuar?</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Cancelar</button>
+        <button id="btn-confirm-reset" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">Sim, Resetar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "acadepol_pcesp_state_v1";
+
+      const MANUAL_ARTICLES = [
+        { title: "I", titleName: "Das Disposições Preliminares", art: "Art. 1º", text: "Institui o Manual de Diretrizes da Polícia Civil, estabelecendo procedimentos, diretrizes e condutas a serem seguidos pelos agentes no exercício das funções e fora delas." },
+        { title: "I", titleName: "Das Disposições Preliminares", art: "Art. 2º", text: "Aplica-se a todos os investidos na função de policiais civis, independentemente de cargo ou função, bem como às unidades e delegacias integrantes da instituição." },
+        { title: "I", titleName: "Das Disposições Preliminares", art: "Art. 3º", text: "É obrigatório que todos os policiais civis tenham plena ciência do Manual, não sendo admitida a alegação de desconhecimento como justificativa para descumprimento." },
+        { title: "II", titleName: "Da Apresentação Pessoal", art: "Art. 4º", text: "É proibida a utilização de cabelos tingidos com cores extravagantes (azul, vermelho, verde, etc.). Permitidas exclusivamente tonalidades naturais (ruivo, loiro, grisalho)." },
+        { title: "II", titleName: "Da Apresentação Pessoal", art: "Art. 5º", text: "Não há restrição quanto ao comprimento dos cabelos ou da barba, desde que compatíveis com a postura profissional. Proibidos estilos exagerados como moicanos e dreadlocks (§ 1º)." },
+        { title: "II", titleName: "Da Apresentação Pessoal", art: "Art. 6º", text: "É permitido o uso de tatuagens, exceto aquelas localizadas na cabeça, no rosto e no pescoço. As demais não precisam ser ocultadas." },
+        { title: "III", titleName: "Da Uniformização e Identificação", art: "Art. 7º–9º", text: "Todo policial deve estar identificado e uniformizado (unidade de lotação ou uniforme geral PCESP), salvo operações descaracterizadas. Obrigatório uso do distintivo (adesivo 206 ou atualizado)." },
+        { title: "III", titleName: "Da Uniformização e Identificação", art: "Art. 10º", text: "Proibido o uso de máscaras em serviço, exceto unidades investigativas (DEIC, DENARC, DHPP) em diligências ou operações de alto risco, sempre com autorização prévia do Delegado de Polícia ou Investigador-Chefe." },
+        { title: "IV", titleName: "Dos Procedimentos Operacionais", art: "Art. 11º", text: "Veículos descaracterizados são restritos a operações e diligências planejadas vinculadas a interesse investigativo (definido pelo Delegado ou Investigador-Chefe), vedado uso individual ou em ocorrências de baixo teor criminal." },
+        { title: "IV", titleName: "Dos Procedimentos Operacionais", art: "Art. 12º", text: "Apoio a outras instituições deve ser fundamentado: mediante solicitação na frequência 197 ou sistema F10 (após análise do mapa e verificação de efetivo da PM, GCM e PRF)." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 13º–15º", text: "Rifles de assalto: em operações especiais (GARRA, GER, SAT, GOE, CERCO) apenas comandante e 3º homem; em convencionais (DECAP, DEIC) apenas Delegado ou Investigador-Chefe em chefia. Motorista e 5º homem portam apenas pistola. 3º e 4º homem podem usar submetralhadora ou escopeta." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 16º", text: "Limites máximos de munição: Fuzil (250), Pistola (150), Submetralhadora (250) e Escopeta (100)." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 17º–19º", text: "Autorizados: Glock (todos), APC 40 (todos), IA2 (conforme Art. 13º); Benelli M4, ARAD e ParaFAL exclusivos para GARRA, GER, SAT, GOE e CERCO. Proibidos: APX, ARX, SCAR-H e SCAR-L. Silenciador restrito a operações especiais." },
+        { title: "V", titleName: "Dos Armamentos e Equipamentos", art: "Art. 20º", text: "Fora do horário de serviço, o policial civil poderá portar exclusivamente uma pistola Glock, com o limite máximo de 50 munições." },
+        { title: "VI", titleName: "Das Ausências e dos Afastamentos", art: "Art. 21º–23º", text: "Limite de ausência: até 45 dias com justificativa (acima disso vai para a reserva) e até 7 dias sem justificativa (acima disso gera exoneração, com retorno mínimo após 30 dias como Agente Policial 3ª Classe)." },
+        { title: "VII", titleName: "Dos Requisitos e da Capacitação Profissional", art: "Art. 24º–26º", text: "Obrigatória CNH categoria B ou superior válida. Capacitação em armamentos segue ordem obrigatória: OP I (Revólver) → OP II (Espingarda) → OP III (Pistola) → TAT I (Submetralhadora/Escopeta Tática) → TAT II (Rifles de Assalto)." }
+      ];
+
+      const DEFAULT_COURSES = [
+        {
+          id: "op1",
+          code: "OP I",
+          title: "Habilitação Operacional I — Revólver",
+          track: "armamento",
+          requires: [],
+          desc: "Curso inicial obrigatório da trilha de armamentos (Art. 25º, I e Art. 26º, I). Requer CNH categoria B ou superior ativa.",
+          lessons: [
+            { id: "op1-l1", title: "1. Requisitos Legais e CNH Ativa (Art. 24º)", duration: "10 min", content: "Todo policial civil deve possuir CNH categoria B ou superior válida e ativa. O curso OP I é a porta de entrada obrigatória antes de qualquer habilitação superior." },
+            { id: "op1-l2", title: "2. Segurança, Manejo e Emprego de Revólver", duration: "15 min", content: "Fundamentos de empunhadura, visada, controle de gatilho e regras universais de segurança no manuseio de armas curtas de tambor." }
+          ]
+        },
+        {
+          id: "op2",
+          code: "OP II",
+          title: "Habilitação Operacional II — Espingarda",
+          track: "armamento",
+          requires: ["op1"],
+          desc: "Capacitação para utilização de espingarda em serviço (Art. 25º, II). Pré-requisito obrigatório: aprovação em OP I.",
+          lessons: [
+            { id: "op2-l1", title: "1. Balística e Emprego da Espingarda", duration: "15 min", content: "Aplicação tática em perímetros, dispersão de projéteis e controle de distância segura em áreas urbanas." },
+            { id: "op2-l2", title: "2. Limite de Munição e Função na Equipe (Arts. 15º e 16º)", duration: "10 min", content: "O limite regulamentar para escopeta/espingarda é de 100 munições. Seu porte é autorizado ao 3º e 4º homem da equipe, vedado ao motorista e ao 5º homem." }
+          ]
+        },
+        {
+          id: "op3",
+          code: "OP III",
+          title: "Habilitação Operacional III — Pistola (Glock)",
+          track: "armamento",
+          requires: ["op2"],
+          desc: "Habilitação para pistola institucional Glock (Art. 25º, III). Pré-requisito obrigatório: aprovação em OP I e OP II.",
+          lessons: [
+            { id: "op3-l1", title: "1. Pistola Glock em Serviço e Fora de Serviço", duration: "15 min", content: "A Glock é permitida para qualquer agente e unidade (Art. 17º, I), com limite de 150 munições em serviço (Art. 16º, II) e exclusivamente 50 munições fora de serviço (Art. 20º)." },
+            { id: "op3-l2", title: "2. Armamentos Proibidos (Art. 18º)", duration: "10 min", content: "Atenção: as pistolas/armamentos APX, bem como ARX, SCAR-H e SCAR-L, são expressamente proibidos para qualquer policial civil ou unidade." }
+          ]
+        },
+        {
+          id: "tat1",
+          code: "TAT I",
+          title: "Capacitação Tática I — Submetralhadora & Escopeta Tática",
+          track: "armamento",
+          requires: ["op1", "op2", "op3"],
+          desc: "Habilitação tática para APC 40 e Benelli M4 (Art. 25º, IV). Exige aprovação prévia em OP I, OP II e OP III.",
+          lessons: [
+            { id: "tat1-l1", title: "1. APC 40 e Benelli M4: Regras de Unidade (Art. 17º)", duration: "15 min", content: "A submetralhadora APC 40 é permitida a qualquer agente habilitado (limite de 250 munições). Já a escopeta Benelli M4 é exclusiva das unidades de operações especiais: GARRA, GER, SAT, GOE e CERCO." },
+            { id: "tat1-l2", title: "2. Posicionamento na Equipe e Uso de Silenciador", duration: "12 min", content: "O 3º e o 4º homem podem portar submetralhadora ou escopeta (Art. 15º). O uso de silenciador é restrito às unidades de operações especiais (Art. 19º)." }
+          ]
+        },
+        {
+          id: "tat2",
+          code: "TAT II",
+          title: "Capacitação Tática II — Rifles de Assalto",
+          track: "armamento",
+          requires: ["tat1"],
+          desc: "Nível máximo de armamento: IA2, ARAD e ParaFAL (Art. 25º, V). Exige aprovação em todos os níveis anteriores, incluindo TAT I.",
+          lessons: [
+            { id: "tat2-l1", title: "1. Autorização de Fuzis por Função e Unidade (Art. 13º)", duration: "15 min", content: "Em unidades especiais (GARRA, GER, SAT, GOE, CERCO), o rifle é permitido apenas ao comandante da equipe e ao 3º homem. Em unidades convencionais (DECAP, DEIC), apenas ao Delegado ou Investigador-Chefe em chefia." },
+            { id: "tat2-l2", title: "2. Modelos Autorizados e Limite de Munição", duration: "12 min", content: "IA2 é autorizado para qualquer unidade (respeitando Art. 13º); ARAD e ParaFAL são exclusivos de operações especiais. Limite máximo: 250 munições (Art. 16º, I). Proibidos: SCAR-H, SCAR-L e ARX." }
+          ]
+        },
+        {
+          id: "doutrina1",
+          code: "DOC I",
+          title: "Doutrina, Conduta & Procedimentos Operacionais",
+          track: "doutrina",
+          requires: [],
+          desc: "Apresentação pessoal, uniformização, uso de viaturas descaracterizadas, apoio via 197/F10 e regime de afastamentos.",
+          lessons: [
+            { id: "d1-l1", title: "1. Apresentação, Distintivo 206 e Máscaras (Arts. 4º–10º)", duration: "12 min", content: "Cabelos em tons naturais; vedados moicanos, dreadlocks e tatuagens na cabeça, rosto ou pescoço. Uso obrigatório do adesivo 206. Máscaras apenas em unidades investigativas (DEIC, DENARC, DHPP) ou alto risco com autorização." },
+            { id: "d1-l2", title: "2. Viaturas Descaracterizadas, Apoio 197/F10 e Ausências", duration: "15 min", content: "Viaturas descaracterizadas apenas em diligências planejadas. Apoio via frequência 197 ou F10 mediante checagem do mapa. Ausências: até 45d justificada (reserva) ou 7d sem justificativa (exoneração)." }
+          ]
+        },
+        {
+          id: "inv1",
+          code: "IPL I",
+          title: "Inquérito Policial, Sigilo Legal & Painel PCESP",
+          track: "investigacao",
+          requires: [],
+          desc: "Integração com o Quadro Investigativo: numeração cronológica, autos (fls.), sigilo legal e requisições a corregedorias.",
+          lessons: [
+            { id: "i1-l1", title: "1. Classificação de Sigilo e Segredo de Justiça", duration: "12 min", content: "Aplicação correta de tarjas e justificativas legais em ofícios, laudos e autos: Ostensivo, Sigiloso (Art. 20 CPP / Art. 23 LAI) e Segredo de Justiça (Art. 5º LX CF / Lei 9.296/96)." },
+            { id: "i1-l2", title: "2. Fluxo de Requisições, Mandados e Corregedorias", duration: "14 min", content: "Separação correta de expedientes entre CORREGEPOL, CORREGPM, BM, SAMU, HC, IC/IML e medidas cautelares no Painel Investigativo." }
+          ]
+        }
+      ];
+
+      const DEFAULT_QUIZZES = {
+        op1: [
+          { q: "Qual é a exigência de habilitação de trânsito prevista no Art. 24º para todo policial civil?", options: ["CNH categoria B ou superior válida e ativa", "CNH categoria A apenas", "Não há exigência de CNH", "CNH categoria D obrigatória"], ans: 0, ref: "Art. 24º do Manual de Diretrizes" },
+          { q: "Segundo o Art. 26º, qual curso deve ser concluído antes de realizar o OP II?", options: ["OP I", "OP III", "TAT I", "DOC I"], ans: 0, ref: "Art. 26º, I do Manual de Diretrizes" }
+        ],
+        op2: [
+          { q: "Qual é o limite máximo de munição permitido para escopeta segundo o Art. 16º?", options: ["100 munições", "150 munições", "250 munições", "50 munições"], ans: 0, ref: "Art. 16º, IV do Manual de Diretrizes" },
+          { q: "Quais integrantes da equipe podem utilizar escopeta ou submetralhadora (Art. 15º)?", options: ["3º e 4º homem da equipe", "Motorista e 5º homem", "Apenas o motorista", "Qualquer integrante sem restrição"], ans: 0, ref: "Art. 15º do Manual de Diretrizes" }
+        ],
+        op3: [
+          { q: "Fora do horário de serviço, qual armamento e limite de munição são permitidos (Art. 20º)?", options: ["Pistola Glock com limite de 50 munições", "Qualquer pistola com 150 munições", "APC 40 com 100 munições", "Nenhum armamento é permitido"], ans: 0, ref: "Art. 20º do Manual de Diretrizes" },
+          { q: "Qual destes armamentos é expressamente PROIBIDO pelo Art. 18º?", options: ["APX", "Glock", "APC 40", "IA2"], ans: 0, ref: "Art. 18º, I do Manual de Diretrizes" }
+        ],
+        tat1: [
+          { q: "A escopeta Benelli M4 é permitida para:", options: ["Exclusivamente unidades de operações especiais (GARRA, GER, SAT, GOE e CERCO)", "Qualquer agente e unidade", "Apenas DECAP e DEIC", "Motorista e 5º homem"], ans: 0, ref: "Art. 17º, II do Manual de Diretrizes" },
+          { q: "Qual é o limite de munição para submetralhadora (Art. 16º) e onde o silenciador é permitido (Art. 19º)?", options: ["250 munições; silenciador restrito a operações especiais", "150 munições; silenciador livre para todos", "100 munições; silenciador proibido a todos", "250 munições; silenciador livre em delegacias"], ans: 0, ref: "Arts. 16º, III e 19º do Manual de Diretrizes" }
+        ],
+        tat2: [
+          { q: "Em unidades convencionais (DECAP e DEIC), quem pode utilizar rifle de assalto (Art. 13º, II)?", options: ["Exclusivamente Delegado de Polícia ou Investigador-Chefe em chefia", "Qualquer agente com TAT II", "Motorista da viatura", "3º e 4º homem"], ans: 0, ref: "Art. 13º, II do Manual de Diretrizes" },
+          { q: "Quais rifles de assalto são exclusivos das unidades de operações especiais (Art. 17º, IV)?", options: ["ARAD e ParaFAL", "IA2 e SCAR-L", "SCAR-H e ARX", "Glock e APC 40"], ans: 0, ref: "Art. 17º, IV do Manual de Diretrizes" }
+        ],
+        doutrina1: [
+          { q: "Sobre tatuagens e cabelos (Arts. 4º–6º), é correto afirmar:", options: ["Tatuagens são proibidas na cabeça, rosto e pescoço; cabelos só em tons naturais", "Tatuagens são totalmente proibidas no corpo", "Cabelos azuis ou verdes são permitidos", "Moicanos e dreadlocks são liberados"], ans: 0, ref: "Arts. 4º, 5º e 6º do Manual de Diretrizes" },
+          { q: "Qual a consequência de ultrapassar 7 dias de ausência sem justificativa (Art. 23º)?", options: ["Exoneração, com retorno mínimo após 30 dias como Agente Policial 3ª Classe", "Alocação imediata à reserva", "Suspensão de 3 dias", "Advertência verbal apenas"], ans: 0, ref: "Art. 23º do Manual de Diretrizes" }
+        ],
+        inv1: [
+          { q: "Quando um documento no Painel PCESP é marcado como Sigiloso ou Segredo de Justiça, o que deve constar no expediente?", options: ["Tarja destacada de sigilo e justificativa legal ao final", "Apenas o nome do escrivão", "Ocultação do número do IPL", "Envio sem protocolo"], ans: 0, ref: "Procedimento Operacional do Painel PCESP" },
+          { q: "Para solicitar apoio a outras instituições via sistema F10 (Art. 12º), o comandante deve:", options: ["Analisar o mapa e verificar o efetivo da PM, GCM e PRF", "Deslocar todas as viaturas sem checagem", "Usar apenas viatura descaracterizada individual", "Ignorar a frequência 197"], ans: 0, ref: "Art. 12º, § 1º e § 2º do Manual de Diretrizes" }
+        ]
+      };
+
+      function loadState() {
+        const fallback = {
+          role: "aluno",
+          activeTab: "overview",
+          officer: { name: "Ag. Victor Schmutz", badge: "3ª Classe", unit: "DEIC / PCESP" },
+          courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
+          quizzes: JSON.parse(JSON.stringify(DEFAULT_QUIZZES)),
+          completedLessons: [],
+          passedCourses: {},
+          activeCourseId: null,
+          activeQuizCourseId: null
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return Object.assign(fallback, parsed);
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignora falha de armazenamento em ambiente restrito
+        }
+      }
+
+      let state = loadState();
+
+      function showToast(msg, type) {
+        const container = document.getElementById("toast-container");
+        const el = document.createElement("div");
+        const colors = type === "error"
+          ? "bg-rose-950 border-rose-500/60 text-rose-200"
+          : type === "warn"
+            ? "bg-amber-950 border-amber-500/60 text-amber-200"
+            : "bg-slate-900 border-emerald-500/60 text-emerald-200";
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-lg border text-xs font-medium shadow-xl flex items-center gap-2 transition-all ${colors}`;
+        el.innerHTML = `<i class="fa-solid ${type === "error" ? "fa-circle-xmark" : type === "warn" ? "fa-triangle-exclamation" : "fa-circle-check"}"></i><span>${escapeHtml(msg)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.remove();
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function isCourseUnlocked(course) {
+        if (!course.requires || course.requires.length === 0) return true;
+        return course.requires.every((reqId) => Boolean(state.passedCourses[reqId]));
+      }
+
+      function getTrackLabel(track) {
+        if (track === "armamento") return "Armamento & Tática";
+        if (track === "doutrina") return "Doutrina & Manual";
+        return "Investigação & IPL";
+      }
+
+      function setActiveTab(tab) {
+        if (tab === "instructor" && state.role !== "instrutor") {
+          tab = "overview";
+        }
+        state.activeTab = tab;
+        saveState();
+
+        document.querySelectorAll(".view-section").forEach((sec) => {
+          sec.classList.toggle("hidden", sec.id !== `view-${tab}`);
+        });
+
+        document.querySelectorAll(".nav-tab, .nav-tab-mobile").forEach((btn) => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle("bg-slate-800", active);
+          btn.classList.toggle("text-amber-400", active);
+          btn.classList.toggle("text-slate-300", !active);
+          btn.classList.toggle("hover:bg-slate-800/60", !active);
+        });
+
+        document.getElementById("mobile-nav").classList.add("hidden");
+        renderAll();
+      }
+
+      function setRole(role) {
+        state.role = role;
+        saveState();
+        const isInst = role === "instrutor";
+        document.getElementById("nav-tab-instructor").classList.toggle("hidden", !isInst);
+        document.getElementById("nav-tab-instructor-mobile").classList.toggle("hidden", !isInst);
+
+        const btnAluno = document.getElementById("btn-role-aluno");
+        const btnInst = document.getElementById("btn-role-instrutor");
+        btnAluno.className = `px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 ${!isInst ? "bg-amber-500 text-slate-950 font-bold" : "text-slate-400 hover:text-white"}`;
+        btnInst.className = `px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 ${isInst ? "bg-amber-500 text-slate-950 font-bold" : "text-slate-400 hover:text-white"}`;
+
+        document.getElementById("overview-role-pill").textContent = isInst ? "Modo Instrutor • ACADEPOL" : "Modo Aluno";
+
+        if (!isInst && state.activeTab === "instructor") {
+          setActiveTab("overview");
+        } else {
+          renderAll();
+        }
+        showToast(isInst ? "Perfil alterado para Instrutor ACADEPOL." : "Perfil alterado para Aluno.");
+      }
+
+      function renderHeader() {
+        document.getElementById("header-officer-name").textContent = state.officer.name;
+        document.getElementById("header-officer-badge").textContent = state.officer.badge;
+      }
+
+      function renderOverview() {
+        const totalLessons = state.courses.reduce((acc, c) => acc + c.lessons.length, 0);
+        const doneCount = state.completedLessons.filter((id) =>
+          state.courses.some((c) => c.lessons.some((l) => l.id === id))
+        ).length;
+        const pct = totalLessons > 0 ? Math.round((doneCount / totalLessons) * 100) : 0;
+
+        document.getElementById("kpi-progress").textContent = `${pct}%`;
+        document.getElementById("kpi-progress-sub").textContent = `${doneCount} de ${totalLessons} aulas concluídas`;
+
+        const passedKeys = Object.keys(state.passedCourses);
+        document.getElementById("kpi-certs").textContent = String(passedKeys.length);
+
+        if (passedKeys.length > 0) {
+          const avg = Math.round(passedKeys.reduce((acc, k) => acc + state.passedCourses[k].score, 0) / passedKeys.length);
+          document.getElementById("kpi-avg").textContent = `${avg}%`;
+          document.getElementById("kpi-avg-sub").textContent = `${passedKeys.length} avaliação(ões) aprovada(s)`;
+        } else {
+          document.getElementById("kpi-avg").textContent = "--";
+          document.getElementById("kpi-avg-sub").textContent = "Nenhum simulado realizado";
+        }
+
+        const armChain = ["op1", "op2", "op3", "tat1", "tat2"];
+        const nextArm = armChain.find((id) => !state.passedCourses[id]);
+        if (nextArm) {
+          const c = state.courses.find((x) => x.id === nextArm);
+          document.getElementById("kpi-next").textContent = c ? c.code : "OP I";
+          document.getElementById("kpi-next-sub").textContent = c ? c.title : "Capacitação";
+        } else {
+          document.getElementById("kpi-next").textContent = "Completo";
+          document.getElementById("kpi-next-sub").textContent = "Todas as habilitações obtidas";
+        }
+
+        const chainEl = document.getElementById("armament-chain-container");
+        chainEl.innerHTML = "";
+        armChain.forEach((cid) => {
+          const course = state.courses.find((c) => c.id === cid);
+          if (!course) return;
+          const passed = Boolean(state.passedCourses[cid]);
+          const unlocked = isCourseUnlocked(course);
+
+          let cardClass = "border-slate-800 bg-slate-950/70 opacity-70";
+          let badge = `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400"><i class="fa-solid fa-lock mr-1"></i>Bloqueado</span>`;
+          if (passed) {
+            cardClass = "border-emerald-500/40 bg-emerald-950/20";
+            badge = `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400"><i class="fa-solid fa-check mr-1"></i>Habilitado (${state.passedCourses[cid].score}%)</span>`;
+          } else if (unlocked) {
+            cardClass = "border-amber-500/50 bg-slate-950 hover:border-amber-400 cursor-pointer";
+            badge = `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-400"><i class="fa-solid fa-unlock mr-1"></i>Disponível</span>`;
+          }
+
+          const div = document.createElement("div");
+          div.className = `rounded-xl border p-3.5 transition-all flex flex-col justify-between gap-2 ${cardClass}`;
+          div.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono font-bold text-sm text-white">${escapeHtml(course.code)}</span>
+              ${badge}
+            </div>
+            <p class="text-xs text-slate-300 font-medium line-clamp-2">${escapeHtml(course.title)}</p>
+          `;
+          if (unlocked) {
+            div.addEventListener("click", () => openCourseModal(course.id));
+          }
+          chainEl.appendChild(div);
+        });
+      }
+
+      function renderCourses() {
+        const search = document.getElementById("course-search").value.trim().toLowerCase();
+        const track = document.getElementById("course-track-filter").value;
+        const grid = document.getElementById("courses-grid");
+        grid.innerHTML = "";
+
+        const filtered = state.courses.filter((c) => {
+          const matchTrack = track === "all" || c.track === track;
+          const matchSearch = !search || c.title.toLowerCase().includes(search) || c.code.toLowerCase().includes(search) || c.desc.toLowerCase().includes(search);
+          return matchTrack && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-500">Nenhum curso encontrado com os filtros aplicados.</div>`;
+          return;
+        }
+
+        filtered.forEach((course) => {
+          const unlocked = isCourseUnlocked(course);
+          const passed = state.passedCourses[course.id];
+          const doneLessons = course.lessons.filter((l) => state.completedLessons.includes(l.id)).length;
+          const reqNames = (course.requires || []).map((rid) => {
+            const rc = state.courses.find((x) => x.id === rid);
+            return rc ? rc.code : rid;
+          });
+
+          const card = document.createElement("div");
+          card.className = `rounded-xl bg-slate-900 border ${passed ? "border-emerald-500/40" : unlocked ? "border-slate-800 hover:border-amber-500/40" : "border-slate-800/60 opacity-75"} p-5 flex flex-col justify-between gap-4 transition-all`;
+          card.innerHTML = `
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-950 text-amber-400 border border-slate-800">${escapeHtml(course.code)}</span>
+                <span class="text-[11px] text-slate-400 font-mono">${escapeHtml(getTrackLabel(course.track))}</span>
+              </div>
+              <h3 class="text-sm font-bold text-white leading-snug">${escapeHtml(course.title)}</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(course.desc)}</p>
+              ${reqNames.length > 0 ? `<p class="text-[11px] font-mono text-slate-500">Pré-requisito: <span class="text-slate-300">${escapeHtml(reqNames.join(", "))}</span></p>` : ""}
+            </div>
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono ${passed ? "text-emerald-400" : "text-slate-400"}">
+                ${passed ? `<i class="fa-solid fa-award mr-1"></i>Aprovado (${passed.score}%)` : `${doneLessons}/${course.lessons.length} aulas`}
+              </span>
+              <button type="button" class="btn-open-course px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${unlocked ? "bg-amber-500 hover:bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-500 cursor-not-allowed"}" ${unlocked ? "" : "disabled"}>
+                ${unlocked ? "Acessar Aulas" : "Bloqueado"}
+              </button>
+            </div>
+          `;
+          if (unlocked) {
+            card.querySelector(".btn-open-course").addEventListener("click", () => openCourseModal(course.id));
+          }
+          grid.appendChild(card);
+        });
+      }
+
+      function openCourseModal(courseId) {
+        const course = state.courses.find((c) => c.id === courseId);
+        if (!course) return;
+        state.activeCourseId = courseId;
+
+        document.getElementById("modal-course-code").textContent = course.code;
+        document.getElementById("modal-course-track").textContent = getTrackLabel(course.track);
+        document.getElementById("modal-course-title").textContent = course.title;
+        document.getElementById("modal-course-desc").textContent = course.desc;
+
+        const listEl = document.getElementById("modal-lessons-list");
+        listEl.innerHTML = "";
+
+        course.lessons.forEach((lesson) => {
+          const isDone = state.completedLessons.includes(lesson.id);
+          const item = document.createElement("div");
+          item.className = `rounded-xl border p-4 space-y-2 ${isDone ? "bg-emerald-950/15 border-emerald-500/40" : "bg-slate-950 border-slate-800"}`;
+          item.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-sm font-bold text-white">${escapeHtml(lesson.title)}</h4>
+              <span class="text-[11px] font-mono text-slate-400 shrink-0"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(lesson.duration)}</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(lesson.content)}</p>
+            <div class="pt-2 flex justify-end">
+              <button type="button" class="btn-toggle-lesson px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isDone ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"}">
+                <i class="fa-solid ${isDone ? "fa-check-double" : "fa-check"} mr-1"></i>${isDone ? "Aula Concluída" : "Marcar como Concluída"}
+              </button>
+            </div>
+          `;
+          item.querySelector(".btn-toggle-lesson").addEventListener("click", () => {
+            if (state.completedLessons.includes(lesson.id)) {
+              state.completedLessons = state.completedLessons.filter((id) => id !== lesson.id);
+            } else {
+              state.completedLessons.push(lesson.id);
+            }
+            saveState();
+            openCourseModal(courseId);
+            renderAll();
+          });
+          listEl.appendChild(item);
+        });
+
+        const doneCount = course.lessons.filter((l) => state.completedLessons.includes(l.id)).length;
+        document.getElementById("modal-course-progress-text").textContent = `${doneCount} de ${course.lessons.length} aulas concluídas`;
+        document.getElementById("modal-course").classList.remove("hidden");
+      }
+
+      function renderQuizzes() {
+        const listEl = document.getElementById("quizzes-list");
+        listEl.innerHTML = "";
+
+        state.courses.forEach((course) => {
+          const unlocked = isCourseUnlocked(course);
+          const questions = state.quizzes[course.id] || [];
+          const passed = state.passedCourses[course.id];
+
+          const card = document.createElement("div");
+          card.className = "rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between gap-3";
+          card.innerHTML = `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-amber-400">${escapeHtml(course.code)}</span>
+                <span class="text-[11px] font-mono text-slate-400">${questions.length} questões</span>
+              </div>
+              <h3 class="text-sm font-bold text-white">${escapeHtml(course.title)}</h3>
+              <p class="text-xs text-slate-400">${passed ? `Aprovado com ${passed.score}% (${passed.protocol})` : unlocked ? "Disponível para avaliação" : "Conclua o pré-requisito anterior"}</p>
+            </div>
+            <button type="button" class="btn-start-quiz w-full py-2 rounded-lg text-xs font-bold transition-colors ${unlocked && questions.length > 0 ? "bg-blue-600 hover:bg-blue-500 text-white" : "bg-slate-800 text-slate-500 cursor-not-allowed"}" ${unlocked && questions.length > 0 ? "" : "disabled"}>
+              ${passed ? "Refazer Simulado" : unlocked ? "Iniciar Avaliação" : "Bloqueado"}
+            </button>
+          `;
+          if (unlocked && questions.length > 0) {
+            card.querySelector(".btn-start-quiz").addEventListener("click", () => startQuiz(course.id));
+          }
+          listEl.appendChild(card);
+        });
+      }
+
+      function startQuiz(courseId) {
+        const course = state.courses.find((c) => c.id === courseId);
+        const questions = state.quizzes[courseId] || [];
+        if (!course || questions.length === 0) return;
+
+        state.activeQuizCourseId = courseId;
+        document.getElementById("quiz-badge-code").textContent = course.code;
+        document.getElementById("quiz-active-title").textContent = `Avaliação — ${course.title}`;
+        document.getElementById("quiz-result-banner").classList.add("hidden");
+        document.getElementById("btn-submit-quiz").classList.remove("hidden");
+
+        const container = document.getElementById("quiz-questions-container");
+        container.innerHTML = "";
+
+        questions.forEach((item, idx) => {
+          const box = document.createElement("div");
+          box.className = "rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-3";
+          const optsHtml = item.options.map((opt, oIdx) => `
+            <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-800 hover:border-slate-700 bg-slate-900/60 cursor-pointer text-xs text-slate-200">
+              <input type="radio" name="q-${idx}" value="${oIdx}" class="accent-amber-500" />
+              <span>${escapeHtml(opt)}</span>
+            </label>
+          `).join("");
+          box.innerHTML = `
+            <p class="text-sm font-semibold text-white">${idx + 1}. ${escapeHtml(item.q)}</p>
+            <div class="space-y-2">${optsHtml}</div>
+            <p class="q-feedback hidden text-xs font-mono pt-1"></p>
+          `;
+          container.appendChild(box);
+        });
+
+        document.getElementById("active-quiz-panel").classList.remove("hidden");
+        document.getElementById("active-quiz-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function submitQuiz() {
+        const courseId = state.activeQuizCourseId;
+        const questions = state.quizzes[courseId] || [];
+        if (!courseId || questions.length === 0) return;
+
+        let correct = 0;
+        const boxes = document.querySelectorAll("#quiz-questions-container > div");
+        for (let i = 0; i < questions.length; i++) {
+          const checked = document.querySelector(`input[name="q-${i}"]:checked`);
+          if (!checked) {
+            showToast(`Responda a questão ${i + 1} antes de finalizar.`, "warn");
+            return;
+          }
+        }
+
+        questions.forEach((item, idx) => {
+          const checked = document.querySelector(`input[name="q-${idx}"]:checked`);
+          const val = Number(checked.value);
+          const fb = boxes[idx].querySelector(".q-feedback");
+          fb.classList.remove("hidden");
+          if (val === item.ans) {
+            correct++;
+            fb.className = "q-feedback text-xs font-mono pt-1 text-emerald-400";
+            fb.textContent = `Correto! Base: ${item.ref}`;
+          } else {
+            fb.className = "q-feedback text-xs font-mono pt-1 text-rose-400";
+            fb.textContent = `Incorreto. Resposta: "${item.options[item.ans]}" (${item.ref})`;
+          }
+        });
+
+        const score = Math.round((correct / questions.length) * 100);
+        const passed = score >= 70;
+        const banner = document.getElementById("quiz-result-banner");
+        banner.classList.remove("hidden");
+
+        if (passed) {
+          const num = String(Object.keys(state.passedCourses).length + 1).padStart(3, "0");
+          const protocol = `CERT-${num}/2026 - ACADEPOL/PCESP`;
+          state.passedCourses[courseId] = {
+            score,
+            date: new Date().toLocaleDateString("pt-BR"),
+            protocol: state.passedCourses[courseId]?.protocol || protocol
+          };
+          saveState();
+          banner.className = "rounded-lg p-4 border bg-emerald-950/40 border-emerald-500/50 text-emerald-200 text-xs sm:text-sm";
+          banner.innerHTML = `<strong>Aprovado com ${score}% (${correct}/${questions.length})!</strong> Sua habilitação foi registrada e o próximo nível da trilha foi desbloqueado.`;
+          showToast("Avaliação aprovada! Habilitação registrada.");
+        } else {
+          banner.className = "rounded-lg p-4 border bg-rose-950/40 border-rose-500/50 text-rose-200 text-xs sm:text-sm";
+          banner.innerHTML = `<strong>Nota: ${score}% (${correct}/${questions.length}).</strong> É necessário atingir pelo menos 70% para aprovação. Revise as aulas e tente novamente.`;
+          showToast("Nota abaixo de 70%. Revise o conteúdo e tente novamente.", "warn");
+        }
+
+        document.getElementById("btn-submit-quiz").classList.add("hidden");
+        renderAll();
+      }
+
+      function renderManual() {
+        const search = document.getElementById("manual-search").value.trim().toLowerCase();
+        const titleFilter = document.getElementById("manual-title-filter").value;
+        const listEl = document.getElementById("manual-articles-list");
+        listEl.innerHTML = "";
+
+        const filtered = MANUAL_ARTICLES.filter((a) => {
+          const matchTitle = titleFilter === "all" || a.title === titleFilter;
+          const matchSearch = !search || a.text.toLowerCase().includes(search) || a.art.toLowerCase().includes(search) || a.titleName.toLowerCase().includes(search);
+          return matchTitle && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">Nenhum artigo encontrado.</div>`;
+          return;
+        }
+
+        filtered.forEach((a) => {
+          const card = document.createElement("div");
+          card.className = "rounded-xl bg-slate-900 border border-slate-800 p-4 space-y-1.5";
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">${escapeHtml(a.art)}</span>
+              <span class="text-xs font-semibold text-slate-300">Título ${escapeHtml(a.title)} — ${escapeHtml(a.titleName)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(a.text)}</p>
+          `;
+          listEl.appendChild(card);
+        });
+      }
+
+      function renderCertificates() {
+        const grid = document.getElementById("certificates-grid");
+        grid.innerHTML = "";
+        const passedIds = Object.keys(state.passedCourses);
+
+        if (passedIds.length === 0) {
+          grid.innerHTML = `<div class="col-span-full rounded-xl bg-slate-900 border border-slate-800 p-8 text-center text-xs text-slate-400">Você ainda não possui habilitações emitidas. Conclua uma avaliação na aba <strong>Provas &amp; Simulados</strong> com nota mínima de 70%.</div>`;
+          return;
+        }
+
+        passedIds.forEach((cid) => {
+          const course = state.courses.find((c) => c.id === cid);
+          const cert = state.passedCourses[cid];
+          if (!course) return;
+
+          const card = document.createElement("div");
+          card.className = "rounded-xl bg-slate-900 border border-emerald-500/40 p-5 flex flex-col justify-between gap-4";
+          card.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold text-emerald-400">${escapeHtml(course.code)}</span>
+                <span class="text-[11px] font-mono text-slate-400">${escapeHtml(cert.date)}</span>
+              </div>
+              <h3 class="text-sm font-bold text-white">${escapeHtml(course.title)}</h3>
+              <p class="text-[11px] font-mono text-slate-400">${escapeHtml(cert.protocol)}</p>
+              <p class="text-xs text-emerald-300">Aproveitamento: <strong class="font-mono">${cert.score}%</strong></p>
+            </div>
+            <button type="button" class="btn-view-cert w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white flex items-center justify-center gap-2">
+              <i class="fa-solid fa-file-pdf text-amber-400"></i> Abrir Certificado Oficial
+            </button>
+          `;
+          card.querySelector(".btn-view-cert").addEventListener("click", () => openCertificateModal(course, cert));
+          grid.appendChild(card);
+        });
+      }
+
+      function openCertificateModal(course, cert) {
+        document.getElementById("cert-officer-name").textContent = `${state.officer.name} (${state.officer.badge} - ${state.officer.unit})`;
+        document.getElementById("cert-course-title").textContent = `${course.code} — ${course.title}`;
+        document.getElementById("cert-score").textContent = `${cert.score}%`;
+        document.getElementById("cert-protocol").textContent = cert.protocol;
+        document.getElementById("cert-date").textContent = `Emitido em ${cert.date}`;
+        document.getElementById("modal-certificate").classList.remove("hidden");
+      }
+
+      function renderInstructorPanel() {
+        const select = document.getElementById("new-q-course");
+        select.innerHTML = state.courses.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`).join("");
+
+        const list = document.getElementById("instructor-homologation-list");
+        list.innerHTML = "";
+        state.courses.forEach((course) => {
+          const passed = Boolean(state.passedCourses[course.id]);
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs";
+          row.innerHTML = `
+            <div class="min-w-0">
+              <span class="font-mono font-bold text-amber-400 mr-1.5">${escapeHtml(course.code)}</span>
+              <span class="text-slate-300 truncate">${escapeHtml(course.title)}</span>
+            </div>
+            <button type="button" class="btn-toggle-homolog px-2.5 py-1 rounded text-[11px] font-semibold shrink-0 ${passed ? "bg-rose-950/70 text-rose-300 border border-rose-800/60" : "bg-emerald-600 hover:bg-emerald-500 text-white"}">
+              ${passed ? "Revogar" : "Homologar"}
+            </button>
+          `;
+          row.querySelector(".btn-toggle-homolog").addEventListener("click", () => {
+            if (state.passedCourses[course.id]) {
+              delete state.passedCourses[course.id];
+              showToast(`Habilitação ${course.code} revogada.`, "warn");
+            } else {
+              const num = String(Object.keys(state.passedCourses).length + 1).padStart(3, "0");
+              state.passedCourses[course.id] = {
+                score: 100,
+                date: new Date().toLocaleDateString("pt-BR"),
+                protocol: `CERT-${num}/2026 - ACADEPOL/PCESP`
+              };
+              showToast(`Habilitação ${course.code} homologada com sucesso.`);
+            }
+            saveState();
+            renderAll();
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderOverview();
+        renderCourses();
+        renderQuizzes();
+        renderManual();
+        renderCertificates();
+        renderInstructorPanel();
+      }
+
+      // Eventos de Navegação e Perfil
+      document.querySelectorAll(".nav-tab, .nav-tab-mobile").forEach((btn) => {
+        btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+      });
+      document.getElementById("btn-mobile-menu").addEventListener("click", () => {
+        document.getElementById("mobile-nav").classList.toggle("hidden");
+      });
+      document.getElementById("btn-role-aluno").addEventListener("click", () => setRole("aluno"));
+      document.getElementById("btn-role-instrutor").addEventListener("click", () => setRole("instrutor"));
+      document.getElementById("btn-quick-start-course").addEventListener("click", () => setActiveTab("courses"));
+      document.getElementById("btn-quick-open-manual").addEventListener("click", () => setActiveTab("manual"));
+
+      // Filtros
+      document.getElementById("course-search").addEventListener("input", renderCourses);
+      document.getElementById("course-track-filter").addEventListener("change", renderCourses);
+      document.getElementById("manual-search").addEventListener("input", renderManual);
+      document.getElementById("manual-title-filter").addEventListener("change", renderManual);
+
+      // Modais
+      document.getElementById("btn-close-course-modal").addEventListener("click", () => {
+        document.getElementById("modal-course").classList.add("hidden");
+      });
+      document.getElementById("btn-go-to-course-quiz").addEventListener("click", () => {
+        const cid = state.activeCourseId;
+        document.getElementById("modal-course").classList.add("hidden");
+        setActiveTab("quizzes");
+        if (cid && (state.quizzes[cid] || []).length > 0) {
+          startQuiz(cid);
+        } else {
+          showToast("Este curso ainda não possui questões cadastradas.", "warn");
+        }
+      });
+
+      document.getElementById("btn-cancel-quiz").addEventListener("click", () => {
+        document.getElementById("active-quiz-panel").classList.add("hidden");
+      });
+      document.getElementById("btn-submit-quiz").addEventListener("click", submitQuiz);
+
+      document.getElementById("btn-close-cert-modal").addEventListener("click", () => {
+        document.getElementById("modal-certificate").classList.add("hidden");
+      });
+      document.getElementById("btn-print-certificate").addEventListener("click", () => {
+        window.print();
+      });
+
+      // Modal Perfil
+      document.getElementById("btn-profile-modal").addEventListener("click", () => {
+        document.getElementById("input-officer-name").value = state.officer.name;
+        document.getElementById("input-officer-badge").value = state.officer.badge;
+        document.getElementById("input-officer-unit").value = state.officer.unit;
+        document.getElementById("modal-profile").classList.remove("hidden");
+      });
+      document.getElementById("btn-close-profile-modal").addEventListener("click", () => {
+        document.getElementById("modal-profile").classList.add("hidden");
+      });
+      document.getElementById("form-profile").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.officer.name = document.getElementById("input-officer-name").value.trim() || "Ag. PCESP";
+        state.officer.badge = document.getElementById("input-officer-badge").value.trim() || "3ª Classe";
+        state.officer.unit = document.getElementById("input-officer-unit").value.trim() || "PCESP";
+        saveState();
+        document.getElementById("modal-profile").classList.add("hidden");
+        renderHeader();
+        showToast("Identificação funcional atualizada.");
+      });
+
+      // Exportar & Resetar
+      document.getElementById("btn-export-progress").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "acadepol_pcesp_progresso.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Progresso exportado em JSON.");
+      });
+      document.getElementById("btn-reset-progress").addEventListener("click", () => {
+        document.getElementById("modal-confirm-reset").classList.remove("hidden");
+      });
+      document.getElementById("btn-cancel-reset").addEventListener("click", () => {
+        document.getElementById("modal-confirm-reset").classList.add("hidden");
+      });
+      document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = loadState();
+        document.getElementById("modal-confirm-reset").classList.add("hidden");
+        setRole(state.role);
+        setActiveTab("overview");
+        showToast("Progresso local reiniciado.", "warn");
+      });
+
+      // Formulários do Instrutor
+      document.getElementById("form-new-course").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = document.getElementById("new-course-code").value.trim();
+        const track = document.getElementById("new-course-track").value;
+        const title = document.getElementById("new-course-title").value.trim();
+        const desc = document.getElementById("new-course-desc").value.trim();
+        const lessonText = document.getElementById("new-course-lesson").value.trim();
+        const id = "custom-" + Date.now();
+
+        state.courses.push({
+          id,
+          code,
+          title,
+          track,
+          requires: [],
+          desc,
+          lessons: [{ id: `${id}-l1`, title: "1. Módulo Introdutório", duration: "15 min", content: lessonText }]
+        });
+        state.quizzes[id] = [];
+        saveState();
+        e.target.reset();
+        renderAll();
+        showToast(`Curso ${code} publicado com sucesso!`);
+      });
+
+      document.getElementById("form-new-question").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const courseId = document.getElementById("new-q-course").value;
+        const q = document.getElementById("new-q-prompt").value.trim();
+        const options = [
+          document.getElementById("new-q-opt0").value.trim(),
+          document.getElementById("new-q-opt1").value.trim(),
+          document.getElementById("new-q-opt2").value.trim(),
+          document.getElementById("new-q-opt3").value.trim()
+        ];
+        const ref = document.getElementById("new-q-ref").value.trim();
+
+        if (!state.quizzes[courseId]) state.quizzes[courseId] = [];
+        state.quizzes[courseId].push({ q, options, ans: 0, ref });
+        saveState();
+        e.target.reset();
+        renderAll();
+        showToast("Questão adicionada ao simulado.");
+      });
+
+      // Inicialização
+      setRole(state.role);
+      setActiveTab(state.activeTab || "overview");
+    })();
+  </script>
+</body>
+</html>
